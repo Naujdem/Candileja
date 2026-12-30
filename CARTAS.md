@@ -67,6 +67,31 @@ Ventaja **Remate de fiesta:** al ganar una ronda robas 1 carta.
 | El Trapiche | 1 | 8 | A | |
 | Ají Bravo | 1 | 3 | C | Quema |
 
+## Resistencia
+
+Ventaja **Primer golpe:** decides quién empieza. Líderes: La Cacica Gaitana (quema el cuerpo a cuerpo rival si suma 10) y Pedro Romero (duplica tu fila C). Aún sin dibujos.
+
+| Carta | Copias | Fuerza | Fila | Habilidad |
+|---|---|---|---|---|
+| Benkos Biohó | 1 | 10 | C | Héroe |
+| El Cacique Calarcá | 1 | 10 | D | Héroe |
+| El Cacique Tundama | 1 | 10 | A | Héroe |
+| Cimarrones del Palenque | 3 | 3 | C/D | Reunión |
+| Comuneros | 3 | 4 | C | Vínculo |
+| Guerreros Pijaos | 3 | 5 | C/D |  |
+| José Antonio Galán | 1 | 6 | C | Moral |
+| Manuela Beltrán | 1 | 5 | D | Quema |
+| Vigía del Monte | 1 | 2 | C | Espía |
+| La Mensajera | 1 | 4 | D | Espía |
+| El Arriero | 1 | 1 | D | Espía |
+| Curandera del Palenque | 1 | 1 | D | Médico |
+| Boga del Magdalena | 1 | 6 | C/D |  |
+| Macheteros | 1 | 5 | C |  |
+| Honderos | 1 | 5 | D |  |
+| Lanceros del Llano | 1 | 8 | C |  |
+| Catapulta de Guadua | 1 | 7 | A |  |
+| Derrumbe del Cerro | 1 | 6 | A |  |
+
 ## Especiales (sirven en los dos mazos)
 
 | Carta | Copias | Efecto |
