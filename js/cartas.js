@@ -27,6 +27,15 @@ const RESISTENCIA = [
   ['Honderos', 1, 5, 'D'], ['Lanceros del Llano', 1, 8, 'C'], ['Catapulta de Guadua', 1, 7, 'A'], ['Derrumbe del Cerro', 1, 6, 'A'],
 ];
 
+const NATURALEZA = [
+  ['El Jaguar', 1, 10, 'C', 'Héroe'], ['El Cóndor de los Andes', 1, 10, 'A', 'Héroe'], ['La Anaconda', 1, 10, 'D', 'Héroe'],
+  ['Chigüiros', 3, 3, 'C', 'Reunión'], ['Guacamayas', 3, 4, 'D', 'Vínculo'], ['Titíes', 3, 2, 'CD', 'Reunión'],
+  ['Oso de Anteojos', 1, 5, 'C', 'Moral'], ['Rana Dorada', 1, 2, 'C', 'Quema'], ['Frailejón', 1, 1, 'A', 'Médico'],
+  ['El Colibrí', 1, 1, 'D', 'Espía'], ['La Zarigüeya', 1, 2, 'C', 'Espía'], ['El Búho Currucutú', 1, 4, 'D', 'Espía'],
+  ['El Caimán Llanero', 1, 8, 'C'], ['La Danta', 1, 6, 'C'], ['El Delfín Rosado', 1, 5, 'CD'],
+  ['El Puma', 1, 6, 'CD'], ['La Palma de Cera', 1, 7, 'A'], ['El Volcán Galeras', 1, 8, 'A'],
+];
+
 // [nombre, copias, efecto]. Van en los dos mazos.
 const ESPECIALES = [
   ['Helada del Páramo', 1, 'helada'], ['Neblina', 1, 'neblina'], ['Aguacero', 1, 'aguacero'], ['Veranillo', 1, 'veranillo'],
@@ -43,6 +52,10 @@ export const LIDERES = {
 Object.assign(LIDERES, {
   'La Cacica Gaitana': { faccion: 'resistencia', poder: 'gaitana', ayuda: 'Si el cuerpo a cuerpo rival suma 10 o más, destruye su unidad más fuerte.' },
   'Pedro Romero': { faccion: 'resistencia', poder: 'romero', ayuda: 'Duplica tu fila de cuerpo a cuerpo en esta ronda.' },
+});
+Object.assign(LIDERES, {
+  'La Guardabosques': { faccion: 'naturaleza', poder: 'abuela', ayuda: 'Recupera a la mano una carta de tu descarte (no héroes).' },
+  'La Gran Ceiba': { faccion: 'naturaleza', poder: 'ceiba', ayuda: 'Duplica tu fila de asedio en esta ronda.' },
 });
 export const lideresDe = faccion => Object.keys(LIDERES).filter(n => LIDERES[n].faccion === faccion);
 
@@ -70,6 +83,7 @@ export const FACCIONES = {
   mitos: { nombre: 'Mitos y leyendas', cartas: MITOS, ventaja: 'Noche de espantos', explica: 'al terminar cada ronda, una unidad tuya al azar se queda en la mesa.' },
   fiesta: { nombre: 'Fiesta y cocina', cartas: FIESTA, ventaja: 'Remate de fiesta', explica: 'al ganar una ronda robas 1 carta.' },
   resistencia: { nombre: 'Resistencia', cartas: RESISTENCIA, ventaja: 'Primer golpe', explica: 'decides quién empieza la partida.' },
+  naturaleza: { nombre: 'Naturaleza', cartas: NATURALEZA, ventaja: 'Retoño', explica: 'al empezar la tercera ronda vuelven 2 unidades de tu descarte a la mesa.' },
 };
 
 // Todas las cartas que puede llevar el mazo de una facción: las suyas y las especiales.

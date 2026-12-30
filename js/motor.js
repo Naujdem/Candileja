@@ -112,6 +112,7 @@ export function opcionesLider(p, j) {
   if (poder === 'abuela') return jug.descarte.filter(c => !esHeroe(c)).map(c => ({ carta: c.id }));
   if (poder === 'carnaval') return jug.dobles.D ? [] : [{}];
   if (poder === 'gaitana') return puntosFila(p, 1 - j, 'C') >= 10 && p.jugadores[1 - j].filas.C.some(comun) ? [{}] : [];
+  if (poder === 'ceiba') return jug.dobles.A ? [] : [{}];
   if (poder === 'romero') return jug.dobles.C ? [] : [{}];
   return p.jugadores[1 - j].mano.length ? [{}] : [];
 }
@@ -129,6 +130,7 @@ export function aplicarLider(p, j, jugada) {
   if (poder === 'abuela') jug.mano.push(...sacar(jug.descarte, x => x.id === jugada.carta));
   if (poder === 'carnaval') jug.dobles.D = true;
   if (poder === 'gaitana') quemar(p, enMesa(p, 1 - j).filter(x => x.fila === 'C'));
+  if (poder === 'ceiba') jug.dobles.A = true;
   if (poder === 'romero') jug.dobles.C = true;
   if (poder === 'culebrero') {
     p.visto = barajar([...p.jugadores[1 - j].mano], p.azar).slice(0, 3);
@@ -258,6 +260,13 @@ function cerrarRonda(p) {
     return;
   }
   p.ronda++;
+  // Retoño: al empezar la tercera ronda, la Naturaleza recupera 2 unidades al azar (sin activar habilidades).
+  if (p.ronda === 3) p.jugadores.forEach(jug => {
+    if (jug.faccion !== 'naturaleza') return;
+    const vuelven = barajar(jug.descarte.filter(c => comun(c) && c.habilidad !== 'Espía'), p.azar).slice(0, 2);
+    for (const c of sacar(jug.descarte, x => vuelven.includes(x))) jug.filas[c.filas[0]].push(c);
+    if (vuelven.length) registro.notas.push(`Retoño: vuelven ${vuelven.map(c => c.nombre).join(' y ')}.`);
+  });
   p.inicia = ganador ?? 1 - p.inicia; // empieza quien ganó; si hubo empate, se alterna
   p.turno = p.jugadores[p.inicia].paso ? 1 - p.inicia : p.inicia;
   // Si ninguno tiene cartas, la ronda se resuelve sola.

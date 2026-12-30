@@ -43,10 +43,12 @@ function inicio() {
       <button data-a="nueva" data-v="ia:mitos">Jugar con Mitos</button>
       <button data-a="nueva" data-v="ia:fiesta">Jugar con Fiesta</button>
       <button data-a="nueva" data-v="ia:resistencia">Jugar con Resistencia</button>
+      <button data-a="nueva" data-v="ia:naturaleza">Jugar con Naturaleza</button>
       <h2>Dos en un celular</h2>
       <button data-a="nueva" data-v="dos:mitos">Jugador 1 con Mitos</button>
       <button data-a="nueva" data-v="dos:fiesta">Jugador 1 con Fiesta</button>
       <button data-a="nueva" data-v="dos:resistencia">Jugador 1 con Resistencia</button>
+      <button data-a="nueva" data-v="dos:naturaleza">Jugador 1 con Naturaleza</button>
       <h2>Dos celulares</h2>
       <button data-a="red">Zona WiFi (sin datos)</button>
       <button data-a="internet">A distancia (con código)</button>
@@ -239,7 +241,7 @@ function accionesLider() {
   const texto = o => {
     if (poder === 'diablo') return jug.mazo.find(c => c.id === o.carta).nombre;
     if (poder === 'abuela') return `Recuperar ${jug.descarte.find(c => c.id === o.carta).nombre}`;
-    return { carnaval: 'Duplicar Distancia', romero: 'Duplicar Cuerpo', gaitana: 'Atacar' }[poder] ?? 'Mirar 3 cartas';
+    return { carnaval: 'Duplicar Distancia', romero: 'Duplicar Cuerpo', ceiba: 'Duplicar Asedio', abuela: 'Recuperar', gaitana: 'Atacar' }[poder] ?? 'Mirar 3 cartas';
   };
   return `<div class="opciones">${lista.map((o, i) => `<button data-a="poder" data-v="${i}">${texto(o)}</button>`).join('')}</div>`;
 }
