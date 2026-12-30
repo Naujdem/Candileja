@@ -45,6 +45,7 @@ export function crearSesion({ anfitrion, enviar, alEstado, previa }) {
     if (!mio || !suyo || (p && p.fase !== 'fin')) return;
     yo = 0;
     p = crearPartida([mio.faccion, suyo.faccion], Math.random, [mio.quitadas, suyo.quitadas]);
+    p.id = Math.random().toString(36).slice(2);
     mio = suyo = null;
     publicar({ a: 'inicio' });
   };

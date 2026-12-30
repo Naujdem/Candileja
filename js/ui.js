@@ -8,7 +8,10 @@ import { dibujo } from './arte.js';
 import { sonar } from './sonido.js';
 import { conectar, cerrar } from './conexion.js';
 import { crearSesion } from './red.js';
-import { conectarInternet, cerrarInternet } from './internet.js';
+import { conectarInternet, cerrarInternet, jugarCon } from './internet.js';
+import { perfil, ponerNombre, amigos, agregar, anotar, borrar, pantallaAmigos } from './amigos.js';
+import { iniciarLobby, invitar, conectado } from './lobby.js';
+import { nuevoCodigo } from './sala.js';
 import { iniciarVista, abrirAjustes, enPausa, mostrar } from './vista.js';
 
 const NOMBRE_FILA = { C: 'Cuerpo a cuerpo', D: 'Distancia', A: 'Asedio' };
@@ -19,6 +22,7 @@ let nivel = 'normal';
 try { nivel = NIVELES[localStorage.getItem('nivel')] ? localStorage.getItem('nivel') : 'normal'; } catch {}
 let p, viendo, elegida, aviso, contraIA, resultado, ultima, reloj;
 let sesion = null, canal = null; // partida entre dos celulares
+let amigo = null, enAmigos = false, ocupado = false, porBorrar = null, invita = null;
 // Número del rival cuando hay un solo jugador por pantalla (IA u otro celular); null si comparten celular.
 const rival = () => (contraIA ? IA : sesion ? 1 - viendo : null);
 const nombreRival = () => (contraIA ? 'la IA' : 'tu amigo');
@@ -29,6 +33,8 @@ function inicio() {
   cerrar();
   cerrarInternet();
   sesion = canal = null;
+  enAmigos = ocupado = false;
+  invitar(null);
   app.innerHTML = `
     <div class="centro">
       <h1>Candileja</h1>
@@ -42,6 +48,7 @@ function inicio() {
       <h2>Dos celulares</h2>
       <button data-a="red">Zona WiFi (sin datos)</button>
       <button data-a="internet">A distancia (con código)</button>
+      <button data-a="amigos">👥 Amigos</button>
       <div class="nivel"><button data-a="mazo">🂠 Armar mazo</button><button data-a="ajustes">⚙ Ajustes</button></div>
     </div>`;
 }
@@ -67,11 +74,14 @@ function nueva(v) {
 function enRed(enlazar) {
   clearTimeout(reloj);
   contraIA = false;
-  p = resultado = null;
+  p = resultado = amigo = null;
+  ocupado = true; enAmigos = false;
+  quitarInvitacion();
+  const presentarse = () => canal.readyState === 'open' && canal.send(JSON.stringify({ tipo: 'perfil', ...perfil() }));
   let previa = null;
   enlazar({
     alSalir: inicio,
-    alVolver: () => sesion.reenviar(),
+    alVolver: () => { presentarse(); sesion.reenviar(); },
     alConectar(nuevoCanal, anfitrion) {
       canal = nuevoCanal;
       previa = sesion?.partida() ?? previa;
@@ -80,7 +90,14 @@ function enRed(enlazar) {
         enviar: m => canal.readyState === 'open' && canal.send(JSON.stringify(m)),
         alEstado: llego,
       });
-      canal.onmessage = e => sesion.recibir(JSON.parse(e.data));
+      canal.onmessage = e => {
+        const m = JSON.parse(e.data);
+        if (m.tipo !== 'perfil') return sesion.recibir(m);
+        amigo = m.id;
+        agregar(m);
+      };
+      invitar(null);
+      presentarse();
       elegirFaccion();
       sesion.reanudar();
     },
@@ -98,6 +115,7 @@ function llego(estado, yo, ev) {
   // Puesta al día tras un corte: si la partida ya había terminado, no se toca la pantalla.
   if (ev.a === 'sync' && estado.fase === 'fin' && p?.fase === 'fin') return;
   p = estado; viendo = yo; aviso = null;
+  if (p.fase === 'fin') anotar(amigo, p.id, p.ganador === null ? 'empates' : p.ganador === yo ? 'ganadas' : 'perdidas');
   if (ev.a === 'inicio') { resultado = elegida = null; ultima = ''; return pintar(); }
   if (['sync', 'cambiar', 'lider', 'confirmar'].includes(ev.a)) return pintar();
   const mio = ev.j === yo;
@@ -317,6 +335,17 @@ app.addEventListener('click', e => {
     return;
   }
   if (a === 'inicio') return inicio();
+  if (a === 'amigos') return verAmigos();
+  if (a === 'borrar') {
+    if (porBorrar === v) borrar(v);
+    porBorrar = porBorrar === v ? null : v;
+    return verAmigos();
+  }
+  if (a === 'invitar') {
+    const codigo = nuevoCodigo();
+    enRed(o => jugarCon(o, codigo, true));
+    return invitar({ para: v, codigo });
+  }
   if (a === 'nivel') {
     nivel = v;
     try { localStorage.setItem('nivel', v); } catch {}
@@ -374,5 +403,28 @@ app.addEventListener('click', e => {
   pintar();
 });
 
+function verAmigos() {
+  enAmigos = true;
+  app.innerHTML = pantallaAmigos(conectado, porBorrar);
+}
+app.addEventListener('change', e => { if (e.target.id === 'nombre') ponerNombre(e.target.value); });
+
+function quitarInvitacion() { invita?.remove(); invita = null; }
+
+iniciarLobby({
+  alCambiar: () => { if (enAmigos && document.activeElement?.id !== 'nombre') verAmigos(); },
+  alInvitar({ de, codigo }) {
+    if (ocupado || invita) return;
+    invita = Object.assign(document.createElement('div'), { className: 'invitacion' });
+    const si = Object.assign(document.createElement('button'), { textContent: 'Aceptar' });
+    const no = Object.assign(document.createElement('button'), { textContent: 'Ahora no' });
+    si.onclick = () => enRed(o => jugarCon(o, codigo, false));
+    no.onclick = () => { invita.hidden = true; setTimeout(quitarInvitacion, 30000); };
+    invita.append(`${amigos()[de].nombre} te invita a jugar `, si, no);
+    document.body.append(invita);
+    // Si quien invita desiste, el aviso se quita solo.
+    setTimeout(() => { if (!invita?.hidden) quitarInvitacion(); }, 15000);
+  },
+});
 iniciarVista(ficha);
 inicio();

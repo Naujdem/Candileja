@@ -41,6 +41,13 @@ export function conectarInternet(opciones) {
   inicio();
 }
 
+// Entra directo a una sala, sin escribir el código (invitaciones entre amigos).
+export function jugarCon(opciones, codigo, anfitrion) {
+  avisos = opciones;
+  cerrarInternet();
+  entrar(codigo, anfitrion);
+}
+
 function inicio() {
   cerrarInternet();
   if (!SUPABASE_URL || !SUPABASE_KEY) return vista('<h1>A distancia</h1><p>Falta configurar Supabase en <b>js/config.js</b>.</p>');
