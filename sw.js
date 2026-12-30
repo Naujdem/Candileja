@@ -4,6 +4,9 @@ const CACHE = 'candileja';
 const ARCHIVOS = [
   './',
   'index.html',
+  'conexion.html',
+  'lib/jsqr.js',
+  'lib/qrcode.js',
   'manifest.webmanifest',
   'icono-192.png',
   'icono-512.png',
@@ -57,6 +60,7 @@ const ARCHIVOS = [
   'css/estilo.css',
   'js/arte.js',
   'js/cartas.js',
+  'js/conexion.js',
   'js/ia-dificil.js',
   'js/ia.js',
   'js/mazo.js',

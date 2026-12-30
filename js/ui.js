@@ -29,6 +29,7 @@ function inicio() {
       <button data-a="nueva" data-v="dos:mitos">Jugador 1 con Mitos</button>
       <button data-a="nueva" data-v="dos:fiesta">Jugador 1 con Fiesta</button>
       <div class="nivel"><button data-a="mazo">🂠 Armar mazo</button><button data-a="ajustes">⚙ Ajustes</button></div>
+      <a class="volver" href="conexion.html">Probar conexión sin datos</a>
     </div>`;
 }
 

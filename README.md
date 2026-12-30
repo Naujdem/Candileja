@@ -58,6 +58,10 @@ Juego de cartas para celular, con mitos, leyendas y cultura de Colombia. Sus reg
 
 Abrir https://candilejaa.vercel.app/ una vez con internet y, en Chrome, menú ⋮ → **Instalar aplicación** (o **Agregar a pantalla principal**). Después funciona sin conexión.
 
+## Prueba de conexión sin datos
+
+`conexion.html` enlaza dos celulares por zona WiFi intercambiando dos códigos QR (WebRTC, sin servidor). Es la prueba previa a la partida sin datos.
+
 ## Probar
 
 Sirve cualquier servidor de archivos, sin instalar nada: `python3 -m http.server` y abrir `http://localhost:8000`. Mantén presionada una carta para verla en grande. En ⚙ Ajustes se elige la orientación y se apaga el sonido. Pruebas del motor: `node --test`.

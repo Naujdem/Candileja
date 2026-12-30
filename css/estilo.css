@@ -120,3 +120,10 @@ button:disabled { opacity: .4; }
 .horizontal .armar .filtros { flex-wrap: wrap; justify-content: center; overflow: visible; }
 .horizontal .armar .nivel button { min-width: 0; padding: 6px 8px; font-size: 12px; }
 .horizontal .armar .cabeza h2 { font-size: 16px; } .horizontal .armar .nota { min-height: 0; font-size: 11px; }
+
+/* Prueba de conexión */
+.qr { width: min(100%, 70dvh, 420px); image-rendering: pixelated; border-radius: 8px; background: #fff; }
+.visor { width: min(100%, 420px); max-height: 55dvh; border-radius: 8px; background: #000; }
+details { width: 100%; font-size: 12px; color: #b9a58c; overflow-wrap: anywhere; }
+textarea { width: 100%; margin: 6px 0; font-size: 11px; }
+.volver { color: #ffb347; }
