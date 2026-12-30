@@ -15,6 +15,13 @@ import { nuevoCodigo } from './sala.js';
 import { iniciarVista, abrirAjustes, enPausa, mostrar } from './vista.js';
 
 const NOMBRE_FILA = { C: 'Cuerpo a cuerpo', D: 'Distancia', A: 'Asedio' };
+const ICONO_FILA = {
+  C: '<path transform="rotate(45 12 12)" d="M12 0l3 4v11h4v3h-5.5v3.5h1V24h-5v-2.5h1V18H5v-3h4V4Z"/>', // espada
+  D: '<path d="M6 2c9 3 9 17 0 20v-2c6-3 6-13 0-16Z"/><path d="M2 11h15v-3l6 4-6 4v-3H2Z"/>', // arco y flecha
+  A: '<path d="M4 3h4v3h2V3h4v3h2V3h4v7l-2 2v9h-4v-4a2 2 0 0 0-4 0v4H6v-9l-2-2Z"/>', // torre
+};
+const icono = f => `<svg class="icono" viewBox="0 0 24 24" role="img" aria-label="${NOMBRE_FILA[f]}">${ICONO_FILA[f]}</svg>`;
+const velas = n => `<span class="velas" role="img" aria-label="Vidas: ${n} de 2">${[0, 1].map(i => `<i class="${i < n ? '' : 'apagada'}"></i>`).join('')}</span>`;
 const app = document.getElementById('app');
 const IA = 1; // contra la IA, ella es el jugador 2
 const NIVELES = { normal: 'Normal', dificil: 'Difícil' };
@@ -237,7 +244,7 @@ const lado = (j, orden) => orden.map(f => {
   const jug = p.jugadores[j];
   const clima = p.climas.includes(f);
   return `<div class="fila ${clima ? 'clima' : ''}">
-    <div class="marca">${f}<b>${puntosFila(p, j, f)}</b><small>${clima ? '☁' : ''}${jug.dobles[f] ? '×2' : ''}</small></div>
+    <div class="marca">${icono(f)}<b>${puntosFila(p, j, f)}</b><small>${clima ? '☁' : ''}${jug.dobles[f] ? '×2' : ''}</small></div>
     <div class="mesa" aria-label="${NOMBRE_FILA[f]}">${jug.filas[f].map(c => carta(c, '', fuerzaDe(p, j, f, c))).join('')}</div></div>`;
 }).join('');
 
@@ -247,7 +254,7 @@ const marcador = j => {
   return `<div class="marcador ${p.turno === j && p.fase === 'juego' ? 'activo' : ''}">
     <button class="lider ${x.liderUsado ? 'usado' : ''} ${propio && elegida === 'lider' ? 'elegida' : ''}" data-c="lider:${x.lider}" ${propio ? 'data-a="elegir" data-v="lider"' : ''} aria-label="Líder: ${x.lider}${x.liderUsado ? ', usado' : ''}">${imagen({ nombre: x.lider })}</button>
     <span>${sesion ? (propio ? 'Tú' : 'Tu amigo') : x.nombre} · ${FACCIONES[x.faccion].nombre}${x.paso ? ' · <em>pasó</em>' : ''}</span>
-    <span>${'●'.repeat(x.vidas)}${'○'.repeat(2 - x.vidas)} · 🂠 ${x.mano.length} · <b>${puntos(p, j)}</b></span></div>`;
+    <span class="datos">${velas(x.vidas)} · 🂠 ${x.mano.length} · <b>${puntos(p, j)}</b></span></div>`;
 };
 
 // Texto del botón para cada forma de jugar la carta elegida.
@@ -332,7 +339,7 @@ function pintar() {
       <div class="tablero">${lado(1 - viendo, [...FILAS].reverse())}<hr>${lado(viendo, FILAS)}</div>
       ${marcador(viendo)}
       <div class="mano">${yo.mano.map(x => carta(x, 'elegir')).join('') || '<p>Sin cartas</p>'}</div>
-      <div class="aviso">${elegida === 'lider' ? `${imagen({ nombre: yo.lider })}<em>${yo.lider}:</em> ${LIDERES[yo.lider].ayuda}` : c ? `${imagen(c)}<em>${c.nombre}:</em> ${AYUDA[c.efecto || c.habilidad] ?? 'Sin habilidad.'}` : rival() !== null ? (p.turno === rival() ? (contraIA ? 'La IA está pensando…' : ultima || 'Turno de tu amigo…') : ultima || 'Tu turno') : ''}</div>
+      <div class="aviso ${elegida ? 'detalle' : ''}">${elegida === 'lider' ? `${imagen({ nombre: yo.lider })}<p><em>${yo.lider}</em>${LIDERES[yo.lider].ayuda}</p>` : c ? `${imagen(c)}<p><em>${c.nombre}</em>${AYUDA[c.efecto || c.habilidad] ?? 'Sin habilidad.'}</p>` : rival() !== null ? (p.turno === rival() ? (contraIA ? 'La IA está pensando…' : ultima || 'Turno de tu amigo…') : ultima || 'Tu turno') : ''}</div>
       <div class="botones">
         ${acciones(c)}
         <button class="ajustes" data-a="ajustes" aria-label="Ajustes">⚙</button>
