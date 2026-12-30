@@ -31,6 +31,14 @@ hr { border: 1px solid #ffb347; }
 .marca small { font-size: 11px; color: #ffb347; }
 .opciones { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; max-height: 90px; overflow-y: auto; }
 .opciones button { padding: 8px 10px; }
+.carta.con-arte { position: relative; justify-content: flex-start; padding: 0; }
+.carta img { width: 100%; aspect-ratio: 1; flex: 0 0 auto; }
+.carta.con-arte b { position: absolute; top: 2px; left: 2px; min-width: 18px; border-radius: 9px; background: #efe2c4; font-size: 13px; line-height: 18px; }
+.carta.con-arte.heroe b { background: #ffd776; }
+.carta.con-arte span { flex: 1; display: flex; align-items: center; justify-content: center; padding: 1px 2px; }
+.mesa .carta.con-arte { justify-content: center; }
+.mesa .carta.con-arte span { display: none; }
+.aviso img { width: 56px; height: 56px; border-radius: 6px; vertical-align: middle; margin-right: 8px; }
 .carta.elegida { outline: 3px solid #ff6a2b; transform: translateY(-4px); }
 .rejilla .carta { min-height: 92px; }
 .mesa .carta { flex-basis: 52px; font-size: 9px; }

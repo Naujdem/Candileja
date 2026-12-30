@@ -2,6 +2,7 @@
 import { FACCIONES, AYUDA, CLIMAS } from './cartas.js';
 import { FILAS, crearPartida, cambiarCarta, confirmarCambio, jugarCarta, pasar, puntos, puntosFila, fuerzaDe, opciones } from './motor.js';
 import { cambiarIA, jugarIA } from './ia.js';
+import { dibujo } from './arte.js';
 
 const NOMBRE_FILA = { C: 'Cuerpo a cuerpo', D: 'Distancia', A: 'Asedio' };
 const app = document.getElementById('app');
@@ -57,9 +58,11 @@ function relevo(j, mensaje = '') {
   pintar();
 }
 
+const imagen = c => dibujo(c.nombre) ? `<img src="${dibujo(c.nombre)}" alt="">` : '';
+
 const carta = (c, accion = '', fuerza = c.fuerza) => `
-  <button class="carta ${c.habilidad === 'Héroe' ? 'heroe' : ''} ${c.efecto ? 'especial' : ''} ${elegida === c.id ? 'elegida' : ''}" ${accion ? `data-a="${accion}" data-v="${c.id}"` : 'disabled'}>
-    <b class="${fuerza > c.fuerza ? 'sube' : fuerza < c.fuerza ? 'baja' : ''}">${c.efecto ? '✦' : fuerza}</b><span>${c.nombre}</span>
+  <button class="carta ${dibujo(c.nombre) ? 'con-arte' : ''} ${c.habilidad === 'Héroe' ? 'heroe' : ''} ${c.efecto ? 'especial' : ''} ${elegida === c.id ? 'elegida' : ''}" ${accion ? `data-a="${accion}" data-v="${c.id}"` : 'disabled'}>
+    <b class="${fuerza > c.fuerza ? 'sube' : fuerza < c.fuerza ? 'baja' : ''}">${c.efecto ? '✦' : fuerza}</b>${imagen(c)}<span>${c.nombre}</span>
     <small>${c.efecto ? 'Especial' : c.filas.join('/') + (c.habilidad ? ' · ' + c.habilidad : '')}</small>
   </button>`;
 
@@ -136,7 +139,7 @@ function pintar() {
       <div class="tablero">${lado(1 - viendo, [...FILAS].reverse())}<hr>${lado(viendo, FILAS)}</div>
       ${marcador(viendo)}
       <div class="mano">${yo.mano.map(x => carta(x, 'elegir')).join('') || '<p>Sin cartas</p>'}</div>
-      <div class="aviso">${c ? `<em>${c.nombre}:</em> ${AYUDA[c.efecto || c.habilidad] ?? 'Sin habilidad.'}` : contraIA ? (p.turno === IA ? 'La IA está pensando…' : ultima || 'Tu turno') : ''}</div>
+      <div class="aviso">${c ? `${imagen(c)}<em>${c.nombre}:</em> ${AYUDA[c.efecto || c.habilidad] ?? 'Sin habilidad.'}` : contraIA ? (p.turno === IA ? 'La IA está pensando…' : ultima || 'Tu turno') : ''}</div>
       <div class="botones">
         ${acciones(c)}
         <button class="pasar" data-a="pasar" ${p.turno === viendo && !yo.paso ? '' : 'disabled'}>Pasar</button>
