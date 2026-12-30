@@ -14,7 +14,7 @@ const FIESTA = [
   ['El Cacique', 1, 6, 'D', 'Dinastía'], ['Hijo del Cacique', 4, 3, 'D'], ['Sancocho', 1, 5, 'A', 'Médico'],
   ['La Tambora', 1, 3, 'D', 'Moral'], ['Arepas', 3, 3, 'C', 'Vínculo'], ['Hormigas Culonas', 3, 2, 'C', 'Reunión'],
   ['El Tintero', 1, 1, 'C', 'Espía'], ['La Chismosa', 1, 4, 'D', 'Espía'], ['El Colado', 1, 2, 'C', 'Espía'],
-  ['La Marimonda', 1, 5, 'CD'], ['El Gaitero', 1, 6, 'D'], ['El Campeón de Tejo', 1, 7, 'A'], ['El Trapiche', 1, 8, 'A'],
+  ['La Marimonda', 1, 3, 'CD', 'Médico'], ['El Gaitero', 1, 6, 'D', 'Moral'], ['El Campeón de Tejo', 1, 7, 'A'], ['El Trapiche', 1, 8, 'A'],
   ['Ají Bravo', 1, 3, 'C', 'Quema'],
   ['Acordeón', 1, 4, 'D', 'Reunión'], ['Caja Vallenata', 1, 4, 'D', 'Reunión'], ['Guacharaca', 1, 4, 'D', 'Reunión'],
   ['Marimba de Chonta', 1, 4, 'D', 'Reunión'], ['Cununos', 1, 4, 'D', 'Reunión'],
@@ -32,8 +32,8 @@ const RESISTENCIA = [
 
 const NATURALEZA = [
   ['El Jaguar', 1, 10, 'C', 'Héroe'], ['El Cóndor de los Andes', 1, 10, 'A', 'Héroe'], ['La Anaconda', 1, 10, 'D', 'Héroe'],
-  ['Chigüiros', 3, 3, 'C', 'Reunión'], ['Guacamayas', 3, 4, 'D', 'Vínculo'], ['Titíes', 3, 2, 'CD', 'Reunión'],
-  ['Oso de Anteojos', 1, 5, 'C', 'Moral'], ['Rana Dorada', 1, 2, 'C', 'Quema'], ['Frailejón', 1, 1, 'A', 'Médico'],
+  ['Chigüiros', 3, 3, 'C', 'Reunión'], ['Guacamayas', 3, 3, 'D', 'Vínculo'], ['Titíes', 3, 2, 'CD'],
+  ['Oso de Anteojos', 1, 5, 'C'], ['Rana Dorada', 1, 2, 'C'], ['Frailejón', 1, 1, 'A', 'Médico'],
   ['El Colibrí', 1, 1, 'D', 'Espía'], ['La Zarigüeya', 1, 2, 'C', 'Espía'], ['El Búho Currucutú', 1, 4, 'D', 'Espía'],
   ['El Caimán Llanero', 1, 8, 'C'], ['La Danta', 1, 6, 'C'], ['El Delfín Rosado', 1, 5, 'CD'],
   ['El Puma', 1, 6, 'CD'], ['La Palma de Cera', 1, 7, 'A'], ['El Volcán Galeras', 1, 8, 'A'],
