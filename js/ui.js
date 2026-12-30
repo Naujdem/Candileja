@@ -339,6 +339,8 @@ function pintar() {
     return;
   }
   const c = yo.mano.find(x => x.id === elegida);
+  const manoAntes = app.querySelector('.mano');
+  const [izquierda, arriba] = [manoAntes?.scrollLeft ?? 0, manoAntes?.scrollTop ?? 0];
   app.innerHTML = `
     <div class="juego">
       ${marcador(1 - viendo)}
@@ -352,6 +354,8 @@ function pintar() {
         <button class="pasar" data-a="pasar" ${p.turno === viendo && !yo.paso ? '' : 'disabled'}>Pasar</button>
       </div>
     </div>`;
+  // La mano se queda donde estaba.
+  Object.assign(app.querySelector('.mano'), { scrollLeft: izquierda, scrollTop: arriba });
   for (const el of app.querySelectorAll('.mesa .carta')) {
     if (!vistas.has(el.dataset.c)) el.classList.add('nueva');
     vistas.add(el.dataset.c);
@@ -502,7 +506,7 @@ const filaEn = e => arrastre.filas.find(({ el }) => {
 
 app.addEventListener('pointerdown', e => {
   recienArrastrada = false;
-  const origen = e.target.closest('.mano [data-c]');
+  const origen = e.target.closest('.mano .carta.elegida'); // solo se arrastra la carta ya elegida
   if (!origen || arrastre || !e.isPrimary || e.button > 0 || p?.fase !== 'juego') return;
   arrastre = { origen, id: origen.dataset.c, x: e.clientX, y: e.clientY, puntero: e.pointerId };
 });
@@ -520,6 +524,8 @@ addEventListener('pointermove', e => {
     arrastre.copia.removeAttribute('data-c');
     arrastre.copia.classList.add('volando');
     arrastre.copia.classList.remove('elegida');
+    // Fija desde aquí, para que no descuadre la pantalla aunque el celular tenga estilos viejos.
+    Object.assign(arrastre.copia.style, { position: 'fixed', width: '72px', pointerEvents: 'none' });
     document.body.append(arrastre.copia);
     arrastre.origen.classList.add('arrastrando');
     arrastre.filas = destinos(c);
