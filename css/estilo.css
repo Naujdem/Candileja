@@ -78,7 +78,18 @@ button:disabled { opacity: .4; }
 .horizontal .mesa .carta { flex-basis: 48px; }
 .horizontal .marcador { font-size: 11px; }
 .horizontal .centro { padding: 10px; gap: 8px; }
-.horizontal .rejilla { grid-template-columns: repeat(5, 1fr); }
+.horizontal .rejilla { grid-template-columns: repeat(5, 1fr); max-width: 520px; }
 .horizontal .ficha { width: min(100%, 520px); }
 .horizontal .ficha img { width: min(100%, 40dvh); }
 .horizontal .juego { padding-bottom: max(4px, env(safe-area-inset-bottom)); }
+
+/* Líderes */
+.marcador { align-items: center; }
+.marcador > span:first-of-type { flex: 1; }
+.lider { flex: 0 0 auto; width: 34px; height: 34px; padding: 0; overflow: hidden; border: 2px solid #ffb347; border-radius: 6px; }
+.lider img { display: block; width: 100%; height: 100%; pointer-events: none; }
+.lider.usado { opacity: .35; filter: grayscale(1); }
+.lider.elegida { outline: 3px solid #ff6a2b; }
+.lider { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.lideres { display: flex; gap: 12px; justify-content: center; }
+.lideres .carta { flex: 0 0 92px; }

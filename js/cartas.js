@@ -24,6 +24,15 @@ const ESPECIALES = [
   ['Chiva con Papayera', 2, 'chiva'], ['Candelazo', 1, 'candelazo'], ['Máscara', 1, 'mascara'],
 ];
 
+// Cada facción tiene dos líderes; se elige uno antes de empezar y se usa una vez por partida.
+export const LIDERES = {
+  'El Diablo': { faccion: 'mitos', poder: 'diablo', ayuda: 'Juega un clima desde tu mazo.' },
+  'La Abuela Cuentera': { faccion: 'mitos', poder: 'abuela', ayuda: 'Recupera a la mano una carta de tu descarte (no héroes).' },
+  'La Reina del Carnaval': { faccion: 'fiesta', poder: 'carnaval', ayuda: 'Duplica tu fila de distancia en esta ronda.' },
+  'El Culebrero': { faccion: 'fiesta', poder: 'culebrero', ayuda: 'Mira 3 cartas al azar de la mano rival.' },
+};
+export const lideresDe = faccion => Object.keys(LIDERES).filter(n => LIDERES[n].faccion === faccion);
+
 export const CLIMAS = { helada: 'C', neblina: 'D', aguacero: 'A' };
 
 export const AYUDA = {

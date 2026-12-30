@@ -1,9 +1,9 @@
 // Pantalla. Contra la IA, o dos jugadores en el mismo celular.
-import { FACCIONES, AYUDA, CLIMAS } from './cartas.js';
-import { FILAS, crearPartida, cambiarCarta, confirmarCambio, jugarCarta, pasar, puntos, puntosFila, fuerzaDe, opciones } from './motor.js';
+import { FACCIONES, AYUDA, LIDERES, lideresDe } from './cartas.js';
+import { FILAS, crearPartida, cambiarCarta, confirmarCambio, jugarCarta, pasar, puntos, puntosFila, fuerzaDe, opciones, elegirLider, opcionesLider, usarLider } from './motor.js';
 import { cambiarIA, jugarIA } from './ia.js';
 import { dibujo } from './arte.js';
-import { iniciarVista, abrirAjustes, enPausa } from './vista.js';
+import { iniciarVista, abrirAjustes, enPausa, mostrar } from './vista.js';
 
 const NOMBRE_FILA = { C: 'Cuerpo a cuerpo', D: 'Distancia', A: 'Asedio' };
 const app = document.getElementById('app');
@@ -49,7 +49,9 @@ function turnoIA() {
     const antes = p.historial.length;
     const jugada = jugarIA(p, IA);
     if (!jugada) return;
-    ultima = jugada.paso ? 'La IA pasó' : `La IA jugó ${jugada.carta.nombre}${jugada.carta.efecto ? '' : ` (${jugada.carta.fuerza})`}`;
+    ultima = jugada.paso ? 'La IA pasó'
+      : jugada.carta.lider ? `La IA usó su líder: ${jugada.carta.nombre}`
+      : `La IA jugó ${jugada.carta.nombre}${jugada.carta.efecto ? '' : ` (${jugada.carta.fuerza})`}`;
     despuesDeJugada(antes);
   }, 900);
 }
@@ -69,8 +71,11 @@ const carta = (c, accion = '', fuerza = c.fuerza) => `
     <small>${c.efecto ? 'Especial' : c.filas.join('/') + (c.habilidad ? ' · ' + c.habilidad : '')}</small>
   </button>`;
 
+const fichaLider = nombre => `${imagen({ nombre })}<h2>${nombre}</h2><p>Líder · un uso por partida</p><p>${LIDERES[nombre].ayuda}</p>`;
+
 // Carta en grande (al mantenerla presionada).
 function ficha(id, boton) {
+  if (id.startsWith('lider:')) return fichaLider(id.slice(6));
   const c = p.jugadores.flatMap(j => [...j.mano, ...j.descarte, ...Object.values(j.filas).flat()]).find(x => x.id === id);
   const ahora = boton.querySelector('b').textContent;
   return `${imagen(c)}<h2>${c.nombre}</h2>
@@ -88,7 +93,9 @@ const lado = (j, orden) => orden.map(f => {
 
 const marcador = j => {
   const x = p.jugadores[j];
+  const propio = j === viendo;
   return `<div class="marcador ${p.turno === j && p.fase === 'juego' ? 'activo' : ''}">
+    <button class="lider ${x.liderUsado ? 'usado' : ''} ${propio && elegida === 'lider' ? 'elegida' : ''}" data-c="lider:${x.lider}" ${propio ? 'data-a="elegir" data-v="lider"' : ''} aria-label="Líder: ${x.lider}${x.liderUsado ? ', usado' : ''}">${imagen({ nombre: x.lider })}</button>
     <span>${x.nombre} · ${FACCIONES[x.faccion].nombre}${x.paso ? ' · <em>pasó</em>' : ''}</span>
     <span>${'●'.repeat(x.vidas)}${'○'.repeat(2 - x.vidas)} · 🂠 ${x.mano.length} · <b>${puntos(p, j)}</b></span></div>`;
 };
@@ -108,7 +115,23 @@ function etiqueta(c, o) {
   return o.fila ? `Jugar en ${NOMBRE_FILA[o.fila]}` : 'Jugar';
 }
 
+function accionesLider() {
+  const jug = p.jugadores[viendo];
+  if (jug.liderUsado) return '<span>Ya usaste tu líder</span>';
+  if (p.turno !== viendo || jug.paso) return '<span>Espera tu turno</span>';
+  const lista = opcionesLider(p, viendo);
+  if (!lista.length) return '<span>Ahora no se puede usar</span>';
+  const { poder } = LIDERES[jug.lider];
+  const texto = o => {
+    if (poder === 'diablo') return jug.mazo.find(c => c.id === o.carta).nombre;
+    if (poder === 'abuela') return `Recuperar ${jug.descarte.find(c => c.id === o.carta).nombre}`;
+    return poder === 'carnaval' ? 'Duplicar Distancia' : 'Mirar 3 cartas';
+  };
+  return `<div class="opciones">${lista.map((o, i) => `<button data-a="poder" data-v="${i}">${texto(o)}</button>`).join('')}</div>`;
+}
+
 function acciones(c) {
+  if (elegida === 'lider') return accionesLider();
   if (!c || p.turno !== viendo) return '<span>Elige una carta</span>';
   const lista = opciones(p, viendo, c);
   return lista.length
@@ -140,6 +163,9 @@ function pintar() {
     app.innerHTML = `<div class="centro"><h2>${contraIA ? 'Cambia' : yo.nombre + ': cambia'} hasta 2 cartas</h2>
       <p>Toca una carta para cambiarla. Te quedan ${yo.cambios}.</p>
       <p>${FACCIONES[yo.faccion].ventaja}: ${yo.faccion === 'mitos' ? 'al terminar cada ronda, una unidad tuya al azar se queda en la mesa.' : 'al ganar una ronda robas 1 carta.'}</p>
+      <p>Elige tu líder:</p>
+      <div class="lideres">${lideresDe(yo.faccion).map(n => `<button class="carta con-arte ${yo.lider === n ? 'elegida' : ''}" data-c="lider:${n}" data-a="lider" data-v="${n}">${imagen({ nombre: n })}<span>${n}</span></button>`).join('')}</div>
+      <p>${LIDERES[yo.lider].ayuda}</p>
       <div class="rejilla">${yo.mano.map(c => carta(c, yo.cambios ? 'cambiar' : '')).join('')}</div>
       <button data-a="confirmar">Listo</button></div>`;
     return;
@@ -151,7 +177,7 @@ function pintar() {
       <div class="tablero">${lado(1 - viendo, [...FILAS].reverse())}<hr>${lado(viendo, FILAS)}</div>
       ${marcador(viendo)}
       <div class="mano">${yo.mano.map(x => carta(x, 'elegir')).join('') || '<p>Sin cartas</p>'}</div>
-      <div class="aviso">${c ? `${imagen(c)}<em>${c.nombre}:</em> ${AYUDA[c.efecto || c.habilidad] ?? 'Sin habilidad.'}` : contraIA ? (p.turno === IA ? 'La IA está pensando…' : ultima || 'Tu turno') : ''}</div>
+      <div class="aviso">${elegida === 'lider' ? `${imagen({ nombre: yo.lider })}<em>${yo.lider}:</em> ${LIDERES[yo.lider].ayuda}` : c ? `${imagen(c)}<em>${c.nombre}:</em> ${AYUDA[c.efecto || c.habilidad] ?? 'Sin habilidad.'}` : contraIA ? (p.turno === IA ? 'La IA está pensando…' : ultima || 'Tu turno') : ''}</div>
       <div class="botones">
         ${acciones(c)}
         <button class="ajustes" data-a="ajustes" aria-label="Ajustes">⚙</button>
@@ -182,6 +208,16 @@ app.addEventListener('click', e => {
   if (a === 'nueva') return nueva(v);
   if (a === 'seguir') { resultado = null; ultima = ''; }
   if (a === 'listo') aviso = null;
+  if (a === 'lider') elegirLider(p, viendo, v);
+  if (a === 'poder') {
+    const j = viendo, { poder } = LIDERES[p.jugadores[j].lider];
+    if (usarLider(p, j, opcionesLider(p, j)[v])) {
+      ultima = '';
+      // El aviso queda por encima: se lee antes de pasar el celular.
+      if (poder === 'culebrero') mostrar(`<h2>El rival tiene</h2>${p.visto.map(x => `<p>${x.nombre}${x.efecto ? '' : ` (${x.fuerza})`}</p>`).join('')}`);
+      return despuesDeJugada(antes);
+    }
+  }
   if (a === 'cambiar') cambiarCarta(p, viendo, v);
   if (a === 'confirmar') {
     confirmarCambio(p, viendo);

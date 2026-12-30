@@ -1,10 +1,13 @@
 // IA. Prueba cada jugada en una copia de la partida. No mira tu mano ni decide según lo que va a robar.
-import { cambiarCarta, confirmarCambio, jugarCarta, pasar, puntos, opciones, aplicar } from './motor.js';
+import { LIDERES, lideresDe } from './cartas.js';
+import { cambiarCarta, confirmarCambio, jugarCarta, pasar, puntos, opciones, aplicar, elegirLider, opcionesLider, aplicarLider, usarLider } from './motor.js';
 
 export function cambiarIA(p, j) {
   const flojas = p.jugadores[j].mano.filter(c => !c.efecto && !c.habilidad && c.fuerza <= 5)
     .sort((a, b) => a.fuerza - b.fuerza);
   for (const c of flojas.slice(0, 2)) cambiarCarta(p, j, c.id);
+  const lideres = lideresDe(p.jugadores[j].faccion);
+  elegirLider(p, j, lideres[Math.floor(p.azar() * lideres.length)]);
   confirmarCambio(p, j);
 }
 
@@ -13,18 +16,32 @@ const ventajaDe = (p, j) => puntos(p, j) - puntos(p, 1 - j);
 function evaluar(p, j) {
   const { azar, ...estado } = p;
   const yo = p.jugadores[j];
-  return yo.mano.flatMap(c => opciones(p, j, c).map(jugada => {
+  const probar = (carta, jugada) => {
     const copia = structuredClone(estado);
-    aplicar(copia, j, c.id, jugada);
+    copia.azar = () => 0; // para probar no hace falta azar
+    if (carta.lider) aplicarLider(copia, j, jugada);
+    else aplicar(copia, j, carta.id, jugada);
     const sube = ventajaDe(copia, j) - ventajaDe(p, j);
     const cartas = copia.jugadores[j].mano.length - yo.mano.length + 1; // 0 = gasta solo esta
     const espia = jugada.objetivo &&
       Object.values(yo.filas).flat().some(x => x.id === jugada.objetivo && x.habilidad === 'Espía');
-    const nota = sube + 8 * cartas - 0.6 * c.fuerza + (espia ? 14 : 0);
-    // Una especial solo vale la pena si cambia bastante la mesa.
-    const util = !c.efecto || sube >= 6 || espia;
-    return { carta: c, jugada, sube, cartas, nota, util };
-  }));
+    const nota = sube + 8 * cartas - 0.6 * carta.fuerza + (espia ? 14 : 0);
+    // Una especial o el líder solo valen la pena si cambian bastante la mesa.
+    let util = !(carta.efecto || carta.lider) || sube >= 6 || espia;
+    if (carta.lider) {
+      const { poder } = LIDERES[yo.lider];
+      // La abuela sirve si recupera algo bueno. El culebrero es un turno sin gastar cartas.
+      const vuelve = yo.descarte.find(x => x.id === jugada.carta);
+      if (poder === 'abuela') util = vuelve.fuerza >= 5 || vuelve.habilidad === 'Espía' || vuelve.habilidad === 'Médico';
+      if (poder === 'culebrero') util = true;
+    }
+    return { carta, jugada, sube, cartas, nota, util };
+  };
+  const lider = { nombre: yo.lider, fuerza: 0, efecto: 'lider', lider: true };
+  return [
+    ...yo.mano.flatMap(c => opciones(p, j, c).map(o => probar(c, o))),
+    ...opcionesLider(p, j).map(o => probar(lider, o)),
+  ];
 }
 
 // Devuelve la jugada elegida, o null para pasar.
@@ -63,5 +80,6 @@ export function decidir(p, j) {
 export function jugarIA(p, j) {
   const m = decidir(p, j);
   if (!m) return pasar(p, j) ? { paso: true } : null;
-  return jugarCarta(p, j, m.carta.id, m.jugada) ? m : null;
+  const hecho = m.carta.lider ? usarLider(p, j, m.jugada) : jugarCarta(p, j, m.carta.id, m.jugada);
+  return hecho ? m : null;
 }

@@ -1,5 +1,5 @@
 // Reglas de la partida. No toca la pantalla, así la IA (etapa 3) puede usar estas mismas funciones.
-import { crearMazo, CLIMAS } from './cartas.js';
+import { crearMazo, CLIMAS, LIDERES, lideresDe } from './cartas.js';
 
 export const FILAS = ['C', 'D', 'A'];
 const CARTAS_INICIALES = 10;
@@ -20,7 +20,7 @@ export function crearPartida(facciones = ['mitos', 'fiesta'], azar = Math.random
     const mazo = barajar(crearMazo(faccion, `j${i}`), azar);
     return {
       nombre: `Jugador ${i + 1}`, faccion, mazo, mano: mazo.splice(0, CARTAS_INICIALES),
-      descarte: [], filas: filasVacias(), dobles: {}, vidas: 2, paso: false, cambios: CAMBIOS, listo: false,
+      descarte: [], filas: filasVacias(), dobles: {}, vidas: 2, paso: false, lider: lideresDe(faccion)[0], liderUsado: false, cambios: CAMBIOS, listo: false,
     };
   });
   const inicia = azar() < 0.5 ? 0 : 1;
@@ -42,6 +42,13 @@ export function confirmarCambio(p, j) {
   if (p.fase !== 'cambio') return false;
   p.jugadores[j].listo = true;
   if (p.jugadores.every(x => x.listo)) p.fase = 'juego';
+  return true;
+}
+
+export function elegirLider(p, j, nombre) {
+  const jug = p.jugadores[j];
+  if (p.fase !== 'cambio' || jug.listo || LIDERES[nombre]?.faccion !== jug.faccion) return false;
+  jug.lider = nombre;
   return true;
 }
 
@@ -87,6 +94,47 @@ export function opciones(p, j, c) {
     ? revivibles.flatMap(r => r.filas.map(filaRevivida => ({ fila, revivir: r.id, filaRevivida })))
     : [{ fila }]);
 }
+
+// Formas válidas de usar el líder (ninguna si ya se usó o no serviría de nada).
+export function opcionesLider(p, j) {
+  const jug = p.jugadores[j];
+  if (jug.liderUsado) return [];
+  const { poder } = LIDERES[jug.lider];
+  if (poder === 'diablo') return jug.mazo.filter(c => CLIMAS[c.efecto] && !p.climas.includes(CLIMAS[c.efecto])).map(c => ({ carta: c.id }));
+  if (poder === 'abuela') return jug.descarte.filter(c => !esHeroe(c)).map(c => ({ carta: c.id }));
+  if (poder === 'carnaval') return jug.dobles.D ? [] : [{}];
+  return p.jugadores[1 - j].mano.length ? [{}] : [];
+}
+
+// Aplica el poder sin pasar el turno (la IA lo usa para probar).
+export function aplicarLider(p, j, jugada) {
+  const jug = p.jugadores[j];
+  const { poder } = LIDERES[jug.lider];
+  jug.liderUsado = true;
+  if (poder === 'diablo') {
+    const [c] = sacar(jug.mazo, x => x.id === jugada.carta);
+    p.climas.push(CLIMAS[c.efecto]);
+    jug.descarte.push(c);
+  }
+  if (poder === 'abuela') jug.mano.push(...sacar(jug.descarte, x => x.id === jugada.carta));
+  if (poder === 'carnaval') jug.dobles.D = true;
+  if (poder === 'culebrero') {
+    p.visto = barajar([...p.jugadores[1 - j].mano], p.azar).slice(0, 3);
+  }
+}
+
+export function usarLider(p, j, jugada = {}) {
+  const jug = p.jugadores[j];
+  if (p.fase !== 'juego' || p.turno !== j || jug.paso) return false;
+  if (!opcionesLider(p, j).some(o => o.carta === jugada.carta)) return false;
+  aplicarLider(p, j, jugada);
+  if (sinJugadas(p, j)) jug.paso = true;
+  avanzar(p);
+  return true;
+}
+
+// Sin cartas y sin líder disponible: pasa solo.
+const sinJugadas = (p, j) => p.jugadores[j].mano.length === 0 && opcionesLider(p, j).length === 0;
 
 const sacar = (lista, cumple) => {
   const salen = lista.filter(cumple);
@@ -139,7 +187,7 @@ export function jugarCarta(p, j, id, jugada = {}) {
   const c = jug.mano.find(x => x.id === id);
   if (!c || !opciones(p, j, c).some(o => CLAVES.every(k => o[k] === jugada[k]))) return false;
   aplicar(p, j, id, jugada);
-  if (jug.mano.length === 0) jug.paso = true;
+  if (sinJugadas(p, j)) jug.paso = true;
   avanzar(p);
   return true;
 }
@@ -188,8 +236,8 @@ function cerrarRonda(p) {
       jug.mano.push(jug.mazo.shift());
       registro.notas.push('Remate de fiesta: se roba 1 carta.');
     }
-    jug.paso = jug.mano.length === 0;
   });
+  p.jugadores.forEach((jug, i) => { jug.paso = sinJugadas(p, i); }); // con las dos mesas ya limpias
 
   const [a, b] = p.jugadores.map(x => x.vidas);
   if (a === 0 || b === 0) {

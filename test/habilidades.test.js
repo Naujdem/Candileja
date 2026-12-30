@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { crearPartida, confirmarCambio, jugarCarta, pasar, puntos, puntosFila, opciones } from '../js/motor.js';
+import { crearPartida, confirmarCambio, jugarCarta, pasar, puntos, puntosFila, opciones, usarLider, opcionesLider } from '../js/motor.js';
 import { crearMazo } from '../js/cartas.js';
 
 const todas = [...crearMazo('mitos', 'm'), ...crearMazo('fiesta', 'f')];
@@ -111,4 +111,50 @@ test('ventajas de facción al cerrar la ronda', () => {
   pasar(p, 0); pasar(p, 1);
   assert.equal(p.jugadores[0].filas.C.length, 1);
   assert.equal(p.jugadores[1].mano.length, antes + 1);
+});
+
+const conLider = (lider, ...mano) => {
+  const p = mesa(...mano);
+  p.jugadores[0].lider = lider;
+  return p;
+};
+
+test('El Diablo: juega un clima del mazo, una sola vez', () => {
+  const p = conLider('El Diablo');
+  p.jugadores[0].mazo = [carta('Neblina')];
+  assert.ok(usarLider(p, 0, opcionesLider(p, 0)[0]));
+  assert.deepEqual(p.climas, ['D']);
+  assert.equal(p.jugadores[0].mazo.length, 0);
+  assert.equal(p.turno, 1);
+  assert.equal(opcionesLider(p, 0).length, 0);
+});
+
+test('La Abuela Cuentera: recupera del descarte, nunca héroes', () => {
+  const p = conLider('La Abuela Cuentera');
+  p.jugadores[0].descarte = [carta('El Mohán'), carta('La Muelona')];
+  assert.equal(opcionesLider(p, 0).length, 1);
+  assert.ok(usarLider(p, 0, opcionesLider(p, 0)[0]));
+  assert.ok(nombres(p.jugadores[0].mano).includes('La Muelona'));
+});
+
+test('La Reina del Carnaval: duplica distancia', () => {
+  const p = conLider('La Reina del Carnaval');
+  poner(p, 0, 'D', 'El Gaitero');
+  assert.ok(usarLider(p, 0));
+  assert.equal(puntos(p, 0), 12);
+});
+
+test('El Culebrero: muestra 3 cartas rivales sin quitarlas', () => {
+  const p = conLider('El Culebrero');
+  const antes = p.jugadores[1].mano.length;
+  assert.ok(usarLider(p, 0));
+  assert.equal(new Set(p.visto.map(c => c.id)).size, 3);
+  assert.equal(p.jugadores[1].mano.length, antes);
+});
+
+test('sin cartas, todavía se puede usar el líder', () => {
+  const p = conLider('La Reina del Carnaval', 'La Muelona');
+  p.jugadores[0].mano.pop();
+  jugar(p, { fila: 'C' });
+  assert.equal(p.jugadores[0].paso, false);
 });

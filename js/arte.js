@@ -10,6 +10,7 @@ const ARTE = {
   'Reina del Bambuco': 'reina', 'El Congo Grande': 'congo', 'El Castillo de Pólvora': 'castillo', 'El Cacique': 'cacique',
   'Hijo del Cacique': 'hijo', 'Sancocho': 'sancocho', 'La Tambora': 'tambora', 'Arepas': 'arepas', 'Hormigas Culonas': 'hormigas',
   'El Tintero': 'tintero', 'La Chismosa': 'chismosa', 'El Colado': 'colado', 'La Marimonda': 'marimonda', 'El Gaitero': 'gaitero',
+  'El Diablo': 'diablo', 'La Abuela Cuentera': 'abuela', 'La Reina del Carnaval': 'carnaval', 'El Culebrero': 'culebrero',
   'El Campeón de Tejo': 'tejo', 'El Trapiche': 'trapiche', 'Ají Bravo': 'aji',
 };
 export const dibujo = nombre => ARTE[nombre] ? `arte/${ARTE[nombre]}.svg` : null;

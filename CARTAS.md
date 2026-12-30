@@ -88,6 +88,8 @@ Ventaja **Remate de fiesta:** al ganar una ronda robas 1 carta.
 | La Reina del Carnaval | Fiesta | Duplica tu fila D |
 | El Culebrero | Fiesta | Mira 3 cartas al azar de la mano rival |
 
+Cada jugador elige uno de sus dos líderes antes de empezar. Usarlo gasta el turno, no una carta. El Diablo solo trae Helada, Neblina o Aguacero; la Abuela no recupera héroes.
+
 ## Reglas de desempate y detalle
 
 - Los héroes no se pueden revivir, recoger ni destruir.

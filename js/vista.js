@@ -47,6 +47,11 @@ function solapar() {
   }
 }
 
+export function mostrar(html) {
+  modal.innerHTML = `<div class="ficha">${html}<button data-cerrar>Cerrar</button></div>`;
+  modal.hidden = false;
+}
+
 // ficha(id) devuelve el contenido de la carta en grande.
 export function iniciarVista(ficha) {
   let reloj, x, y, largo = false;
@@ -58,8 +63,7 @@ export function iniciarVista(ficha) {
     ({ clientX: x, clientY: y } = e);
     reloj = setTimeout(() => {
       largo = true;
-      modal.innerHTML = `<div class="ficha">${ficha(c.dataset.c, c)}<button data-cerrar>Cerrar</button></div>`;
-      modal.hidden = false;
+      mostrar(ficha(c.dataset.c, c));
     }, 450);
   });
   addEventListener('pointermove', e => { if (Math.hypot(e.clientX - x, e.clientY - y) > 10) soltar(); });
