@@ -92,6 +92,31 @@ Ventaja **Primer golpe:** decides quién empieza. Líderes: La Cacica Gaitana (q
 | Catapulta de Guadua | 1 | 7 | A |  |
 | Derrumbe del Cerro | 1 | 6 | A |  |
 
+## Naturaleza
+
+Ventaja **Retoño:** al empezar la tercera ronda vuelven 2 unidades (no héroes ni espías) de tu descarte. Líderes: La Guardabosques (recupera una carta) y La Gran Ceiba (duplica tu fila A). Aún sin dibujos.
+
+| Carta | Copias | Fuerza | Fila | Habilidad |
+|---|---|---|---|---|
+| El Jaguar | 1 | 10 | C | Héroe |
+| El Cóndor de los Andes | 1 | 10 | A | Héroe |
+| La Anaconda | 1 | 10 | D | Héroe |
+| Chigüiros | 3 | 3 | C | Reunión |
+| Guacamayas | 3 | 4 | D | Vínculo |
+| Titíes | 3 | 2 | C/D | Reunión |
+| Oso de Anteojos | 1 | 5 | C | Moral |
+| Rana Dorada | 1 | 2 | C | Quema |
+| Frailejón | 1 | 1 | A | Médico |
+| El Colibrí | 1 | 1 | D | Espía |
+| La Zarigüeya | 1 | 2 | C | Espía |
+| El Búho Currucutú | 1 | 4 | D | Espía |
+| El Caimán Llanero | 1 | 8 | C |  |
+| La Danta | 1 | 6 | C |  |
+| El Delfín Rosado | 1 | 5 | C/D |  |
+| El Puma | 1 | 6 | C/D |  |
+| La Palma de Cera | 1 | 7 | A |  |
+| El Volcán Galeras | 1 | 8 | A |  |
+
 ## Especiales (sirven en los dos mazos)
 
 | Carta | Copias | Efecto |
