@@ -55,7 +55,9 @@ export function evaluar(p, j) {
 // Devuelve la jugada elegida, o null para pasar.
 export function decidir(p, j) {
   const yo = p.jugadores[j], otro = p.jugadores[1 - j];
-  const ventaja = ventajaDe(p, j);
+  // Medio punto a favor del Legado, que gana los empates.
+  const memoria = i => p.jugadores[i].faccion === 'legado' ? 0.5 : 0;
+  const ventaja = ventajaDe(p, j) + memoria(j) - memoria(1 - j);
   const obligada = yo.vidas === 1; // si pierde esta ronda, pierde la partida
   const todas = evaluar(p, j);
   const mayor = lista => [...lista].sort((a, b) => b.nota - a.nota)[0];

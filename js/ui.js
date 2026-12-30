@@ -44,11 +44,13 @@ function inicio() {
       <button data-a="nueva" data-v="ia:fiesta">Jugar con Fiesta</button>
       <button data-a="nueva" data-v="ia:resistencia">Jugar con Resistencia</button>
       <button data-a="nueva" data-v="ia:naturaleza">Jugar con Naturaleza</button>
+      <button data-a="nueva" data-v="ia:legado">Jugar con Legado</button>
       <h2>Dos en un celular</h2>
       <button data-a="nueva" data-v="dos:mitos">Jugador 1 con Mitos</button>
       <button data-a="nueva" data-v="dos:fiesta">Jugador 1 con Fiesta</button>
       <button data-a="nueva" data-v="dos:resistencia">Jugador 1 con Resistencia</button>
       <button data-a="nueva" data-v="dos:naturaleza">Jugador 1 con Naturaleza</button>
+      <button data-a="nueva" data-v="dos:legado">Jugador 1 con Legado</button>
       <h2>Dos celulares</h2>
       <button data-a="red">Zona WiFi (sin datos)</button>
       <button data-a="internet">A distancia (con código)</button>

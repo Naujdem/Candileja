@@ -221,8 +221,12 @@ function avanzar(p) {
 
 function cerrarRonda(p) {
   const total = [puntos(p, 0), puntos(p, 1)];
-  const ganador = total[0] === total[1] ? null : total[0] > total[1] ? 0 : 1;
+  // Memoria: el Legado gana los empates (si solo un jugador es del Legado).
+  const conMemoria = [0, 1].filter(i => p.jugadores[i].faccion === 'legado');
+  const empate = total[0] === total[1];
+  const ganador = !empate ? (total[0] > total[1] ? 0 : 1) : conMemoria.length === 1 ? conMemoria[0] : null;
   const registro = { ronda: p.ronda, puntos: total, ganador, notas: [] };
+  if (empate && ganador !== null) registro.notas.push('Memoria: el Legado gana el empate.');
   p.historial.push(registro);
 
   // Empate: los dos pierden una vida.

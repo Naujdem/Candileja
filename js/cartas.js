@@ -36,6 +36,16 @@ const NATURALEZA = [
   ['El Puma', 1, 6, 'CD'], ['La Palma de Cera', 1, 7, 'A'], ['El Volcán Galeras', 1, 8, 'A'],
 ];
 
+const LEGADO = [
+  ['Antonio Nariño', 1, 10, 'C', 'Héroe'], ['Simón Bolívar', 1, 10, 'C', 'Héroe'], ['Débora Arango', 1, 10, 'D', 'Héroe'],
+  ['El Pueblo', 3, 4, 'C', 'Vínculo'], ['Expedición Botánica', 3, 2, 'CD', 'Reunión'], ['Jorge Eliécer Gaitán', 1, 6, 'C', 'Moral'],
+  ['Gabriel García Márquez', 1, 3, 'D', 'Médico'], ['Manuel Elkin Patarroyo', 1, 2, 'D', 'Médico'],
+  ['Policarpa Salavarrieta', 1, 4, 'D', 'Espía'], ['El Pregonero', 1, 2, 'C', 'Espía'], ['El Tertuliano', 1, 1, 'D', 'Espía'],
+  ['José Celestino Mutis', 1, 6, 'D'], ['Francisco José de Caldas', 1, 6, 'A'], ['Julio Garavito', 1, 7, 'A'],
+  ['Rafael Pombo', 1, 5, 'D'], ['Soledad Acosta de Samper', 1, 5, 'D'], ['María Cano', 1, 5, 'C'],
+  ['Rufino José Cuervo', 1, 5, 'CD'], ['La Imprenta', 1, 6, 'A'], ['El Ferrocarril', 1, 8, 'A'],
+];
+
 // [nombre, copias, efecto]. Van en los dos mazos.
 const ESPECIALES = [
   ['Helada del Páramo', 1, 'helada'], ['Neblina', 1, 'neblina'], ['Aguacero', 1, 'aguacero'], ['Veranillo', 1, 'veranillo'],
@@ -56,6 +66,10 @@ Object.assign(LIDERES, {
 Object.assign(LIDERES, {
   'La Guardabosques': { faccion: 'naturaleza', poder: 'abuela', ayuda: 'Recupera a la mano una carta de tu descarte (no héroes).' },
   'La Gran Ceiba': { faccion: 'naturaleza', poder: 'ceiba', ayuda: 'Duplica tu fila de asedio en esta ronda.' },
+});
+Object.assign(LIDERES, {
+  'El Cronista': { faccion: 'legado', poder: 'culebrero', ayuda: 'Mira 3 cartas al azar de la mano rival.' },
+  'La Maestra': { faccion: 'legado', poder: 'carnaval', ayuda: 'Duplica tu fila de distancia en esta ronda.' },
 });
 export const lideresDe = faccion => Object.keys(LIDERES).filter(n => LIDERES[n].faccion === faccion);
 
@@ -84,6 +98,7 @@ export const FACCIONES = {
   fiesta: { nombre: 'Fiesta y cocina', cartas: FIESTA, ventaja: 'Remate de fiesta', explica: 'al ganar una ronda robas 1 carta.' },
   resistencia: { nombre: 'Resistencia', cartas: RESISTENCIA, ventaja: 'Primer golpe', explica: 'decides quién empieza la partida.' },
   naturaleza: { nombre: 'Naturaleza', cartas: NATURALEZA, ventaja: 'Retoño', explica: 'al empezar la tercera ronda vuelven 2 unidades de tu descarte a la mesa.' },
+  legado: { nombre: 'Legado', cartas: LEGADO, ventaja: 'Memoria', explica: 'ganas las rondas empatadas.' },
 };
 
 // Todas las cartas que puede llevar el mazo de una facción: las suyas y las especiales.
