@@ -31,7 +31,7 @@ Juego de cartas para celular, con mitos, leyendas y cultura de Colombia. Sus reg
 
 ## Ruta
 
-- [ ] 1. **Diseño:** facciones y lista de unas 60 cartas, sin programar.
+- [x] 1. **Diseño:** facciones y lista de unas 60 cartas, sin programar.
 - [ ] 2. **Motor básico:** tablero, turnos, pasar y 3 rondas, con cartas sin dibujos.
 - [ ] 3. **IA sencilla:** para poder jugar y probar.
 - [ ] 4. **Habilidades:** por grupos, probando cada una.

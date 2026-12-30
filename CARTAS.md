@@ -1,0 +1,95 @@
+# Cartas de Candileja (etapa 1)
+
+60 cartas: 24 de Mitos, 24 de Fiesta, 8 especiales y 4 líderes. Las fuerzas son iniciales y se ajustan al probar.
+
+Filas: **C** cuerpo a cuerpo, **D** distancia, **A** asedio, **C/D** se elige al jugarla.
+
+## Habilidades
+
+| Habilidad | Efecto |
+|---|---|
+| Héroe | No la afecta ninguna carta ni habilidad |
+| Espía | Va al lado rival y robas 2 cartas |
+| Médico | Revive una unidad (no héroe) de tu descarte y la juegas |
+| Vínculo | Las cartas iguales en la fila multiplican su fuerza por el número de copias |
+| Moral | +1 a las demás unidades de su fila |
+| Reunión | Trae todas sus copias de la mano y del mazo |
+| Dinastía | El Cacique trae a todos sus hijos de la mano y del mazo |
+| Quema | Si la fila rival igual a la suya suma 10 o más, destruye la unidad más fuerte de esa fila (nunca un héroe) |
+
+## Mitos y leyendas
+
+Ventaja **Noche de espantos:** al terminar cada ronda, una de tus unidades al azar se queda en la mesa.
+
+| Carta | Copias | Fuerza | Fila | Habilidad |
+|---|---|---|---|---|
+| El Mohán | 1 | 10 | C | Héroe |
+| La Madremonte | 1 | 10 | D | Héroe |
+| La Patasola | 1 | 10 | C | Héroe |
+| La Llorona | 1 | 4 | D | Espía |
+| El Sombrerón | 1 | 2 | C | Espía |
+| El Silbón | 1 | 1 | D | Espía |
+| La Madre de Agua | 1 | 3 | D | Médico |
+| La Candileja | 1 | 6 | A | Quema |
+| Brujas | 3 | 4 | D | Vínculo |
+| Duendes | 3 | 2 | C | Reunión |
+| Perro Negro | 2 | 4 | C | Vínculo |
+| El Hojarasquín | 1 | 2 | C | Moral |
+| El Guando | 1 | 6 | A | |
+| La Tunda | 1 | 6 | C | |
+| La Muelona | 1 | 5 | C | |
+| La Mula de Tres Patas | 1 | 5 | A | |
+| El Cura sin Cabeza | 1 | 5 | D | |
+| El Riviel | 1 | 8 | A | |
+| El Poira | 1 | 4 | C/D | |
+
+## Fiesta y cocina
+
+Ventaja **Remate de fiesta:** al ganar una ronda robas 1 carta.
+
+| Carta | Copias | Fuerza | Fila | Habilidad |
+|---|---|---|---|---|
+| Reina del Bambuco | 1 | 10 | D | Héroe |
+| El Congo Grande | 1 | 10 | C | Héroe |
+| El Castillo de Pólvora | 1 | 10 | A | Héroe |
+| El Cacique | 1 | 6 | D | Dinastía |
+| Hijo del Cacique | 4 | 3 | D | |
+| Sancocho | 1 | 5 | A | Médico |
+| La Tambora | 1 | 3 | D | Moral |
+| Arepas | 3 | 3 | C | Vínculo |
+| Hormigas Culonas | 3 | 2 | C | Reunión |
+| El Tintero | 1 | 1 | C | Espía |
+| La Chismosa | 1 | 4 | D | Espía |
+| El Colado | 1 | 2 | C | Espía |
+| La Marimonda | 1 | 5 | C/D | |
+| El Gaitero | 1 | 6 | D | |
+| El Campeón de Tejo | 1 | 7 | A | |
+| El Trapiche | 1 | 8 | A | |
+| Ají Bravo | 1 | 3 | C | Quema |
+
+## Especiales (sirven en los dos mazos)
+
+| Carta | Copias | Efecto |
+|---|---|---|
+| Helada del Páramo | 1 | Las unidades de C de ambos lados quedan en 1 |
+| Neblina | 1 | Lo mismo en D |
+| Aguacero | 1 | Lo mismo en A |
+| Veranillo | 1 | Quita todos los climas |
+| Chiva con Papayera | 2 | Duplica la fuerza de una fila tuya |
+| Candelazo | 1 | Destruye la unidad más fuerte de la mesa (todas si hay empate) |
+| Máscara | 1 | Señuelo: recoge una unidad tuya de la mesa a la mano |
+
+## Líderes (un uso por partida)
+
+| Líder | Facción | Poder |
+|---|---|---|
+| El Diablo | Mitos | Juega un clima desde tu mazo |
+| La Abuela Cuentera | Mitos | Recupera a la mano una carta de tu descarte |
+| La Reina del Carnaval | Fiesta | Duplica tu fila D |
+| El Culebrero | Fiesta | Mira 3 cartas al azar de la mano rival |
+
+## Reglas de desempate y detalle
+
+- Los héroes no se pueden revivir, recoger ni destruir.
+- Una fila solo se duplica una vez.
+- Si una ronda termina empatada, los dos pierden una vida.
