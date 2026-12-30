@@ -247,7 +247,7 @@ function fichaCarta(c, ahora) {
 const lado = (j, orden) => orden.map(f => {
   const jug = p.jugadores[j];
   const clima = p.climas.includes(f);
-  return `<div class="fila ${clima ? `clima clima-${f}` : ''}">
+  return `<div class="fila ${clima ? `clima clima-${f}` : ''}" data-j="${j}" data-f="${f}">
     <div class="marca">${icono(f)}<b>${puntosFila(p, j, f)}</b><small>${clima ? '☁' : ''}${jug.dobles[f] ? '×2' : ''}</small></div>
     <div class="mesa" aria-label="${NOMBRE_FILA[f]}">${jug.filas[f].map(c => carta(c, '', fuerzaDe(p, j, f, c))).join('')}</div></div>`;
 }).join('');
@@ -305,6 +305,7 @@ function resumen() {
 }
 
 function pintar() {
+  soltarArrastre(); // si la pantalla cambia, se cancela lo que se esté arrastrando
   if (aviso) {
     app.innerHTML = `<div class="centro">${aviso.mensaje ? emblema(tonoDe(p.historial.at(-1).ganador)) : ''}${aviso.mensaje}<h2>Pasa el celular a ${p.jugadores[aviso.j].nombre}</h2>
       <button data-a="listo">Ver mis cartas</button></div>`;
@@ -464,6 +465,97 @@ app.addEventListener('click', e => {
   if (a === 'pasar' && pasar(p, viendo)) { sonar('pasar'); ultima = ''; return despuesDeJugada(antes); }
   pintar();
 });
+
+// Arrastrar una carta de la mano y soltarla en el tablero.
+let arrastre = null, recienArrastrada = false;
+
+// Dónde se puede soltar: cada fila marca sí o no, y qué jugada haría.
+function destinos(c) {
+  const miTurno = p.turno === viendo && !p.jugadores[viendo].paso;
+  const lista = miTurno ? opciones(p, viendo, c) : [];
+  const espia = c.habilidad === 'Espía';
+  return [...app.querySelectorAll('.fila')].map(el => {
+    const j = Number(el.dataset.j), f = el.dataset.f;
+    const jugadas = lista.filter(o => {
+      if (o.objetivo) return j === viendo && p.jugadores[j].filas[f].some(x => x.id === o.objetivo);
+      if (o.fila) return o.fila === f && j === (espia ? 1 - viendo : viendo);
+      return true; // climas y candelazo: en cualquier parte del tablero
+    });
+    el.classList.add('destino', jugadas.length ? 'si' : 'no');
+    el.dataset.senal = jugadas.length ? 'Aquí sí' : miTurno ? 'Aquí no' : 'Espera tu turno';
+    return { el, jugadas };
+  });
+}
+
+function soltarArrastre() {
+  if (!arrastre) return;
+  arrastre.copia?.remove();
+  arrastre.origen.classList.remove('arrastrando');
+  for (const { el } of arrastre.filas ?? []) el.classList.remove('destino', 'si', 'no', 'encima');
+  arrastre = null;
+}
+
+const filaEn = e => arrastre.filas.find(({ el }) => {
+  const r = el.getBoundingClientRect();
+  return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+});
+
+app.addEventListener('pointerdown', e => {
+  recienArrastrada = false;
+  const origen = e.target.closest('.mano [data-c]');
+  if (!origen || arrastre || !e.isPrimary || e.button > 0 || p?.fase !== 'juego') return;
+  arrastre = { origen, id: origen.dataset.c, x: e.clientX, y: e.clientY, puntero: e.pointerId };
+});
+
+addEventListener('pointermove', e => {
+  if (!arrastre || e.pointerId !== arrastre.puntero) return;
+  if (!arrastre.copia) {
+    if (enPausa()) return soltarArrastre(); // se abrió la carta en grande
+    if (Math.hypot(e.clientX - arrastre.x, e.clientY - arrastre.y) <= 10) return;
+    const c = p.jugadores[viendo].mano.find(x => x.id === arrastre.id);
+    if (!c) return soltarArrastre();
+    arrastre.carta = c;
+    arrastre.copia = arrastre.origen.cloneNode(true);
+    arrastre.copia.removeAttribute('data-a');
+    arrastre.copia.removeAttribute('data-c');
+    arrastre.copia.classList.add('volando');
+    arrastre.copia.classList.remove('elegida');
+    document.body.append(arrastre.copia);
+    arrastre.origen.classList.add('arrastrando');
+    arrastre.filas = destinos(c);
+  }
+  arrastre.copia.style.left = `${e.clientX}px`;
+  arrastre.copia.style.top = `${e.clientY}px`;
+  const encima = filaEn(e);
+  for (const d of arrastre.filas) d.el.classList.toggle('encima', d === encima);
+});
+
+addEventListener('pointerup', e => {
+  if (!arrastre || e.pointerId !== arrastre.puntero) return;
+  if (!arrastre.copia) return soltarArrastre(); // fue un toque normal
+  recienArrastrada = true;
+  const { carta: c, id } = arrastre;
+  let jugadas = filaEn(e)?.jugadas ?? [];
+  // Máscara: si se suelta sobre una carta, se recoge esa.
+  const sobre = document.elementFromPoint(e.clientX, e.clientY)?.closest('.mesa [data-c]')?.dataset.c;
+  if (jugadas.some(o => o.objetivo === sobre)) jugadas = jugadas.filter(o => o.objetivo === sobre);
+  soltarArrastre();
+  if (!jugadas.length) return;
+  elegida = id;
+  pintar();
+  // Si hay una sola forma, se juega; si hay varias (médico, máscara), se escoge con los botones.
+  if (jugadas.length > 1) return;
+  const i = opciones(p, viendo, c).findIndex(o => JSON.stringify(o) === JSON.stringify(jugadas[0]));
+  app.querySelector(`[data-a="jugar"][data-v="${i}"]`)?.click();
+});
+
+addEventListener('pointercancel', soltarArrastre);
+// Mientras se arrastra, el navegador no debe desplazar la pantalla (si no, cancela el arrastre).
+addEventListener('touchmove', e => { if (arrastre?.copia) e.preventDefault(); }, { passive: false });
+// El toque que termina un arrastre no debe contar como otro toque.
+addEventListener('click', e => {
+  if (recienArrastrada && e.isTrusted) { recienArrastrada = false; e.stopPropagation(); }
+}, true);
 
 function verAmigos() {
   enAmigos = true;
