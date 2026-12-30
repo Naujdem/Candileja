@@ -28,7 +28,7 @@ Ventaja **Noche de espantos:** al terminar cada ronda, una de tus unidades al az
 | La Patasola | 1 | 10 | C | Héroe |
 | La Llorona | 1 | 4 | D | Espía |
 | El Sombrerón | 1 | 2 | C | Espía |
-| El Silbón | 1 | 1 | D | Espía |
+| El Silbón | 1 | 8 | D | Quema |
 | La Madre de Agua | 1 | 3 | D | Médico |
 | La Candileja | 1 | 6 | A | Quema |
 | Brujas | 3 | 4 | D | Vínculo |
@@ -36,7 +36,7 @@ Ventaja **Noche de espantos:** al terminar cada ronda, una de tus unidades al az
 | Perro Negro | 2 | 4 | C | Vínculo |
 | El Hojarasquín | 1 | 2 | C | Moral |
 | El Guando | 1 | 6 | A | |
-| La Tunda | 1 | 6 | C | |
+| La Tunda | 1 | 5 | C | Espía |
 | La Muelona | 1 | 5 | C | |
 | La Mula de Tres Patas | 1 | 5 | A | |
 | El Cura sin Cabeza | 1 | 5 | D | |
@@ -66,6 +66,10 @@ Ventaja **Remate de fiesta:** al ganar una ronda robas 1 carta.
 | El Campeón de Tejo | 1 | 7 | A | |
 | El Trapiche | 1 | 8 | A | |
 | Ají Bravo | 1 | 3 | C | Quema |
+| Acordeón, Caja Vallenata, Guacharaca | 1 c/u | 4 | D | Reunión (grupo vallenato) |
+| Marimba de Chonta, Cununos | 1 c/u | 4 | D | Reunión (grupo Pacífico) |
+| Las Gaitas | 1 | 2 | D | Moral |
+| Achiras | 2 | 2 | C | Vínculo |
 
 ## Resistencia
 
