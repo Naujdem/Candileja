@@ -1,5 +1,6 @@
 // Datos de las cartas (ver CARTAS.md).
-// [nombre, copias, fuerza, filas, habilidad]
+// [nombre, copias, fuerza, filas, habilidad, reserva]
+// Las de reserva empiezan fuera del mazo y se agregan en "Armar mazo".
 const MITOS = [
   ['El Mohán', 1, 10, 'C', 'Héroe'], ['La Madremonte', 1, 10, 'D', 'Héroe'], ['La Patasola', 1, 10, 'C', 'Héroe'],
   ['La Llorona', 1, 4, 'D', 'Espía'], ['El Sombrerón', 1, 2, 'C', 'Espía'], ['El Silbón', 1, 8, 'D', 'Quema'],
@@ -7,6 +8,10 @@ const MITOS = [
   ['Brujas', 3, 4, 'D', 'Vínculo'], ['Duendes', 3, 2, 'C', 'Reunión'], ['Perro Negro', 2, 4, 'C', 'Vínculo'],
   ['El Hojarasquín', 1, 2, 'C', 'Moral'], ['El Guando', 1, 6, 'A'], ['La Tunda', 1, 5, 'C', 'Espía'], ['La Muelona', 1, 5, 'C'],
   ['La Mula de Tres Patas', 1, 5, 'A'], ['El Cura sin Cabeza', 1, 5, 'D'], ['El Riviel', 1, 8, 'A'], ['El Poira', 1, 4, 'CD'],
+  // Reserva
+  ['El Ánima Sola', 1, 3, 'D', 'Aparición', true], ['El Gritón', 1, 2, 'C', 'Aparición', true],
+  ['La Mojana', 1, 7, 'D', '', true], ['El Bracamonte', 1, 7, 'C', '', true], ['La Mancarita', 1, 6, 'C', '', true],
+  ['La Viudita', 1, 2, 'D', 'Moral', true], ['El Tunjo de Oro', 1, 4, 'CD', '', true],
 ];
 
 const FIESTA = [
@@ -74,6 +79,7 @@ Object.assign(LIDERES, {
   'El Cronista': { faccion: 'legado', poder: 'culebrero', ayuda: 'Mira 3 cartas al azar de la mano rival.' },
   'La Maestra': { faccion: 'legado', poder: 'carnaval', ayuda: 'Duplica tu fila de distancia en esta ronda.' },
 });
+LIDERES['La Bruja Mayor'] = { faccion: 'mitos', poder: 'romero', ayuda: 'Duplica tu fila de cuerpo a cuerpo en esta ronda.' };
 export const lideresDe = faccion => Object.keys(LIDERES).filter(n => LIDERES[n].faccion === faccion);
 
 // Reunión por grupo: estas cartas se llaman entre sí aunque tengan distinto nombre.
@@ -86,6 +92,7 @@ export const CLIMAS = { helada: 'C', neblina: 'D', aguacero: 'A' };
 
 export const AYUDA = {
   'Héroe': 'No la afecta ninguna carta ni habilidad.',
+  'Aparición': 'Cuando sale de la mesa (quemada o al acabar la ronda), deja un Espanto de fuerza 6 en su fila.',
   'Espía': 'Va al lado rival y robas 2 cartas.',
   'Médico': 'Revive una unidad de tu descarte.',
   'Vínculo': 'Las iguales en la fila multiplican su fuerza.',
@@ -112,15 +119,16 @@ export const FACCIONES = {
 
 // Todas las cartas que puede llevar el mazo de una facción: las suyas y las especiales.
 export const catalogo = faccion => [
-  ...FACCIONES[faccion].cartas.map(([nombre, copias, fuerza, filas, habilidad = '']) =>
-    ({ nombre, copias, fuerza, filas: filas.split(''), habilidad })),
+  ...FACCIONES[faccion].cartas.map(([nombre, copias, fuerza, filas, habilidad = '', reserva = false]) =>
+    ({ nombre, copias, fuerza, filas: filas.split(''), habilidad, reserva })),
   ...ESPECIALES.map(([nombre, copias, efecto]) =>
     ({ nombre, copias, fuerza: 0, filas: [], habilidad: '', efecto })),
 ];
 
 // Armar mazo. Solo se guardan las copias quitadas: { nombre: cuántas }.
+// Sin dato guardado, las de reserva están fuera y las demás dentro.
 export const MIN_UNIDADES = 18;
-export const copiasEnMazo = (carta, quitadas) => Math.max(0, carta.copias - (quitadas[carta.nombre] ?? 0));
+export const copiasEnMazo = (carta, quitadas) => Math.max(0, carta.copias - (quitadas[carta.nombre] ?? (carta.reserva ? carta.copias : 0)));
 
 export function contarMazo(faccion, quitadas = {}) {
   let unidades = 0, especiales = 0, fuerza = 0;

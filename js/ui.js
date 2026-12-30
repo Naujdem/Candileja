@@ -56,7 +56,7 @@ function inicio() {
       <button data-a="internet">A distancia (con código)</button>
       <button data-a="amigos">👥 Amigos</button>
       <div class="nivel"><button data-a="mazo">🂠 Armar mazo</button><button data-a="ajustes">⚙ Ajustes</button></div>
-      <small>Versión 11</small>
+      <small>Versión 12</small>
     </div>`;
 }
 
