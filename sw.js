@@ -1,0 +1,85 @@
+// Deja el juego guardado en el celular para jugar sin datos.
+// Con internet trae la versión nueva; sin internet (o si tarda mucho) usa la guardada.
+const CACHE = 'candileja';
+const ARCHIVOS = [
+  './',
+  'index.html',
+  'manifest.webmanifest',
+  'icono-192.png',
+  'icono-512.png',
+  'arte/abuela.svg',
+  'arte/aguacero.svg',
+  'arte/aji.svg',
+  'arte/arepas.svg',
+  'arte/brujas.svg',
+  'arte/cacique.svg',
+  'arte/candelazo.svg',
+  'arte/candileja.svg',
+  'arte/carnaval.svg',
+  'arte/castillo.svg',
+  'arte/chismosa.svg',
+  'arte/chiva.svg',
+  'arte/colado.svg',
+  'arte/congo.svg',
+  'arte/culebrero.svg',
+  'arte/cura.svg',
+  'arte/diablo.svg',
+  'arte/duendes.svg',
+  'arte/gaitero.svg',
+  'arte/guando.svg',
+  'arte/helada.svg',
+  'arte/hijo.svg',
+  'arte/hojarasquin.svg',
+  'arte/hormigas.svg',
+  'arte/llorona.svg',
+  'arte/madre-de-agua.svg',
+  'arte/madremonte.svg',
+  'arte/marimonda.svg',
+  'arte/mascara.svg',
+  'arte/mohan.svg',
+  'arte/muelona.svg',
+  'arte/mula.svg',
+  'arte/neblina.svg',
+  'arte/patasola.svg',
+  'arte/perro-negro.svg',
+  'arte/poira.svg',
+  'arte/reina.svg',
+  'arte/riviel.svg',
+  'arte/sancocho.svg',
+  'arte/silbon.svg',
+  'arte/sombreron.svg',
+  'arte/tambora.svg',
+  'arte/tejo.svg',
+  'arte/tintero.svg',
+  'arte/trapiche.svg',
+  'arte/tunda.svg',
+  'arte/veranillo.svg',
+  'css/estilo.css',
+  'js/arte.js',
+  'js/cartas.js',
+  'js/ia-dificil.js',
+  'js/ia.js',
+  'js/mazo.js',
+  'js/motor.js',
+  'js/sonido.js',
+  'js/ui.js',
+  'js/vista.js',
+];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+
+self.addEventListener('fetch', e => {
+  const { request } = e;
+  if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
+  const red = fetch(request, { cache: 'no-cache' }).then(async r => {
+    if (r.ok) await (await caches.open(CACHE)).put(request, r.clone());
+    return r;
+  });
+  const guardada = () => caches.match(request, { ignoreSearch: true });
+  const espera = new Promise(listo => setTimeout(listo, 3000)).then(guardada);
+  e.respondWith(Promise.race([red, espera.then(r => r ?? red)]).catch(async () => (await guardada()) ?? Response.error()));
+  e.waitUntil(red.catch(() => {}));
+});

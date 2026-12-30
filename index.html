@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Candileja</title>
+  <meta name="theme-color" content="#1b1410">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icono-192.png">
+  <link rel="apple-touch-icon" href="icono-192.png">
   <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body>
@@ -11,5 +15,6 @@
   <div id="modal" hidden></div>
   <div id="girar" hidden><p></p><button>Usar automática</button></div>
   <script type="module" src="js/ui.js"></script>
+  <script>navigator.serviceWorker?.register('sw.js');</script>
 </body>
 </html>
