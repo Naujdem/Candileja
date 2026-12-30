@@ -36,13 +36,13 @@ Juego de cartas para celular, con mitos, leyendas y cultura de Colombia. Sus reg
 - [x] 3. **IA sencilla:** para poder jugar y probar.
 - [x] 4. **Habilidades:** por grupos, probando cada una.
 - [x] 5. **Arte SVG:** todas las cartas tienen dibujo; cada dibujo está en `arte/`.
-- [ ] 6. **Extras**, en este orden:
+- [x] 6. **Extras**, en este orden:
   - [x] Líderes, con sus dibujos.
   - [x] IA difícil, con selector de nivel en la pantalla de inicio.
   - [x] Sonidos, que se puedan apagar en Ajustes.
-  - [ ] Armar mazo (pantalla nueva), por sesiones:
+  - [x] Armar mazo (pantalla nueva), por sesiones:
     - [x] 1. Quitar y devolver cartas, mínimo de 18 unidades, guardado en el celular y usado al jugar.
-    - [ ] 2. Filtros por fila y tipo, resumen del mazo y mejor vista en horizontal.
+    - [x] 2. Filtros por fila y tipo, resumen del mazo y mejor vista en horizontal.
 - [ ] 7. **Online:** dos jugadores, crear sala y compartir un código (posiblemente con Supabase).
 
 ## Forma de trabajo

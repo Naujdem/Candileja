@@ -3,7 +3,30 @@ import { FACCIONES, MIN_UNIDADES, catalogo, contarMazo, copiasEnMazo } from './c
 import { dibujo } from './arte.js';
 
 const clave = faccion => `mazo-${faccion}`;
-let faccion = 'mitos', aviso = '';
+let faccion = 'mitos', filtro = 'todas', aviso = '';
+
+// [texto del botón, qué cartas muestra]
+export const FILTROS = {
+  todas: ['Todas', () => true],
+  C: ['Cuerpo', c => c.filas.includes('C')],
+  D: ['Distancia', c => c.filas.includes('D')],
+  A: ['Asedio', c => c.filas.includes('A')],
+  heroes: ['Héroes', c => c.habilidad === 'Héroe'],
+  habilidad: ['Con habilidad', c => c.habilidad && c.habilidad !== 'Héroe'],
+  especiales: ['Especiales', c => c.efecto],
+  quitadas: ['Quitadas', (c, n) => n < c.copias],
+};
+
+// Unidades del mazo por fila (las de C/D cuentan en las dos) y héroes.
+export function resumenMazo(f, quitadas = {}) {
+  const r = { C: 0, D: 0, A: 0, heroes: 0 };
+  for (const c of catalogo(f)) {
+    const n = copiasEnMazo(c, quitadas);
+    for (const fila of c.filas) r[fila] += n;
+    if (c.habilidad === 'Héroe') r.heroes += n;
+  }
+  return r;
+}
 const guardados = {}; // por si el navegador no deja guardar
 
 export function mazoGuardado(f) {
@@ -27,15 +50,19 @@ const carta = (c, n) => `
 export function pantallaMazo() {
   const quitadas = mazoGuardado(faccion);
   const t = contarMazo(faccion, quitadas);
+  const r = resumenMazo(faccion, quitadas);
+  const vistas = catalogo(faccion).filter(c => FILTROS[filtro][1](c, copiasEnMazo(c, quitadas)));
   return `
     <div class="centro armar">
       <div class="cabeza">
         <h2>Armar mazo</h2>
         <div class="nivel">${Object.entries(FACCIONES).map(([v, x]) => `<button class="${v === faccion ? 'marcada' : ''}" data-a="faccion" data-v="${v}" aria-pressed="${v === faccion}">${x.nombre}</button>`).join('')}</div>
-        <p><b>${t.total}</b> cartas · ${t.unidades} unidades (mínimo ${MIN_UNIDADES}) · ${t.especiales} especiales · fuerza ${t.fuerza}</p>
+        <p><b>${t.total}</b> cartas · ${t.unidades} unidades (mínimo ${MIN_UNIDADES}) · ${t.especiales} especiales</p>
+        <p class="resumen">Fuerza ${t.fuerza} · ${r.heroes} héroes · C ${r.C} · D ${r.D} · A ${r.A}</p>
+        <div class="filtros">${Object.entries(FILTROS).map(([v, [texto]]) => `<button class="${v === filtro ? 'marcada' : ''}" data-a="filtro" data-v="${v}" aria-pressed="${v === filtro}">${texto}</button>`).join('')}</div>
         <p class="nota" role="status">${aviso || 'Toca para quitar o devolver. Mantén presionada para verla en grande.'}</p>
       </div>
-      <div class="rejilla">${catalogo(faccion).map(c => carta(c, copiasEnMazo(c, quitadas))).join('')}</div>
+      <div class="rejilla">${vistas.map(c => carta(c, copiasEnMazo(c, quitadas))).join('') || '<p class="vacio">No hay cartas en este filtro.</p>'}</div>
       <div class="pie">
         <button class="ajustes" data-a="completo">Mazo completo</button>
         <button data-a="inicio">Listo</button>
@@ -46,7 +73,9 @@ export function pantallaMazo() {
 // Devuelve true si el toque era de esta pantalla.
 export function accionMazo(a, v) {
   aviso = '';
-  if (a === 'faccion') faccion = v;
+  if (a === 'mazo') filtro = 'todas';
+  else if (a === 'faccion') faccion = v;
+  else if (a === 'filtro') filtro = v;
   else if (a === 'completo') guardar(faccion, {});
   else if (a === 'copias') {
     // Cada toque quita una copia; cuando no se puede quitar más, vuelven todas.
@@ -58,6 +87,6 @@ export function accionMazo(a, v) {
     else if (n < c.copias) delete quitadas[v];
     else aviso = `No se puede: el mazo necesita al menos ${MIN_UNIDADES} unidades.`;
     guardar(faccion, quitadas);
-  } else return a === 'mazo';
+  } else return false;
   return true;
 }

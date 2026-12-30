@@ -242,8 +242,11 @@ app.addEventListener('click', e => {
   const antes = p?.historial.length;
   if (a === 'ajustes') return abrirAjustes();
   if (accionMazo(a, v)) {
+    // Al quitar o devolver se conserva el desplazamiento; al cambiar de vista se vuelve arriba.
+    const antesY = app.querySelector('.armar .rejilla')?.scrollTop ?? 0;
     app.innerHTML = pantallaMazo();
-    if (a === 'mazo') scrollTo(0, 0);
+    if (a === 'copias' || a === 'completo') app.querySelector('.rejilla').scrollTop = antesY;
+    else scrollTo(0, 0);
     return;
   }
   if (a === 'inicio') return inicio();

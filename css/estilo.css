@@ -107,4 +107,16 @@ button:disabled { opacity: .4; }
 .armar .nota { min-height: 2.4em; font-size: 12px; color: #b9a58c; }
 .armar .carta i { font-style: normal; font-weight: bold; font-size: 11px; padding-bottom: 2px; }
 .armar .carta.fuera { opacity: .4; filter: grayscale(1); }
-.horizontal .armar .cabeza { position: static; }
+.armar .resumen { font-size: 12px; color: #b9a58c; }
+.filtros { display: flex; gap: 6px; width: 100%; overflow-x: auto; padding: 2px; }
+.filtros button { flex: 0 0 auto; padding: 6px 10px; font-size: 12px; background: #4a3a2e; }
+.filtros button.marcada { background: #8a3b1c; outline: 2px solid #ffb347; outline-offset: -2px; }
+.armar .vacio { grid-column: 1 / -1; padding: 24px 0; color: #b9a58c; }
+/* Horizontal: datos y botones a la izquierda, cartas a la derecha con su propio desplazamiento. */
+.horizontal .armar { display: grid; grid-template-columns: minmax(220px, 34%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; height: 100dvh; column-gap: 12px; align-items: stretch; }
+.horizontal .armar .cabeza { position: static; grid-column: 1; grid-row: 1; min-height: 0; overflow-y: auto; justify-content: safe center; }
+.horizontal .armar .pie { position: static; grid-column: 1; grid-row: 2; }
+.horizontal .armar .rejilla { grid-column: 2; grid-row: 1 / -1; min-height: 0; overflow-y: auto; align-content: start; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); max-width: none; padding: 3px; }
+.horizontal .armar .filtros { flex-wrap: wrap; justify-content: center; overflow: visible; }
+.horizontal .armar .nivel button { min-width: 0; padding: 6px 8px; font-size: 12px; }
+.horizontal .armar .cabeza h2 { font-size: 16px; } .horizontal .armar .nota { min-height: 0; font-size: 11px; }
