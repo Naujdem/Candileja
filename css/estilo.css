@@ -1,0 +1,33 @@
+* { box-sizing: border-box; margin: 0; }
+body { background: #1b1410; color: #f3e9d8; font: 14px system-ui, sans-serif; }
+#app { max-width: 600px; margin: 0 auto; }
+button { font: inherit; color: inherit; background: #8a3b1c; border: 0; border-radius: 8px; padding: 10px 14px; }
+.centro { min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; padding: 16px; text-align: center; }
+h1 { color: #ffb347; }
+.rejilla { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; }
+
+.juego { height: 100dvh; display: flex; flex-direction: column; gap: 4px; padding: 4px 6px env(safe-area-inset-bottom); }
+.marcador { display: flex; justify-content: space-between; gap: 8px; padding: 4px 8px; border-radius: 6px; background: #2c211a; font-size: 12px; }
+.marcador.activo { outline: 2px solid #ffb347; }
+.marcador b { font-size: 16px; }
+.tablero { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 3px; }
+hr { border: 1px solid #ffb347; }
+.fila { flex: 1; min-height: 0; display: flex; gap: 4px; background: #2c211a; border-radius: 6px; }
+.marca { width: 30px; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #b9a58c; }
+.marca b { color: #f3e9d8; }
+.mesa, .mano { display: flex; gap: 4px; overflow-x: auto; }
+.mesa { flex: 1; padding: 2px; }
+.mano { min-height: 100px; padding: 6px 2px 2px; }
+
+.carta { flex: 0 0 68px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; overflow: hidden; padding: 3px; background: #efe2c4; color: #2a1b10; border: 2px solid #8a6a3f; font-size: 11px; line-height: 1.15; text-align: center; }
+.carta:disabled { opacity: 1; color: #2a1b10; }
+.carta b { font-size: 16px; }
+.carta small { font-size: 9px; color: #6d5436; }
+.carta.heroe { background: #ffd776; border-color: #c4861b; }
+.carta.elegida { outline: 3px solid #ff6a2b; transform: translateY(-4px); }
+.rejilla .carta { min-height: 92px; }
+.mesa .carta { flex-basis: 52px; font-size: 9px; }
+.mesa .carta small { display: none; }
+
+.botones { display: flex; gap: 6px; align-items: center; justify-content: space-between; min-height: 46px; padding-bottom: 4px; }
+.botones .pasar { margin-left: auto; background: #4a3a2e; }

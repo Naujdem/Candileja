@@ -32,7 +32,7 @@ Juego de cartas para celular, con mitos, leyendas y cultura de Colombia. Sus reg
 ## Ruta
 
 - [x] 1. **Diseño:** facciones y lista de unas 60 cartas, sin programar.
-- [ ] 2. **Motor básico:** tablero, turnos, pasar y 3 rondas, con cartas sin dibujos.
+- [x] 2. **Motor básico:** tablero, turnos, pasar y 3 rondas, con cartas sin dibujos.
 - [ ] 3. **IA sencilla:** para poder jugar y probar.
 - [ ] 4. **Habilidades:** por grupos, probando cada una.
 - [ ] 5. **Arte SVG:** por tandas de 10 a 15 cartas.
@@ -47,3 +47,9 @@ Juego de cartas para celular, con mitos, leyendas y cultura de Colombia. Sus reg
 ## Para después
 
 - Plantas y animales representativos, como cartas neutrales o una tercera facción, cuando el juego esté armado.
+
+## Probar
+
+Sirve cualquier servidor de archivos, sin instalar nada: `python3 -m http.server` y abrir `http://localhost:8000`. Pruebas del motor: `node --test`.
+
+Por ahora juegan dos personas en el mismo celular. Las habilidades, las cartas especiales y los líderes todavía no hacen nada.
