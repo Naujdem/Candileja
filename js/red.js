@@ -30,11 +30,15 @@ export function crearSesion({ anfitrion, enviar, alEstado, previa }) {
   let p = previa?.p ?? null;
   let yo = previa?.yo ?? (anfitrion ? 0 : 1);
   let mio = null, suyo = null;
+  let eleccion = null; // facción pedida al anfitrión y aún sin partida
   if (anfitrion && p) p.azar = Math.random; // la copia recibida no trae el azar
 
-  const publicar = evento => {
+  const mandar = evento => {
     const { azar, ...estado } = p;
     enviar({ tipo: 'estado', estado, tu: 1 - yo, evento });
+  };
+  const publicar = evento => {
+    mandar(evento);
     alEstado(p, yo, evento);
   };
   const empezar = () => {
@@ -52,8 +56,13 @@ export function crearSesion({ anfitrion, enviar, alEstado, previa }) {
   return {
     partida: () => ({ p, yo }),
     reanudar() { if (anfitrion && p && p.fase !== 'fin') publicar({ a: 'inicio' }); },
+    // Tras un corte a distancia: se repite lo último sin reiniciar la pantalla de nadie.
+    reenviar() {
+      if (anfitrion && p) mandar({ a: 'sync' });
+      if (!anfitrion && eleccion) enviar(eleccion);
+    },
     elegir(faccion, quitadas) {
-      if (!anfitrion) return enviar({ tipo: 'hola', faccion, quitadas });
+      if (!anfitrion) return enviar(eleccion = { tipo: 'hola', faccion, quitadas });
       mio = { faccion, quitadas };
       empezar();
     },
@@ -62,10 +71,11 @@ export function crearSesion({ anfitrion, enviar, alEstado, previa }) {
       else enviar({ tipo: 'accion', accion });
     },
     recibir(m) {
-      if (anfitrion && m.tipo === 'hola') { suyo = m; empezar(); }
+      if (anfitrion && m.tipo === 'hola' && (!p || p.fase === 'fin')) { suyo = m; empezar(); }
       if (anfitrion && m.tipo === 'accion') actuar(1 - yo, m.accion);
       if (!anfitrion && m.tipo === 'estado') {
         p = m.estado; yo = m.tu;
+        if (p.fase !== 'fin') eleccion = null;
         alEstado(p, yo, m.evento);
       }
     },

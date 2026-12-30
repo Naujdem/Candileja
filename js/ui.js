@@ -8,6 +8,7 @@ import { dibujo } from './arte.js';
 import { sonar } from './sonido.js';
 import { conectar, cerrar } from './conexion.js';
 import { crearSesion } from './red.js';
+import { conectarInternet, cerrarInternet } from './internet.js';
 import { iniciarVista, abrirAjustes, enPausa, mostrar } from './vista.js';
 
 const NOMBRE_FILA = { C: 'Cuerpo a cuerpo', D: 'Distancia', A: 'Asedio' };
@@ -26,6 +27,7 @@ const conArticulo = () => (contraIA ? 'La IA' : 'Tu amigo');
 function inicio() {
   clearTimeout(reloj);
   cerrar();
+  cerrarInternet();
   sesion = canal = null;
   app.innerHTML = `
     <div class="centro">
@@ -39,6 +41,7 @@ function inicio() {
       <button data-a="nueva" data-v="dos:fiesta">Jugador 1 con Fiesta</button>
       <h2>Dos celulares</h2>
       <button data-a="red">Zona WiFi (sin datos)</button>
+      <button data-a="internet">A distancia (con código)</button>
       <div class="nivel"><button data-a="mazo">🂠 Armar mazo</button><button data-a="ajustes">⚙ Ajustes</button></div>
     </div>`;
 }
@@ -61,12 +64,14 @@ function nueva(v) {
   pintar();
 }
 
-function enRed() {
+function enRed(enlazar) {
   clearTimeout(reloj);
   contraIA = false;
+  p = resultado = null;
   let previa = null;
-  conectar({
+  enlazar({
     alSalir: inicio,
+    alVolver: () => sesion.reenviar(),
     alConectar(nuevoCanal, anfitrion) {
       canal = nuevoCanal;
       previa = sesion?.partida() ?? previa;
@@ -90,9 +95,11 @@ function elegirFaccion() {
 
 // Llega el estado de la partida (de este celular o del otro) y lo que acaba de pasar.
 function llego(estado, yo, ev) {
+  // Puesta al día tras un corte: si la partida ya había terminado, no se toca la pantalla.
+  if (ev.a === 'sync' && estado.fase === 'fin' && p?.fase === 'fin') return;
   p = estado; viendo = yo; aviso = null;
   if (ev.a === 'inicio') { resultado = elegida = null; ultima = ''; return pintar(); }
-  if (['cambiar', 'lider', 'confirmar'].includes(ev.a)) return pintar();
+  if (['sync', 'cambiar', 'lider', 'confirmar'].includes(ev.a)) return pintar();
   const mio = ev.j === yo;
   if (ev.a === 'pasar') sonar('pasar');
   else if (p.historial.length > ev.antes) sonar('carta');
@@ -316,7 +323,8 @@ app.addEventListener('click', e => {
     return inicio();
   }
   if (a === 'nueva') return nueva(v);
-  if (a === 'red') return enRed();
+  if (a === 'red') return enRed(conectar);
+  if (a === 'internet') return enRed(conectarInternet);
   if (a === 'revancha') return elegirFaccion();
   if (a === 'faccionRed') {
     app.innerHTML = '<div class="centro"><h2>Esperando a tu amigo…</h2><button class="ajustes" data-a="inicio">Salir</button></div>';
