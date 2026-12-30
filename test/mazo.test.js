@@ -10,7 +10,7 @@ test('las cartas quitadas no salen en la partida', () => {
   assert.equal(nombres(0).length, 29);
   assert.equal(nombres(0).filter(n => n === 'Brujas').length, 1);
   assert.ok(!nombres(0).includes('Neblina'));
-  assert.equal(nombres(1).length, 32);
+  assert.equal(nombres(1).length, 40);
 });
 
 test('un mazo guardado por debajo del mínimo se ignora', () => {
