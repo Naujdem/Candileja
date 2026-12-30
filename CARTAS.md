@@ -117,6 +117,33 @@ Ventaja **Retoño:** al empezar la tercera ronda vuelven 2 unidades (no héroes 
 | La Palma de Cera | 1 | 7 | A |  |
 | El Volcán Galeras | 1 | 8 | A |  |
 
+## Legado
+
+Ventaja **Memoria:** ganas las rondas empatadas. Líderes: El Cronista (mira 3 cartas rivales) y La Maestra (duplica tu fila D). Aún sin dibujos.
+
+| Carta | Copias | Fuerza | Fila | Habilidad |
+|---|---|---|---|---|
+| Antonio Nariño | 1 | 10 | C | Héroe |
+| Simón Bolívar | 1 | 10 | C | Héroe |
+| Débora Arango | 1 | 10 | D | Héroe |
+| El Pueblo | 3 | 4 | C | Vínculo |
+| Expedición Botánica | 3 | 2 | C/D | Reunión |
+| Jorge Eliécer Gaitán | 1 | 6 | C | Moral |
+| Gabriel García Márquez | 1 | 3 | D | Médico |
+| Manuel Elkin Patarroyo | 1 | 2 | D | Médico |
+| Policarpa Salavarrieta | 1 | 4 | D | Espía |
+| El Pregonero | 1 | 2 | C | Espía |
+| El Tertuliano | 1 | 1 | D | Espía |
+| José Celestino Mutis | 1 | 6 | D |  |
+| Francisco José de Caldas | 1 | 6 | A |  |
+| Julio Garavito | 1 | 7 | A |  |
+| Rafael Pombo | 1 | 5 | D |  |
+| Soledad Acosta de Samper | 1 | 5 | D |  |
+| María Cano | 1 | 5 | C |  |
+| Rufino José Cuervo | 1 | 5 | C/D |  |
+| La Imprenta | 1 | 6 | A |  |
+| El Ferrocarril | 1 | 8 | A |  |
+
 ## Especiales (sirven en los dos mazos)
 
 | Carta | Copias | Efecto |
