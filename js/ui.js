@@ -1,4 +1,4 @@
-// Pantalla. Contra la IA, o dos jugadores en el mismo celular.
+// Pantalla. Contra la IA, dos jugadores en el mismo celular o cada uno en el suyo.
 import { FACCIONES, AYUDA, CLIMAS, LIDERES, lideresDe, catalogo } from './cartas.js';
 import { pantallaMazo, accionMazo, mazoGuardado } from './mazo.js';
 import { FILAS, crearPartida, cambiarCarta, confirmarCambio, jugarCarta, pasar, puntos, puntosFila, fuerzaDe, opciones, elegirLider, opcionesLider, usarLider } from './motor.js';
@@ -6,6 +6,8 @@ import { cambiarIA, jugarIA } from './ia.js';
 import { jugarDificil } from './ia-dificil.js';
 import { dibujo } from './arte.js';
 import { sonar } from './sonido.js';
+import { conectar, cerrar } from './conexion.js';
+import { crearSesion } from './red.js';
 import { iniciarVista, abrirAjustes, enPausa, mostrar } from './vista.js';
 
 const NOMBRE_FILA = { C: 'Cuerpo a cuerpo', D: 'Distancia', A: 'Asedio' };
@@ -15,9 +17,16 @@ const NIVELES = { normal: 'Normal', dificil: 'Difícil' };
 let nivel = 'normal';
 try { nivel = NIVELES[localStorage.getItem('nivel')] ? localStorage.getItem('nivel') : 'normal'; } catch {}
 let p, viendo, elegida, aviso, contraIA, resultado, ultima, reloj;
+let sesion = null, canal = null; // partida entre dos celulares
+// Número del rival cuando hay un solo jugador por pantalla (IA u otro celular); null si comparten celular.
+const rival = () => (contraIA ? IA : sesion ? 1 - viendo : null);
+const nombreRival = () => (contraIA ? 'la IA' : 'tu amigo');
+const conArticulo = () => (contraIA ? 'La IA' : 'Tu amigo');
 
 function inicio() {
   clearTimeout(reloj);
+  cerrar();
+  sesion = canal = null;
   app.innerHTML = `
     <div class="centro">
       <h1>Candileja</h1>
@@ -28,8 +37,9 @@ function inicio() {
       <h2>Dos en un celular</h2>
       <button data-a="nueva" data-v="dos:mitos">Jugador 1 con Mitos</button>
       <button data-a="nueva" data-v="dos:fiesta">Jugador 1 con Fiesta</button>
+      <h2>Dos celulares</h2>
+      <button data-a="red">Zona WiFi (sin datos)</button>
       <div class="nivel"><button data-a="mazo">🂠 Armar mazo</button><button data-a="ajustes">⚙ Ajustes</button></div>
-      <a class="volver" href="conexion.html">Probar conexión sin datos</a>
     </div>`;
 }
 
@@ -50,6 +60,53 @@ function nueva(v) {
   viendo = 0;
   pintar();
 }
+
+function enRed() {
+  clearTimeout(reloj);
+  contraIA = false;
+  let previa = null;
+  conectar({
+    alSalir: inicio,
+    alConectar(nuevoCanal, anfitrion) {
+      canal = nuevoCanal;
+      previa = sesion?.partida() ?? previa;
+      sesion = crearSesion({
+        anfitrion, previa,
+        enviar: m => canal.readyState === 'open' && canal.send(JSON.stringify(m)),
+        alEstado: llego,
+      });
+      canal.onmessage = e => sesion.recibir(JSON.parse(e.data));
+      elegirFaccion();
+      sesion.reanudar();
+    },
+  });
+}
+
+function elegirFaccion() {
+  app.innerHTML = `<div class="centro"><h1>¡Conectados!</h1><h2>Elige tu facción</h2>
+    ${Object.entries(FACCIONES).map(([v, x]) => `<button data-a="faccionRed" data-v="${v}">${x.nombre}</button>`).join('')}
+    <button class="ajustes" data-a="inicio">Salir</button></div>`;
+}
+
+// Llega el estado de la partida (de este celular o del otro) y lo que acaba de pasar.
+function llego(estado, yo, ev) {
+  p = estado; viendo = yo; aviso = null;
+  if (ev.a === 'inicio') { resultado = elegida = null; ultima = ''; return pintar(); }
+  if (['cambiar', 'lider', 'confirmar'].includes(ev.a)) return pintar();
+  const mio = ev.j === yo;
+  if (ev.a === 'pasar') sonar('pasar');
+  else if (p.historial.length > ev.antes) sonar('carta');
+  else sonarJugada(ev.carta, ev.mesa);
+  ultima = mio ? '' : textoRival(ev.a === 'pasar' ? null : ev.carta);
+  if (mio && ev.a === 'poder' && LIDERES[p.jugadores[yo].lider].poder === 'culebrero') verMano();
+  despuesDeJugada(ev.antes);
+}
+
+const textoRival = c => !c ? `${conArticulo()} pasó`
+  : c.lider ? `${conArticulo()} usó su líder: ${c.nombre}`
+  : `${conArticulo()} jugó ${c.nombre}${c.efecto ? '' : ` (${c.fuerza})`}`;
+
+const verMano = () => mostrar(`<h2>El rival tiene</h2>${p.visto.map(x => `<p>${x.nombre}${x.efecto ? '' : ` (${x.fuerza})`}</p>`).join('')}`);
 
 const enTablero = () => p.jugadores.reduce((s, x) => s + FILAS.reduce((n, f) => n + x.filas[f].length, 0), 0);
 
@@ -74,9 +131,7 @@ function turnoIA() {
     if (jugada.paso) sonar('pasar');
     else if (p.historial.length > antes) sonar('carta'); // la mesa ya se limpió; suena el fin de ronda
     else sonarJugada(jugada.carta, mesa);
-    ultima = jugada.paso ? 'La IA pasó'
-      : jugada.carta.lider ? `La IA usó su líder: ${jugada.carta.nombre}`
-      : `La IA jugó ${jugada.carta.nombre}${jugada.carta.efecto ? '' : ` (${jugada.carta.fuerza})`}`;
+    ultima = textoRival(jugada.paso ? null : jugada.carta);
     despuesDeJugada(antes);
   }, nivel === 'dificil' ? 300 : 900); // la difícil ya tarda pensando
 }
@@ -128,7 +183,7 @@ const marcador = j => {
   const propio = j === viendo;
   return `<div class="marcador ${p.turno === j && p.fase === 'juego' ? 'activo' : ''}">
     <button class="lider ${x.liderUsado ? 'usado' : ''} ${propio && elegida === 'lider' ? 'elegida' : ''}" data-c="lider:${x.lider}" ${propio ? 'data-a="elegir" data-v="lider"' : ''} aria-label="Líder: ${x.lider}${x.liderUsado ? ', usado' : ''}">${imagen({ nombre: x.lider })}</button>
-    <span>${x.nombre} · ${FACCIONES[x.faccion].nombre}${x.paso ? ' · <em>pasó</em>' : ''}</span>
+    <span>${sesion ? (propio ? 'Tú' : 'Tu amigo') : x.nombre} · ${FACCIONES[x.faccion].nombre}${x.paso ? ' · <em>pasó</em>' : ''}</span>
     <span>${'●'.repeat(x.vidas)}${'○'.repeat(2 - x.vidas)} · 🂠 ${x.mano.length} · <b>${puntos(p, j)}</b></span></div>`;
 };
 
@@ -172,7 +227,7 @@ function acciones(c) {
 }
 
 function resumen() {
-  return p.historial.map(r => `<p>Ronda ${r.ronda}: ${r.puntos[0]} a ${r.puntos[1]} — ${r.ganador === null ? 'empate' : contraIA ? (r.ganador === IA ? 'gana la IA' : 'ganas tú') : 'gana ' + p.jugadores[r.ganador].nombre}</p>`).join('');
+  return p.historial.map(r => `<p>Ronda ${r.ronda}: ${r.puntos[0]} a ${r.puntos[1]} — ${r.ganador === null ? 'empate' : rival() !== null ? (r.ganador === rival() ? 'gana ' + nombreRival() : 'ganas tú') : 'gana ' + p.jugadores[r.ganador].nombre}</p>`).join('');
 }
 
 function pintar() {
@@ -186,13 +241,17 @@ function pintar() {
     return;
   }
   if (p.fase === 'fin') {
-    app.innerHTML = `<div class="centro"><h1>${p.ganador === null ? 'Empate' : contraIA ? (p.ganador === IA ? 'Gana la IA' : '¡Ganaste!') : 'Gana ' + p.jugadores[p.ganador].nombre}</h1>
-      ${resumen()}<button data-a="inicio">Jugar otra vez</button></div>`;
+    app.innerHTML = `<div class="centro"><h1>${p.ganador === null ? 'Empate' : rival() !== null ? (p.ganador === rival() ? 'Gana ' + nombreRival() : '¡Ganaste!') : 'Gana ' + p.jugadores[p.ganador].nombre}</h1>
+      ${resumen()}${sesion ? '<button data-a="revancha">Jugar otra vez</button><button class="ajustes" data-a="inicio">Salir</button>' : '<button data-a="inicio">Jugar otra vez</button>'}</div>`;
     return;
   }
   const yo = p.jugadores[viendo];
   if (p.fase === 'cambio') {
-    app.innerHTML = `<div class="centro"><h2>${contraIA ? 'Cambia' : yo.nombre + ': cambia'} hasta 2 cartas</h2>
+    if (sesion && yo.listo) {
+      app.innerHTML = '<div class="centro"><h2>Esperando a tu amigo…</h2></div>';
+      return;
+    }
+    app.innerHTML = `<div class="centro"><h2>${rival() !== null ? 'Cambia' : yo.nombre + ': cambia'} hasta 2 cartas</h2>
       <p>Toca una carta para cambiarla. Te quedan ${yo.cambios}.</p>
       <p>${FACCIONES[yo.faccion].ventaja}: ${yo.faccion === 'mitos' ? 'al terminar cada ronda, una unidad tuya al azar se queda en la mesa.' : 'al ganar una ronda robas 1 carta.'}</p>
       <p>Elige tu líder:</p>
@@ -209,7 +268,7 @@ function pintar() {
       <div class="tablero">${lado(1 - viendo, [...FILAS].reverse())}<hr>${lado(viendo, FILAS)}</div>
       ${marcador(viendo)}
       <div class="mano">${yo.mano.map(x => carta(x, 'elegir')).join('') || '<p>Sin cartas</p>'}</div>
-      <div class="aviso">${elegida === 'lider' ? `${imagen({ nombre: yo.lider })}<em>${yo.lider}:</em> ${LIDERES[yo.lider].ayuda}` : c ? `${imagen(c)}<em>${c.nombre}:</em> ${AYUDA[c.efecto || c.habilidad] ?? 'Sin habilidad.'}` : contraIA ? (p.turno === IA ? 'La IA está pensando…' : ultima || 'Tu turno') : ''}</div>
+      <div class="aviso">${elegida === 'lider' ? `${imagen({ nombre: yo.lider })}<em>${yo.lider}:</em> ${LIDERES[yo.lider].ayuda}` : c ? `${imagen(c)}<em>${c.nombre}:</em> ${AYUDA[c.efecto || c.habilidad] ?? 'Sin habilidad.'}` : rival() !== null ? (p.turno === rival() ? (contraIA ? 'La IA está pensando…' : ultima || 'Turno de tu amigo…') : ultima || 'Tu turno') : ''}</div>
       <div class="botones">
         ${acciones(c)}
         <button class="ajustes" data-a="ajustes" aria-label="Ajustes">⚙</button>
@@ -225,14 +284,14 @@ function despuesDeJugada(rondasAntes) {
   const r = p.historial.at(-1);
   if (cerro) {
     const gano = p.fase === 'fin' ? p.ganador : r.ganador;
-    const bien = gano !== null && !(contraIA && gano === IA);
+    const bien = gano !== null && gano !== rival();
     // Un momento después, para no tapar el sonido de la carta.
     sonar(p.fase === 'fin' ? (bien ? 'victoria' : 'derrota') : bien ? 'ganaRonda' : 'pierdeRonda', 0.35);
   }
   if (p.fase === 'fin') return pintar();
-  const quien = cerro && r.ganador !== null ? (contraIA ? (r.ganador === IA ? 'Ronda para la IA' : 'Ganaste la ronda') : 'Ronda para ' + p.jugadores[r.ganador].nombre) : 'Ronda empatada';
+  const quien = cerro && r.ganador !== null ? (rival() !== null ? (r.ganador === rival() ? 'Ronda para ' + nombreRival() : 'Ganaste la ronda') : 'Ronda para ' + p.jugadores[r.ganador].nombre) : 'Ronda empatada';
   const mensaje = cerro ? `<h1>${quien}</h1><p>${r.puntos[0]} a ${r.puntos[1]}</p>${r.notas.map(n => `<p>${n}</p>`).join('')}` : '';
-  if (contraIA) { resultado = mensaje || null; return pintar(); }
+  if (contraIA || sesion) { resultado = mensaje || resultado; return pintar(); }
   if (cerro || p.turno !== viendo) relevo(p.turno, mensaje); else pintar();
 }
 
@@ -257,6 +316,23 @@ app.addEventListener('click', e => {
     return inicio();
   }
   if (a === 'nueva') return nueva(v);
+  if (a === 'red') return enRed();
+  if (a === 'revancha') return elegirFaccion();
+  if (a === 'faccionRed') {
+    app.innerHTML = '<div class="centro"><h2>Esperando a tu amigo…</h2><button class="ajustes" data-a="inicio">Salir</button></div>';
+    return sesion.elegir(v, mazoGuardado(v));
+  }
+  // En red, las jugadas van a la sesión y la pantalla se actualiza cuando vuelve el estado.
+  if (sesion && ['cambiar', 'lider', 'confirmar', 'jugar', 'poder', 'pasar'].includes(a)) {
+    if (a === 'cambiar') return sesion.hacer({ a, id: v });
+    if (a === 'lider') return sesion.hacer({ a, nombre: v });
+    if (a === 'poder') return sesion.hacer({ a, jugada: opcionesLider(p, viendo)[v] });
+    if (a === 'jugar') {
+      const c = p.jugadores[viendo].mano.find(x => x.id === elegida);
+      return c && sesion.hacer({ a, id: c.id, jugada: opciones(p, viendo, c)[v] });
+    }
+    return sesion.hacer({ a });
+  }
   if (a === 'seguir') { resultado = null; ultima = ''; }
   if (a === 'listo') aviso = null;
   if (a === 'lider') elegirLider(p, viendo, v);
@@ -266,7 +342,7 @@ app.addEventListener('click', e => {
       sonar('lider');
       ultima = '';
       // El aviso queda por encima: se lee antes de pasar el celular.
-      if (poder === 'culebrero') mostrar(`<h2>El rival tiene</h2>${p.visto.map(x => `<p>${x.nombre}${x.efecto ? '' : ` (${x.fuerza})`}</p>`).join('')}`);
+      if (poder === 'culebrero') verMano();
       return despuesDeJugada(antes);
     }
   }

@@ -1,6 +1,6 @@
-// Prueba de conexión entre dos celulares sin datos (WebRTC). Los códigos se pasan por QR, sin servidor.
+// Conexión entre dos celulares sin datos (WebRTC). Los códigos se pasan por QR, sin servidor.
 const app = document.getElementById('app');
-let pc, canal, camara, enviado;
+let pc, canal, camara, anfitrion, avisos;
 let registro = [];
 
 // El código se comprime para que el QR sea más fácil de leer.
@@ -17,7 +17,8 @@ async function desempacar(texto) {
 
 function vista(html) {
   apagarCamara();
-  app.innerHTML = `<div class="centro">${html}<div id="estado" role="status"></div><a class="volver" href="./">Volver al juego</a></div>`;
+  app.innerHTML = `<div class="centro">${html}<div id="estado" role="status"></div><button id="salir" class="ajustes">Volver al inicio</button></div>`;
+  document.getElementById('salir').onclick = () => { cerrar(); avisos.alSalir(); };
   pintarEstado();
 }
 
@@ -28,11 +29,23 @@ function pintarEstado() {
   if (e) e.innerHTML = registro.length ? `<details ${e.querySelector('details')?.open ? 'open' : ''}><summary>Detalles</summary>${registro.map(x => `<p>${x}</p>`).join('')}</details>` : '';
 }
 
-function inicio(aviso = '') {
+export function cerrar() {
+  apagarCamara();
+  if (canal) canal.onopen = canal.onclose = canal.onmessage = null;
+  if (pc) pc.onconnectionstatechange = pc.oniceconnectionstatechange = pc.onicegatheringstatechange = pc.ondatachannel = pc.onicecandidate = null;
   pc?.close();
   pc = canal = null;
-  registro = [];
-  vista(`<h1>Prueba de conexión</h1>
+}
+
+// alConectar(canal, soyAnfitrion) al enlazarse; alSalir() si se vuelve al inicio.
+export function conectar(opciones) {
+  avisos = opciones;
+  inicio();
+}
+
+function inicio(aviso = '') {
+  cerrar();
+  vista(`<h1>Dos celulares</h1>
     <p>Un celular comparte zona WiFi y el otro se conecta a ella. Apaguen los datos en los dos.</p>
     ${aviso ? `<p><b>${aviso}</b></p>` : ''}
     <button id="crear">1. Crear (un celular)</button>
@@ -44,19 +57,39 @@ function inicio(aviso = '') {
 const intentar = f => f().catch(e => inicio(`Algo falló: ${e.message}`));
 
 async function preparar() {
+  registro = [];
+  anotar(`Soy quien ${anfitrion ? 'crea' : 'se une'}. ${navigator.onLine ? 'El celular dice tener red.' : 'El celular dice no tener red.'}`);
   // Con el permiso de cámara dado, el navegador comparte la dirección local y es más fácil enlazarse.
   try { (await navigator.mediaDevices.getUserMedia({ video: true })).getTracks().forEach(t => t.stop()); }
   catch { anotar('Sin permiso de cámara: habrá que copiar y pegar los códigos.'); }
   pc = new RTCPeerConnection({ iceServers: [] });
+  let propias = 0;
   pc.onicecandidate = e => {
-    if (!e.candidate) return;
-    const [, , , , direccion, , , tipo] = e.candidate.candidate.split(' ');
-    anotar(`Dirección propia: ${direccion} (${tipo})`);
+    if (e.candidate) { propias++; return anotar(`Dirección propia: ${describir(e.candidate.candidate)}`); }
+    anotar(propias ? `Direcciones propias: ${propias}` : 'No se encontró ninguna dirección propia. Revisen la zona WiFi.');
   };
+  pc.onicegatheringstatechange = () => anotar(`iceGatheringState: ${pc.iceGatheringState}`);
+  pc.oniceconnectionstatechange = () => anotar(`iceConnectionState: ${pc.iceConnectionState}`);
   pc.onconnectionstatechange = () => {
-    anotar(`Estado: ${pc.connectionState}`);
+    anotar(`connectionState: ${pc.connectionState}`);
     if (pc.connectionState === 'failed') inicio('No se pudieron enlazar.');
   };
+}
+
+// "candidate:… udp … 192.168.43.1 5000 typ host" → "192.168.43.1 (IP local, host, udp)"
+function describir(candidato) {
+  const [, , protocolo, , direccion, , , tipo] = candidato.split(' ');
+  const clase = direccion.endsWith('.local') ? 'nombre .local'
+    : /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(direccion) ? 'IP local' : 'otra';
+  return `${direccion} (${clase}, ${tipo}, ${protocolo.toLowerCase()})`;
+}
+
+// Las direcciones que vienen en el código del otro celular.
+async function recibir(d) {
+  const otras = d.sdp.split(/\r?\n/).filter(x => x.startsWith('a=candidate:'));
+  otras.forEach(x => anotar(`Dirección del otro: ${describir(x.slice(2))}`));
+  if (!otras.length) anotar('El código del otro no trae direcciones.');
+  await pc.setRemoteDescription(d);
 }
 
 // Espera a tener todas las direcciones antes de mostrar el código.
@@ -70,20 +103,18 @@ function reunir() {
 
 function usar(c) {
   canal = c;
-  canal.onopen = conectados;
-  canal.onclose = () => inicio('Se cortó la conexión.');
-  canal.onmessage = e => {
-    if (e.data === 'saludo') { canal.send('recibido'); mensaje('¡Te saludaron! 👋'); }
-    else mensaje(`El saludo llegó y volvió en ${Math.round(performance.now() - enviado)} ms.`);
+  canal.onopen = () => {
+    apagarCamara();
+    pc.onconnectionstatechange = () => {
+      anotar(`connectionState: ${pc.connectionState}`);
+      if (pc.connectionState === 'failed') cortado();
+    };
+    canal.onclose = cortado;
+    avisos.alConectar(canal, anfitrion);
   };
 }
 
-const mensaje = t => { const m = document.getElementById('mensaje'); if (m) m.textContent = t; };
-
-function conectados() {
-  vista(`<h1>¡Conectados!</h1><button id="saludar">Saludar</button><p id="mensaje"></p>`);
-  document.getElementById('saludar').onclick = () => { enviado = performance.now(); canal.send('saludo'); };
-}
+const cortado = () => inicio('Se cortó la conexión. Vuelvan a enlazarse para seguir la partida.');
 
 function mostrarCodigo(titulo, codigo, boton = '') {
   const qr = qrcode(0, 'L');
@@ -96,6 +127,7 @@ function mostrarCodigo(titulo, codigo, boton = '') {
 }
 
 async function crear() {
+  anfitrion = true;
   await preparar();
   usar(pc.createDataChannel('juego'));
   await pc.setLocalDescription(await pc.createOffer());
@@ -105,7 +137,7 @@ async function crear() {
   document.getElementById('seguir').onclick = () => leer('Escanea la respuesta del otro', async texto => {
     const d = await desempacar(texto);
     if (d.type !== 'answer') throw new Error('ese no es el código de respuesta');
-    await pc.setRemoteDescription(d);
+    await recibir(d);
     esperar();
   });
 }
@@ -117,12 +149,13 @@ function esperar() {
 }
 
 async function unirse() {
+  anfitrion = false;
   await preparar();
   pc.ondatachannel = e => usar(e.channel);
   leer('Escanea el código del otro', async texto => {
     const d = await desempacar(texto);
     if (d.type !== 'offer') throw new Error('ese no es el código de quien crea');
-    await pc.setRemoteDescription(d);
+    await recibir(d);
     await pc.setLocalDescription(await pc.createAnswer());
     await reunir();
     mostrarCodigo('Que el otro escanee tu respuesta', await empacar(pc.localDescription));
@@ -168,4 +201,3 @@ async function leer(titulo, alLeer) {
   })();
 }
 
-inicio();

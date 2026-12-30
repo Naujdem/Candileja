@@ -1,10 +1,10 @@
 // Deja el juego guardado en el celular para jugar sin datos.
 // Con internet trae la versión nueva; sin internet (o si tarda mucho) usa la guardada.
-const CACHE = 'candileja';
+// Al subir este número se borra la copia anterior del celular.
+const CACHE = 'candileja-v2';
 const ARCHIVOS = [
   './',
   'index.html',
-  'conexion.html',
   'lib/jsqr.js',
   'lib/qrcode.js',
   'manifest.webmanifest',
@@ -65,15 +65,20 @@ const ARCHIVOS = [
   'js/ia.js',
   'js/mazo.js',
   'js/motor.js',
+  'js/red.js',
   'js/sonido.js',
   'js/ui.js',
   'js/vista.js',
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS.map(a => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys()
+    .then(nombres => Promise.all(nombres.filter(n => n.startsWith('candileja') && n !== CACHE).map(n => caches.delete(n))))
+    .then(() => self.clients.claim()));
+});
 
 self.addEventListener('fetch', e => {
   const { request } = e;
