@@ -35,7 +35,7 @@ Juego de cartas para celular, con mitos, leyendas y cultura de Colombia. Sus reg
 - [x] 2. **Motor básico:** tablero, turnos, pasar y 3 rondas, con cartas sin dibujos.
 - [x] 3. **IA sencilla:** para poder jugar y probar.
 - [x] 4. **Habilidades:** por grupos, probando cada una.
-- [ ] 5. **Arte SVG:** por tandas de 10 a 15 cartas. Tanda 1 lista (12 de mitos); cada dibujo está en `arte/`.
+- [ ] 5. **Arte SVG:** por tandas de 10 a 15 cartas. Tandas 1 y 2 listas (todos los mitos y las especiales); cada dibujo está en `arte/`.
 - [ ] 6. **Extras:** armar mazo, líderes, IA difícil y sonidos.
 - [ ] 7. **Online:** dos jugadores, crear sala y compartir un código (posiblemente con Supabase).
 
