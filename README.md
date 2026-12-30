@@ -45,7 +45,8 @@ Juego de cartas para celular, con mitos, leyendas y cultura de Colombia. Sus reg
     - [x] 2. Filtros por fila y tipo, resumen del mazo y mejor vista en horizontal.
 - [ ] 7. **Online**, en este orden:
   - [ ] Partida entre dos celulares con QR por zona WiFi, sin gastar datos (hecha; falta probarla en celulares).
-  - [ ] Online a distancia con código y lista de amigos (Supabase).
+  - [ ] Online a distancia con código (Supabase): hecho; falta probarlo en celulares.
+  - [ ] Lista de amigos.
   - [ ] APK para conectarse sin QR: por definir, en varias etapas.
 
 ## Forma de trabajo
@@ -64,6 +65,10 @@ Abrir https://candilejaa.vercel.app/ una vez con internet y, en Chrome, menú �
 ## Dos celulares sin datos
 
 Uno comparte zona WiFi y el otro se conecta. En el inicio, **Zona WiFi (sin datos)**: uno toca Crear y el otro Unirme, y se escanean los dos códigos QR (WebRTC, sin servidor). Si se corta, se vuelven a enlazar y la partida sigue, siempre que no se haya cerrado el juego en quien toque Crear.
+
+## Jugar a distancia
+
+En el inicio, **A distancia (con código)**: uno crea la sala y le manda el código al otro. Usa el tiempo real de Supabase; la dirección y la clave pública van en `js/config.js`. Si se corta la señal, se reconecta solo, siempre que no se haya cerrado el juego en quien creó la sala.
 
 ## Probar
 

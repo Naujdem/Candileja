@@ -126,3 +126,8 @@ button:disabled { opacity: .4; }
 .visor { width: min(100%, 420px); max-height: 55dvh; border-radius: 8px; background: #000; }
 details { width: 100%; font-size: 12px; color: #b9a58c; overflow-wrap: anywhere; }
 textarea { width: 100%; margin: 6px 0; font-size: 11px; }
+
+/* Jugar a distancia */
+.codigo { font-size: 2rem; letter-spacing: .3em; text-align: center; text-transform: uppercase; font-weight: bold; margin: 0; }
+input.codigo { width: 100%; max-width: 14rem; padding: .4rem; box-sizing: border-box; }
+.banda { position: fixed; top: 0; left: 0; right: 0; z-index: 5; padding: calc(env(safe-area-inset-top) + .3rem) .5rem .3rem; background: #7a2e1d; color: #fff; text-align: center; pointer-events: none; }
