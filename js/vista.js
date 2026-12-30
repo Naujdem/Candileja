@@ -1,0 +1,89 @@
+// Cosas de pantalla: orientación, menú de ajustes, cartas superpuestas y ver una carta en grande.
+const OPCIONES = { auto: 'Automática', vertical: 'Vertical', horizontal: 'Horizontal' };
+const acostado = matchMedia('(orientation: landscape)');
+const app = document.getElementById('app');
+const modal = document.getElementById('modal');
+const girar = document.getElementById('girar');
+
+let orientacion = 'auto';
+try { orientacion = OPCIONES[localStorage.getItem('orientacion')] ? localStorage.getItem('orientacion') : 'auto'; } catch {}
+
+export const enPausa = () => !modal.hidden || !girar.hidden;
+
+function aplicar() {
+  const real = acostado.matches ? 'horizontal' : 'vertical';
+  const quiere = orientacion === 'auto' ? real : orientacion;
+  document.body.classList.toggle('horizontal', quiere === 'horizontal');
+  girar.hidden = quiere === real;
+  girar.querySelector('p').textContent = quiere === 'horizontal' ? 'Gira el celular para jugar en horizontal.' : 'Pon el celular derecho para jugar en vertical.';
+  solapar();
+}
+
+// En Android se puede girar la pantalla a la fuerza (en pantalla completa). Si no se puede, sale el aviso.
+async function forzar() {
+  try {
+    if (orientacion === 'auto') { screen.orientation.unlock(); if (document.fullscreenElement) await document.exitFullscreen(); return; }
+    await document.documentElement.requestFullscreen();
+    await screen.orientation.lock(orientacion === 'horizontal' ? 'landscape' : 'portrait');
+  } catch {}
+}
+
+export function abrirAjustes() {
+  modal.innerHTML = `<div class="ficha"><h2>Ajustes</h2><p>Orientación</p>
+    ${Object.entries(OPCIONES).map(([v, t]) => `<button class="${v === orientacion ? 'marcada' : ''}" data-o="${v}">${t}</button>`).join('')}
+    <button data-cerrar>Cerrar</button></div>`;
+  modal.hidden = false;
+}
+
+// Si las cartas de una fila no caben, se montan unas sobre otras.
+function solapar() {
+  for (const fila of app.querySelectorAll('.mesa')) {
+    const cartas = [...fila.children];
+    cartas.forEach(c => { c.style.marginLeft = ''; });
+    const sobra = fila.scrollWidth - fila.clientWidth;
+    if (sobra <= 0 || cartas.length < 2) continue;
+    const monta = Math.min(Math.ceil(sobra / (cartas.length - 1)), cartas[0].offsetWidth - 16);
+    cartas.slice(1).forEach(c => { c.style.marginLeft = `-${monta}px`; });
+  }
+}
+
+// ficha(id) devuelve el contenido de la carta en grande.
+export function iniciarVista(ficha) {
+  let reloj, x, y, largo = false;
+  const soltar = () => clearTimeout(reloj);
+  addEventListener('pointerdown', e => {
+    largo = false;
+    const c = e.target.closest('#app [data-c]');
+    if (!c) return;
+    ({ clientX: x, clientY: y } = e);
+    reloj = setTimeout(() => {
+      largo = true;
+      modal.innerHTML = `<div class="ficha">${ficha(c.dataset.c, c)}<button data-cerrar>Cerrar</button></div>`;
+      modal.hidden = false;
+    }, 450);
+  });
+  addEventListener('pointermove', e => { if (Math.hypot(e.clientX - x, e.clientY - y) > 10) soltar(); });
+  addEventListener('pointerup', soltar);
+  addEventListener('pointercancel', soltar);
+  addEventListener('contextmenu', e => { if (e.target.closest('[data-c]')) e.preventDefault(); });
+  // El toque que termina una presión larga no debe jugar ni cerrar nada.
+  addEventListener('click', e => { if (largo) { largo = false; e.stopPropagation(); e.preventDefault(); } }, true);
+
+  modal.addEventListener('click', e => {
+    const o = e.target.closest('[data-o]');
+    if (o) {
+      orientacion = o.dataset.o;
+      try { localStorage.setItem('orientacion', orientacion); } catch {}
+      forzar(); aplicar(); abrirAjustes();
+    } else if (e.target === modal || e.target.closest('[data-cerrar]')) modal.hidden = true;
+  });
+  girar.querySelector('button').addEventListener('click', () => {
+    orientacion = 'auto';
+    try { localStorage.setItem('orientacion', 'auto'); } catch {}
+    forzar(); aplicar();
+  });
+  new MutationObserver(solapar).observe(app, { childList: true });
+  addEventListener('resize', aplicar);
+  acostado.addEventListener('change', aplicar);
+  aplicar();
+}

@@ -3,6 +3,7 @@ import { FACCIONES, AYUDA, CLIMAS } from './cartas.js';
 import { FILAS, crearPartida, cambiarCarta, confirmarCambio, jugarCarta, pasar, puntos, puntosFila, fuerzaDe, opciones } from './motor.js';
 import { cambiarIA, jugarIA } from './ia.js';
 import { dibujo } from './arte.js';
+import { iniciarVista, abrirAjustes, enPausa } from './vista.js';
 
 const NOMBRE_FILA = { C: 'Cuerpo a cuerpo', D: 'Distancia', A: 'Asedio' };
 const app = document.getElementById('app');
@@ -20,6 +21,7 @@ function inicio() {
       <h2>Dos en un celular</h2>
       <button data-a="nueva" data-v="dos:mitos">Jugador 1 con Mitos</button>
       <button data-a="nueva" data-v="dos:fiesta">Jugador 1 con Fiesta</button>
+      <button class="ajustes" data-a="ajustes">⚙ Ajustes</button>
     </div>`;
 }
 
@@ -43,6 +45,7 @@ function turnoIA() {
   clearTimeout(reloj);
   if (!contraIA || resultado || p.fase !== 'juego' || p.turno !== IA) return;
   reloj = setTimeout(() => {
+    if (enPausa()) return turnoIA();
     const antes = p.historial.length;
     const jugada = jugarIA(p, IA);
     if (!jugada) return;
@@ -61,10 +64,19 @@ function relevo(j, mensaje = '') {
 const imagen = c => dibujo(c.nombre) ? `<img src="${dibujo(c.nombre)}" alt="">` : '';
 
 const carta = (c, accion = '', fuerza = c.fuerza) => `
-  <button class="carta ${dibujo(c.nombre) ? 'con-arte' : ''} ${c.habilidad === 'Héroe' ? 'heroe' : ''} ${c.efecto ? 'especial' : ''} ${elegida === c.id ? 'elegida' : ''}" ${accion ? `data-a="${accion}" data-v="${c.id}"` : 'disabled'}>
+  <button class="carta ${dibujo(c.nombre) ? 'con-arte' : ''} ${c.habilidad === 'Héroe' ? 'heroe' : ''} ${c.efecto ? 'especial' : ''} ${elegida === c.id ? 'elegida' : ''}" data-c="${c.id}" ${accion ? `data-a="${accion}" data-v="${c.id}"` : ''}>
     <b class="${fuerza > c.fuerza ? 'sube' : fuerza < c.fuerza ? 'baja' : ''}">${c.efecto ? '✦' : fuerza}</b>${imagen(c)}<span>${c.nombre}</span>
     <small>${c.efecto ? 'Especial' : c.filas.join('/') + (c.habilidad ? ' · ' + c.habilidad : '')}</small>
   </button>`;
+
+// Carta en grande (al mantenerla presionada).
+function ficha(id, boton) {
+  const c = p.jugadores.flatMap(j => [...j.mano, ...j.descarte, ...Object.values(j.filas).flat()]).find(x => x.id === id);
+  const ahora = boton.querySelector('b').textContent;
+  return `${imagen(c)}<h2>${c.nombre}</h2>
+    <p>${c.efecto ? 'Carta especial' : `Fuerza ${ahora}${ahora != c.fuerza ? ` (normal ${c.fuerza})` : ''} · ${c.filas.map(f => NOMBRE_FILA[f]).join(' o ')}`}</p>
+    <p>${c.habilidad ? `<b>${c.habilidad}:</b> ` : ''}${AYUDA[c.efecto || c.habilidad] ?? 'Sin habilidad.'}</p>`;
+}
 
 const lado = (j, orden) => orden.map(f => {
   const jug = p.jugadores[j];
@@ -142,6 +154,7 @@ function pintar() {
       <div class="aviso">${c ? `${imagen(c)}<em>${c.nombre}:</em> ${AYUDA[c.efecto || c.habilidad] ?? 'Sin habilidad.'}` : contraIA ? (p.turno === IA ? 'La IA está pensando…' : ultima || 'Tu turno') : ''}</div>
       <div class="botones">
         ${acciones(c)}
+        <button class="ajustes" data-a="ajustes" aria-label="Ajustes">⚙</button>
         <button class="pasar" data-a="pasar" ${p.turno === viendo && !yo.paso ? '' : 'disabled'}>Pasar</button>
       </div>
     </div>`;
@@ -164,6 +177,7 @@ app.addEventListener('click', e => {
   if (!b) return;
   const { a, v } = b.dataset;
   const antes = p?.historial.length;
+  if (a === 'ajustes') return abrirAjustes();
   if (a === 'inicio') return inicio();
   if (a === 'nueva') return nueva(v);
   if (a === 'seguir') { resultado = null; ultima = ''; }
@@ -183,4 +197,5 @@ app.addEventListener('click', e => {
   pintar();
 });
 
+iniciarVista(ficha);
 inicio();

@@ -2,7 +2,7 @@
 body { background: #1b1410; color: #f3e9d8; font: 14px system-ui, sans-serif; }
 #app { max-width: 600px; margin: 0 auto; }
 button { font: inherit; color: inherit; background: #8a3b1c; border: 0; border-radius: 8px; padding: 10px 14px; }
-.centro { min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; padding: 16px; text-align: center; }
+.centro { min-height: 100dvh; display: flex; flex-direction: column; justify-content: safe center; align-items: center; gap: 14px; padding: 16px; text-align: center; }
 h1 { color: #ffb347; }
 .rejilla { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; }
 
@@ -20,7 +20,6 @@ hr { border: 1px solid #ffb347; }
 .mano { min-height: 100px; padding: 6px 2px 2px; }
 
 .carta { flex: 0 0 68px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; overflow: hidden; padding: 3px; background: #efe2c4; color: #2a1b10; border: 2px solid #8a6a3f; font-size: 11px; line-height: 1.15; text-align: center; }
-.carta:disabled { opacity: 1; color: #2a1b10; }
 .carta b { font-size: 16px; }
 .carta small { font-size: 9px; color: #6d5436; }
 .carta.heroe { background: #ffd776; border-color: #c4861b; }
@@ -45,6 +44,41 @@ hr { border: 1px solid #ffb347; }
 .mesa .carta small { display: none; }
 
 .aviso { min-height: 32px; text-align: center; font-size: 12px; color: #b9a58c; }
-button:disabled:not(.carta) { opacity: .4; }
+button:disabled { opacity: .4; }
 .botones { display: flex; gap: 6px; align-items: center; justify-content: space-between; min-height: 46px; padding-bottom: 4px; }
 .botones .pasar { margin-left: auto; background: #4a3a2e; }
+
+.carta { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.carta img { pointer-events: none; }
+.mesa .carta { position: relative; }
+.mesa .carta b { position: absolute; top: 2px; left: 2px; min-width: 18px; border-radius: 9px; background: #efe2c4; line-height: 18px; font-size: 13px; }
+.mesa .carta.heroe b { background: #ffd776; }
+.mesa .carta span { flex: 1; display: flex; align-items: flex-end; justify-content: center; }
+.mesa .carta.con-arte span { display: none; }
+.botones .ajustes { margin-left: auto; background: #4a3a2e; }
+.botones .pasar { margin-left: 0; }
+.ajustes { background: #4a3a2e; }
+
+#modal, #girar { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; padding: 16px; text-align: center; }
+#modal { background: #000b; z-index: 2; }
+#girar { background: #1b1410; z-index: 3; }
+#modal[hidden], #girar[hidden] { display: none; }
+.ficha { width: min(100%, 300px); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px; background: #2c211a; border: 2px solid #ffb347; border-radius: 12px; }
+.ficha img { width: min(100%, 45dvh); aspect-ratio: 1; flex: 0 0 auto; border-radius: 8px; }
+.ficha button { flex: 0 0 auto; min-width: 160px; }
+.ficha button.marcada { outline: 2px solid #ffb347; }
+
+/* Horizontal: mesa a la izquierda; marcadores, mano y botones a la derecha. */
+.horizontal #app { max-width: 1100px; }
+.horizontal .juego { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 34%); grid-template-rows: auto auto minmax(0, 1fr) auto auto; column-gap: 8px; }
+.horizontal .tablero { grid-column: 1; grid-row: 1 / -1; }
+.horizontal .juego > :not(.tablero) { grid-column: 2; }
+.horizontal .mano { flex-wrap: wrap; align-content: flex-start; min-height: 0; overflow-y: auto; }
+.horizontal .mano .carta { flex: 0 0 62px; min-height: 88px; }
+.horizontal .mesa .carta { flex-basis: 48px; }
+.horizontal .marcador { font-size: 11px; }
+.horizontal .centro { padding: 10px; gap: 8px; }
+.horizontal .rejilla { grid-template-columns: repeat(5, 1fr); }
+.horizontal .ficha { width: min(100%, 520px); }
+.horizontal .ficha img { width: min(100%, 40dvh); }
+.horizontal .juego { padding-bottom: max(4px, env(safe-area-inset-bottom)); }

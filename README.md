@@ -50,6 +50,6 @@ Juego de cartas para celular, con mitos, leyendas y cultura de Colombia. Sus reg
 
 ## Probar
 
-Sirve cualquier servidor de archivos, sin instalar nada: `python3 -m http.server` y abrir `http://localhost:8000`. Pruebas del motor: `node --test`.
+Sirve cualquier servidor de archivos, sin instalar nada: `python3 -m http.server` y abrir `http://localhost:8000`. Mantén presionada una carta para verla en grande. En ⚙ Ajustes se elige la orientación. Pruebas del motor: `node --test`.
 
 Se puede jugar contra la IA o entre dos en el mismo celular. Los líderes todavía no hacen nada (etapa 6).
