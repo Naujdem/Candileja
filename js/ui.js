@@ -2,12 +2,16 @@
 import { FACCIONES, AYUDA, LIDERES, lideresDe } from './cartas.js';
 import { FILAS, crearPartida, cambiarCarta, confirmarCambio, jugarCarta, pasar, puntos, puntosFila, fuerzaDe, opciones, elegirLider, opcionesLider, usarLider } from './motor.js';
 import { cambiarIA, jugarIA } from './ia.js';
+import { jugarDificil } from './ia-dificil.js';
 import { dibujo } from './arte.js';
 import { iniciarVista, abrirAjustes, enPausa, mostrar } from './vista.js';
 
 const NOMBRE_FILA = { C: 'Cuerpo a cuerpo', D: 'Distancia', A: 'Asedio' };
 const app = document.getElementById('app');
 const IA = 1; // contra la IA, ella es el jugador 2
+const NIVELES = { normal: 'Normal', dificil: 'Difícil' };
+let nivel = 'normal';
+try { nivel = NIVELES[localStorage.getItem('nivel')] ? localStorage.getItem('nivel') : 'normal'; } catch {}
 let p, viendo, elegida, aviso, contraIA, resultado, ultima, reloj;
 
 function inicio() {
@@ -16,6 +20,7 @@ function inicio() {
     <div class="centro">
       <h1>Candileja</h1>
       <h2>Contra la IA</h2>
+      <div class="nivel">${Object.entries(NIVELES).map(([v, t]) => `<button class="${v === nivel ? 'marcada' : ''}" data-a="nivel" data-v="${v}" aria-pressed="${v === nivel}">${t}</button>`).join('')}</div>
       <button data-a="nueva" data-v="ia:mitos">Jugar con Mitos</button>
       <button data-a="nueva" data-v="ia:fiesta">Jugar con Fiesta</button>
       <h2>Dos en un celular</h2>
@@ -47,13 +52,13 @@ function turnoIA() {
   reloj = setTimeout(() => {
     if (enPausa()) return turnoIA();
     const antes = p.historial.length;
-    const jugada = jugarIA(p, IA);
+    const jugada = nivel === 'dificil' ? jugarDificil(p, IA) : jugarIA(p, IA);
     if (!jugada) return;
     ultima = jugada.paso ? 'La IA pasó'
       : jugada.carta.lider ? `La IA usó su líder: ${jugada.carta.nombre}`
       : `La IA jugó ${jugada.carta.nombre}${jugada.carta.efecto ? '' : ` (${jugada.carta.fuerza})`}`;
     despuesDeJugada(antes);
-  }, 900);
+  }, nivel === 'dificil' ? 300 : 900); // la difícil ya tarda pensando
 }
 
 // Tapa la pantalla para que el otro no vea la mano.
@@ -205,6 +210,11 @@ app.addEventListener('click', e => {
   const antes = p?.historial.length;
   if (a === 'ajustes') return abrirAjustes();
   if (a === 'inicio') return inicio();
+  if (a === 'nivel') {
+    nivel = v;
+    try { localStorage.setItem('nivel', v); } catch {}
+    return inicio();
+  }
   if (a === 'nueva') return nueva(v);
   if (a === 'seguir') { resultado = null; ultima = ''; }
   if (a === 'listo') aviso = null;

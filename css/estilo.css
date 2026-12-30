@@ -93,3 +93,8 @@ button:disabled { opacity: .4; }
 .lider { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .lideres { display: flex; gap: 12px; justify-content: center; }
 .lideres .carta { flex: 0 0 92px; }
+
+/* Nivel de la IA */
+.nivel { display: flex; gap: 8px; }
+.nivel button { background: #4a3a2e; min-width: 100px; }
+.nivel button.marcada { background: #8a3b1c; outline: 2px solid #ffb347; }

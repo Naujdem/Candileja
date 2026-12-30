@@ -38,7 +38,7 @@ Juego de cartas para celular, con mitos, leyendas y cultura de Colombia. Sus reg
 - [x] 5. **Arte SVG:** todas las cartas tienen dibujo; cada dibujo está en `arte/`.
 - [ ] 6. **Extras**, en este orden:
   - [x] Líderes, con sus dibujos.
-  - [ ] IA difícil, con selector de nivel.
+  - [x] IA difícil, con selector de nivel en la pantalla de inicio.
   - [ ] Sonidos, que se puedan apagar en Ajustes.
   - [ ] Armar mazo (pantalla nueva).
 - [ ] 7. **Online:** dos jugadores, crear sala y compartir un código (posiblemente con Supabase).

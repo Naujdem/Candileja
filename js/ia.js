@@ -13,12 +13,19 @@ export function cambiarIA(p, j) {
 
 const ventajaDe = (p, j) => puntos(p, j) - puntos(p, 1 - j);
 
-function evaluar(p, j) {
-  const { azar, ...estado } = p;
+// Copia de la partida. Las cartas nunca cambian, así que basta copiar las listas (mucho más rápido).
+export const copiar = (p, azar) => ({
+  ...p, azar, climas: [...p.climas], historial: [...p.historial],
+  jugadores: p.jugadores.map(x => ({
+    ...x, mazo: [...x.mazo], mano: [...x.mano], descarte: [...x.descarte], dobles: { ...x.dobles },
+    filas: { C: [...x.filas.C], D: [...x.filas.D], A: [...x.filas.A] },
+  })),
+});
+
+export function evaluar(p, j) {
   const yo = p.jugadores[j];
   const probar = (carta, jugada) => {
-    const copia = structuredClone(estado);
-    copia.azar = () => 0; // para probar no hace falta azar
+    const copia = copiar(p, () => 0); // para probar no hace falta azar
     if (carta.lider) aplicarLider(copia, j, jugada);
     else aplicar(copia, j, carta.id, jugada);
     const sube = ventajaDe(copia, j) - ventajaDe(p, j);
@@ -80,6 +87,10 @@ export function decidir(p, j) {
 export function jugarIA(p, j) {
   const m = decidir(p, j);
   if (!m) return pasar(p, j) ? { paso: true } : null;
-  const hecho = m.carta.lider ? usarLider(p, j, m.jugada) : jugarCarta(p, j, m.carta.id, m.jugada);
-  return hecho ? m : null;
+  return ejecutar(p, j, m) ? m : null;
+}
+
+export function ejecutar(p, j, m) {
+  if (!m) return pasar(p, j);
+  return m.carta.lider ? usarLider(p, j, m.jugada) : jugarCarta(p, j, m.carta.id, m.jugada);
 }
