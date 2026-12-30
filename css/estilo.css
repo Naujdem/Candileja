@@ -29,5 +29,7 @@ hr { border: 1px solid #ffb347; }
 .mesa .carta { flex-basis: 52px; font-size: 9px; }
 .mesa .carta small { display: none; }
 
+.aviso { min-height: 18px; text-align: center; font-size: 12px; color: #b9a58c; }
+button:disabled:not(.carta) { opacity: .4; }
 .botones { display: flex; gap: 6px; align-items: center; justify-content: space-between; min-height: 46px; padding-bottom: 4px; }
 .botones .pasar { margin-left: auto; background: #4a3a2e; }

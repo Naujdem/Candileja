@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { crearPartida, confirmarCambio, jugarCarta, pasar } from '../js/motor.js';
+import { cambiarIA, jugarIA } from '../js/ia.js';
+
+test('la IA siempre hace jugadas válidas y le gana a quien juega al azar', () => {
+  let ia = 0, azar = 0;
+  for (let n = 0; n < 2000; n++) {
+    const p = crearPartida(n % 2 ? ['mitos', 'fiesta'] : ['fiesta', 'mitos']);
+    cambiarIA(p, 1);
+    confirmarCambio(p, 0);
+    while (p.fase === 'juego') {
+      if (p.turno === 1) assert.ok(jugarIA(p, 1));
+      else if (Math.random() < 0.15) pasar(p, 0);
+      else { const c = p.jugadores[0].mano[0]; assert.ok(jugarCarta(p, 0, c.id, c.filas[0])); }
+    }
+    if (p.ganador === 1) ia++; else if (p.ganador === 0) azar++;
+  }
+  console.log(`IA ${ia}, azar ${azar}`);
+  assert.ok(ia > azar * 2);
+});
