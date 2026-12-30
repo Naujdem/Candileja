@@ -22,6 +22,10 @@ const ICONO_FILA = {
 };
 const icono = f => `<svg class="icono" viewBox="0 0 24 24" role="img" aria-label="${NOMBRE_FILA[f]}">${ICONO_FILA[f]}</svg>`;
 const velas = n => `<span class="velas" role="img" aria-label="Vidas: ${n} de 2">${[0, 1].map(i => `<i class="${i < n ? '' : 'apagada'}"></i>`).join('')}</span>`;
+const vistas = new Set(); // cartas que ya se mostraron en la mesa: solo se animan las nuevas
+const emblema = tono => `<div class="emblema ${tono}">${'<i></i>'.repeat(tono === 'gano' ? 10 : 0)}<img src="arte/candileja.svg" alt=""></div>`;
+// Cómo le fue a quien mira la pantalla.
+const tonoDe = ganador => (ganador === null ? 'empate' : ganador === rival() ? 'perdio' : 'gano');
 const app = document.getElementById('app');
 const IA = 1; // contra la IA, ella es el jugador 2
 const NIVELES = { normal: 'Normal', dificil: 'Difícil' };
@@ -243,7 +247,7 @@ function fichaCarta(c, ahora) {
 const lado = (j, orden) => orden.map(f => {
   const jug = p.jugadores[j];
   const clima = p.climas.includes(f);
-  return `<div class="fila ${clima ? 'clima' : ''}">
+  return `<div class="fila ${clima ? `clima clima-${f}` : ''}">
     <div class="marca">${icono(f)}<b>${puntosFila(p, j, f)}</b><small>${clima ? '☁' : ''}${jug.dobles[f] ? '×2' : ''}</small></div>
     <div class="mesa" aria-label="${NOMBRE_FILA[f]}">${jug.filas[f].map(c => carta(c, '', fuerzaDe(p, j, f, c))).join('')}</div></div>`;
 }).join('');
@@ -302,21 +306,22 @@ function resumen() {
 
 function pintar() {
   if (aviso) {
-    app.innerHTML = `<div class="centro">${aviso.mensaje}<h2>Pasa el celular a ${p.jugadores[aviso.j].nombre}</h2>
+    app.innerHTML = `<div class="centro">${aviso.mensaje ? emblema(tonoDe(p.historial.at(-1).ganador)) : ''}${aviso.mensaje}<h2>Pasa el celular a ${p.jugadores[aviso.j].nombre}</h2>
       <button data-a="listo">Ver mis cartas</button></div>`;
     return;
   }
   if (resultado) {
-    app.innerHTML = `<div class="centro">${resultado}<p>${ultima}</p><button data-a="seguir">Siguiente ronda</button></div>`;
+    app.innerHTML = `<div class="centro resultado">${emblema(tonoDe(p.historial.at(-1).ganador))}${resultado}<p>${ultima}</p><button data-a="seguir">Siguiente ronda</button></div>`;
     return;
   }
   if (p.fase === 'fin') {
-    app.innerHTML = `<div class="centro"><h1>${p.ganador === null ? 'Empate' : rival() !== null ? (p.ganador === rival() ? 'Gana ' + nombreRival() : '¡Ganaste!') : 'Gana ' + p.jugadores[p.ganador].nombre}</h1>
+    app.innerHTML = `<div class="centro resultado final">${emblema(tonoDe(p.ganador))}<h1>${p.ganador === null ? 'Empate' : rival() !== null ? (p.ganador === rival() ? 'Gana ' + nombreRival() : '¡Ganaste!') : 'Gana ' + p.jugadores[p.ganador].nombre}</h1>
       ${resumen()}${sesion ? '<button data-a="revancha">Jugar otra vez</button><button class="ajustes" data-a="inicio">Salir</button>' : '<button data-a="inicio">Jugar otra vez</button>'}</div>`;
     return;
   }
   const yo = p.jugadores[viendo];
   if (p.fase === 'cambio') {
+    vistas.clear(); // partida nueva
     if (sesion && yo.listo) {
       app.innerHTML = '<div class="centro"><h2>Esperando a tu amigo…</h2></div>';
       return;
@@ -346,6 +351,10 @@ function pintar() {
         <button class="pasar" data-a="pasar" ${p.turno === viendo && !yo.paso ? '' : 'disabled'}>Pasar</button>
       </div>
     </div>`;
+  for (const el of app.querySelectorAll('.mesa .carta')) {
+    if (!vistas.has(el.dataset.c)) el.classList.add('nueva');
+    vistas.add(el.dataset.c);
+  }
   turnoIA();
 }
 
