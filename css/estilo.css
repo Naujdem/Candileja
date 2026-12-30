@@ -263,3 +263,9 @@ hr { width: 100%; height: 2px; border: 0; background: linear-gradient(90deg, tra
 .fila.destino.encima::before { border-style: solid; border-width: 3px; font-size: 16px; }
 .fila.destino.si.encima::before { background: #ffffff47; box-shadow: 0 0 14px #fff; }
 .fila.destino.no.encima::before { background: #d8261c66; box-shadow: 0 0 14px #ff4d3d; }
+
+/* Solo la carta elegida se arrastra; las demás dejan pasar la mano. */
+.mano .carta.elegida, .horizontal .mano .carta.elegida { touch-action: none; }
+/* Durante la partida la pantalla no se mueve: solo se desplazan la mano y las filas. */
+html:has(.juego), body:has(.juego) { overflow: hidden; overscroll-behavior: none; }
+.juego { overflow: hidden; }
