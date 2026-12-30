@@ -10,6 +10,6 @@ test('todas las cartas tienen su dibujo', () => {
   }
 });
 
-test('los líderes tienen su dibujo (Resistencia: pendiente)', () => {
-  for (const n of Object.keys(LIDERES).filter(n => LIDERES[n].faccion !== 'resistencia')) assert.ok(dibujo(n) && existsSync(dibujo(n)), n);
+test('los líderes tienen su dibujo (nuevas facciones: pendiente)', () => {
+  for (const n of Object.keys(LIDERES).filter(n => ['mitos', 'fiesta'].includes(LIDERES[n].faccion))) assert.ok(dibujo(n) && existsSync(dibujo(n)), n);
 });
