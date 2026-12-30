@@ -61,8 +61,8 @@ Ventaja **Remate de fiesta:** al ganar una ronda robas 1 carta.
 | El Tintero | 1 | 1 | C | Espía |
 | La Chismosa | 1 | 4 | D | Espía |
 | El Colado | 1 | 2 | C | Espía |
-| La Marimonda | 1 | 5 | C/D | |
-| El Gaitero | 1 | 6 | D | |
+| La Marimonda | 1 | 3 | C/D | Médico |
+| El Gaitero | 1 | 6 | D | Moral |
 | El Campeón de Tejo | 1 | 7 | A | |
 | El Trapiche | 1 | 8 | A | |
 | Ají Bravo | 1 | 3 | C | Quema |
@@ -106,10 +106,10 @@ Ventaja **Retoño:** al empezar la tercera ronda vuelve 1 unidad (no héroe ni e
 | El Cóndor de los Andes | 1 | 10 | A | Héroe |
 | La Anaconda | 1 | 10 | D | Héroe |
 | Chigüiros | 3 | 3 | C | Reunión |
-| Guacamayas | 3 | 4 | D | Vínculo |
-| Titíes | 3 | 2 | C/D | Reunión |
-| Oso de Anteojos | 1 | 5 | C | Moral |
-| Rana Dorada | 1 | 2 | C | Quema |
+| Guacamayas | 3 | 3 | D | Vínculo |
+| Titíes | 3 | 2 | C/D | |
+| Oso de Anteojos | 1 | 5 | C | |
+| Rana Dorada | 1 | 2 | C | |
 | Frailejón | 1 | 1 | A | Médico |
 | El Colibrí | 1 | 1 | D | Espía |
 | La Zarigüeya | 1 | 2 | C | Espía |
