@@ -1,5 +1,5 @@
 // Reglas de la partida. No toca la pantalla, así la IA (etapa 3) puede usar estas mismas funciones.
-import { crearMazo, CLIMAS, LIDERES, lideresDe } from './cartas.js';
+import { crearMazo, CLIMAS, LIDERES, lideresDe, GRUPOS } from './cartas.js';
 
 export const FILAS = ['C', 'D', 'A'];
 const CARTAS_INICIALES = 10;
@@ -166,7 +166,7 @@ function colocar(p, j, c, fila, extra) {
   jug.filas[fila].push(c);
   if (c.habilidad === 'Reunión' || c.habilidad === 'Dinastía') {
     const llamada = c.habilidad === 'Reunión' ? c.nombre : 'Hijo del Cacique';
-    const es = x => x.nombre === llamada;
+    const es = x => x.nombre === llamada || (c.habilidad === 'Reunión' && GRUPOS[c.nombre] !== undefined && GRUPOS[x.nombre] === GRUPOS[c.nombre]);
     for (const x of [...sacar(jug.mano, es), ...sacar(jug.mazo, es)]) jug.filas[x.filas.includes(fila) ? fila : x.filas[0]].push(x);
   }
   if (c.habilidad === 'Quema' && puntosFila(p, 1 - j, fila) >= 10) {

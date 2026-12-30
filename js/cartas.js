@@ -2,10 +2,10 @@
 // [nombre, copias, fuerza, filas, habilidad]
 const MITOS = [
   ['El Mohán', 1, 10, 'C', 'Héroe'], ['La Madremonte', 1, 10, 'D', 'Héroe'], ['La Patasola', 1, 10, 'C', 'Héroe'],
-  ['La Llorona', 1, 4, 'D', 'Espía'], ['El Sombrerón', 1, 2, 'C', 'Espía'], ['El Silbón', 1, 1, 'D', 'Espía'],
+  ['La Llorona', 1, 4, 'D', 'Espía'], ['El Sombrerón', 1, 2, 'C', 'Espía'], ['El Silbón', 1, 8, 'D', 'Quema'],
   ['La Madre de Agua', 1, 3, 'D', 'Médico'], ['La Candileja', 1, 6, 'A', 'Quema'],
   ['Brujas', 3, 4, 'D', 'Vínculo'], ['Duendes', 3, 2, 'C', 'Reunión'], ['Perro Negro', 2, 4, 'C', 'Vínculo'],
-  ['El Hojarasquín', 1, 2, 'C', 'Moral'], ['El Guando', 1, 6, 'A'], ['La Tunda', 1, 6, 'C'], ['La Muelona', 1, 5, 'C'],
+  ['El Hojarasquín', 1, 2, 'C', 'Moral'], ['El Guando', 1, 6, 'A'], ['La Tunda', 1, 5, 'C', 'Espía'], ['La Muelona', 1, 5, 'C'],
   ['La Mula de Tres Patas', 1, 5, 'A'], ['El Cura sin Cabeza', 1, 5, 'D'], ['El Riviel', 1, 8, 'A'], ['El Poira', 1, 4, 'CD'],
 ];
 
@@ -16,6 +16,9 @@ const FIESTA = [
   ['El Tintero', 1, 1, 'C', 'Espía'], ['La Chismosa', 1, 4, 'D', 'Espía'], ['El Colado', 1, 2, 'C', 'Espía'],
   ['La Marimonda', 1, 5, 'CD'], ['El Gaitero', 1, 6, 'D'], ['El Campeón de Tejo', 1, 7, 'A'], ['El Trapiche', 1, 8, 'A'],
   ['Ají Bravo', 1, 3, 'C', 'Quema'],
+  ['Acordeón', 1, 4, 'D', 'Reunión'], ['Caja Vallenata', 1, 4, 'D', 'Reunión'], ['Guacharaca', 1, 4, 'D', 'Reunión'],
+  ['Marimba de Chonta', 1, 4, 'D', 'Reunión'], ['Cununos', 1, 4, 'D', 'Reunión'],
+  ['Las Gaitas', 1, 2, 'D', 'Moral'], ['Achiras', 2, 2, 'C', 'Vínculo'],
 ];
 
 const RESISTENCIA = [
@@ -73,6 +76,12 @@ Object.assign(LIDERES, {
 });
 export const lideresDe = faccion => Object.keys(LIDERES).filter(n => LIDERES[n].faccion === faccion);
 
+// Reunión por grupo: estas cartas se llaman entre sí aunque tengan distinto nombre.
+export const GRUPOS = {
+  'Acordeón': 'vallenato', 'Caja Vallenata': 'vallenato', 'Guacharaca': 'vallenato',
+  'Marimba de Chonta': 'pacifico', 'Cununos': 'pacifico',
+};
+
 export const CLIMAS = { helada: 'C', neblina: 'D', aguacero: 'A' };
 
 export const AYUDA = {
@@ -81,7 +90,7 @@ export const AYUDA = {
   'Médico': 'Revive una unidad de tu descarte.',
   'Vínculo': 'Las iguales en la fila multiplican su fuerza.',
   'Moral': '+1 a las demás unidades de su fila.',
-  'Reunión': 'Trae todas sus copias de la mano y del mazo.',
+  'Reunión': 'Trae de la mano y del mazo sus copias y las cartas de su grupo.',
   'Dinastía': 'Trae a todos sus hijos de la mano y del mazo.',
   'Quema': 'Si la fila rival de enfrente suma 10 o más, destruye su unidad más fuerte.',
   helada: 'Las unidades de cuerpo a cuerpo de ambos lados quedan en 1.',
