@@ -131,7 +131,7 @@ Ventaja **Memoria:** ganas las rondas empatadas. Líderes: El Cronista (mira 3 c
 | Simón Bolívar | 1 | 10 | C | Héroe |
 | Débora Arango | 1 | 10 | D | Héroe |
 | El Pueblo | 3 | 4 | C | Vínculo |
-| Expedición Botánica | 3 | 2 | C/D | Reunión |
+| Expedición Botánica | 3 | 3 | C/D | Reunión |
 | Jorge Eliécer Gaitán | 1 | 6 | C | Moral |
 | Gabriel García Márquez | 1 | 3 | D | Médico |
 | Manuel Elkin Patarroyo | 1 | 2 | D | Médico |

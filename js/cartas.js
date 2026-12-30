@@ -41,7 +41,7 @@ const NATURALEZA = [
 
 const LEGADO = [
   ['Antonio Nariño', 1, 10, 'C', 'Héroe'], ['Simón Bolívar', 1, 10, 'C', 'Héroe'], ['Débora Arango', 1, 10, 'D', 'Héroe'],
-  ['El Pueblo', 3, 4, 'C', 'Vínculo'], ['Expedición Botánica', 3, 2, 'CD', 'Reunión'], ['Jorge Eliécer Gaitán', 1, 6, 'C', 'Moral'],
+  ['El Pueblo', 3, 4, 'C', 'Vínculo'], ['Expedición Botánica', 3, 3, 'CD', 'Reunión'], ['Jorge Eliécer Gaitán', 1, 6, 'C', 'Moral'],
   ['Gabriel García Márquez', 1, 3, 'D', 'Médico'], ['Manuel Elkin Patarroyo', 1, 2, 'D', 'Médico'],
   ['Policarpa Salavarrieta', 1, 4, 'D', 'Espía'], ['El Pregonero', 1, 2, 'C', 'Espía'], ['El Tertuliano', 1, 1, 'D', 'Espía'],
   ['José Celestino Mutis', 1, 6, 'D'], ['Francisco José de Caldas', 1, 6, 'A'], ['Julio Garavito', 1, 7, 'A'],
