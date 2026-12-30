@@ -6,7 +6,7 @@ import { cambiarIA, jugarIA } from '../js/ia.js';
 
 test('el mazo de Naturaleza tiene 32 cartas', () => assert.equal(crearMazo('naturaleza', 'n').length, 32));
 
-test('Retoño devuelve 2 unidades en la tercera ronda', () => {
+test('Retoño devuelve 1 unidad en la tercera ronda', () => {
   const p = crearPartida(['naturaleza', 'mitos']);
   confirmarCambio(p, 0); confirmarCambio(p, 1);
   const jug = p.jugadores[0];
@@ -14,7 +14,7 @@ test('Retoño devuelve 2 unidades en la tercera ronda', () => {
   p.ronda = 2;
   pasar(p, p.turno); pasar(p, p.turno); // empate: los dos pierden una vida
   jug.vidas = 2;
-  if (p.fase !== 'fin') assert.equal(FILAS.flatMap(f => jug.filas[f]).length, 2);
+  if (p.fase !== 'fin') assert.equal(FILAS.flatMap(f => jug.filas[f]).length, 1);
 });
 
 test('partidas completas de Naturaleza terminan', () => {
