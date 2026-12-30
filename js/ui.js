@@ -35,28 +35,59 @@ function inicio() {
   sesion = canal = null;
   enAmigos = ocupado = false;
   invitar(null);
+  portada();
+}
+
+// Menú principal. Cada opción abre su propia pantalla.
+function portada() {
   app.innerHTML = `
-    <div class="centro">
+    <div class="centro menu">
+      <img src="${dibujo('La Candileja')}" alt="">
       <h1>Candileja</h1>
-      <h2>Contra la IA</h2>
-      <div class="nivel">${Object.entries(NIVELES).map(([v, t]) => `<button class="${v === nivel ? 'marcada' : ''}" data-a="nivel" data-v="${v}" aria-pressed="${v === nivel}">${t}</button>`).join('')}</div>
-      <button data-a="nueva" data-v="ia:mitos">Jugar con Mitos</button>
-      <button data-a="nueva" data-v="ia:fiesta">Jugar con Fiesta</button>
-      <button data-a="nueva" data-v="ia:resistencia">Jugar con Resistencia</button>
-      <button data-a="nueva" data-v="ia:naturaleza">Jugar con Naturaleza</button>
-      <button data-a="nueva" data-v="ia:legado">Jugar con Legado</button>
-      <h2>Dos en un celular</h2>
-      <button data-a="nueva" data-v="dos:mitos">Jugador 1 con Mitos</button>
-      <button data-a="nueva" data-v="dos:fiesta">Jugador 1 con Fiesta</button>
-      <button data-a="nueva" data-v="dos:resistencia">Jugador 1 con Resistencia</button>
-      <button data-a="nueva" data-v="dos:naturaleza">Jugador 1 con Naturaleza</button>
-      <button data-a="nueva" data-v="dos:legado">Jugador 1 con Legado</button>
-      <h2>Dos celulares</h2>
-      <button data-a="red">Zona WiFi (sin datos)</button>
-      <button data-a="internet">A distancia (con código)</button>
-      <button data-a="amigos">👥 Amigos</button>
-      <div class="nivel"><button data-a="mazo">🂠 Armar mazo</button><button data-a="ajustes">⚙ Ajustes</button></div>
-      <small>Versión 12</small>
+      <button class="principal" data-a="rapida">Partida rápida<small>Un solo jugador</small></button>
+      <button data-a="multijugador">Multijugador<small>Dos jugadores</small></button>
+      <div class="pie"><button class="ajustes" data-a="mazo">🂠 Armar mazo</button><button class="ajustes" data-a="ajustes">⚙ Ajustes</button></div>
+      <small>Versión 14</small>
+    </div>`;
+}
+
+function menuMultijugador() {
+  app.innerHTML = `
+    <div class="centro menu">
+      <h2>Multijugador</h2>
+      <button data-a="local">Local<small>Un solo dispositivo</small></button>
+      <button data-a="online">Online<small>Cada uno en su celular</small></button>
+      <button class="ajustes" data-a="portada">← Volver</button>
+    </div>`;
+}
+
+function menuOnline() {
+  app.innerHTML = `
+    <div class="centro menu">
+      <h2>Online</h2>
+      <button data-a="red">Cerca<small>Sin internet (zona WiFi)</small></button>
+      <button data-a="internet">Distancia<small>Con internet (código)</small></button>
+      <button data-a="amigos">👥 Amigos<small>Invitar a jugar</small></button>
+      <button class="ajustes" data-a="multijugador">← Volver</button>
+    </div>`;
+}
+
+function elegirDificultad() {
+  app.innerHTML = `
+    <div class="centro menu">
+      <h2>Elige la dificultad</h2>
+      ${Object.entries(NIVELES).map(([v, t]) => `<button class="${v === nivel ? 'marcada' : ''}" data-a="nivel" data-v="${v}">${t}</button>`).join('')}
+      <button class="ajustes" data-a="portada">← Volver</button>
+    </div>`;
+}
+
+// modo: 'ia' (partida rápida) o 'dos' (dos en un celular).
+function elegirBando(modo) {
+  app.innerHTML = `
+    <div class="centro menu">
+      <h2>${modo === 'ia' ? 'Elige tu facción' : 'Facción del jugador 1'}</h2>
+      ${Object.entries(FACCIONES).map(([v, x]) => `<button data-a="nueva" data-v="${modo}:${v}">${x.nombre}<small>${x.ventaja}</small></button>`).join('')}
+      <button class="ajustes" data-a="${modo === 'ia' ? 'rapida' : 'multijugador'}">← Volver</button>
     </div>`;
 }
 
@@ -357,8 +388,13 @@ app.addEventListener('click', e => {
   if (a === 'nivel') {
     nivel = v;
     try { localStorage.setItem('nivel', v); } catch {}
-    return inicio();
+    return elegirBando('ia');
   }
+  if (a === 'portada') return portada();
+  if (a === 'rapida') return elegirDificultad();
+  if (a === 'local') return elegirBando('dos');
+  if (a === 'multijugador') return menuMultijugador();
+  if (a === 'online') return menuOnline();
   if (a === 'nueva') return nueva(v);
   if (a === 'red') return enRed(conectar);
   if (a === 'internet') return enRed(conectarInternet);
