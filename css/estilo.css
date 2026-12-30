@@ -146,3 +146,57 @@ input.codigo { width: 100%; max-width: 14rem; padding: .4rem; box-sizing: border
 .menu .pie { width: min(100%, 280px); display: flex; gap: 8px; margin-top: 8px; }
 .menu .pie button { flex: 1; min-height: 44px; font-size: 14px; }
 .horizontal .menu > img { display: none; }
+
+/* ---------- Lavado de cara: noche a la luz del candil ---------- */
+:root { --oro: #e9ad4f; --borde: #e9ad4f33; --panel: linear-gradient(180deg, #33251c, #261b15); --titulo: Georgia, 'Noto Serif', serif; }
+body { background: radial-gradient(130% 80% at 50% 0%, #4a2a1a 0%, #1f1612 55%, #120d0b 100%) fixed #120d0b; }
+h1, h2 { font-family: var(--titulo); letter-spacing: .02em; }
+h1 { color: #ffc266; text-shadow: 0 0 18px #ff8a2b80, 0 2px 0 #5a2a10; }
+h2 { color: #f7ddb0; }
+
+/* Botones con relieve */
+button { border: 1px solid #ffd08a40; border-radius: 12px; background: linear-gradient(180deg, #a94a24, #7a3118); box-shadow: inset 0 1px 0 #ffffff24, 0 3px 0 #3d180b, 0 5px 10px #0006; transition: transform .08s, box-shadow .08s, filter .15s; }
+button:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 1px 0 #ffffff24, 0 1px 0 #3d180b; }
+.ajustes, .botones .pasar, .botones .ajustes, .nivel button, .filtros button { background: linear-gradient(180deg, #544134, #3b2d23); }
+.menu .principal { background: linear-gradient(180deg, #ffcd75, #f29a2e); border-color: #ffe2ac; }
+.nivel button.marcada, .filtros button.marcada { background: linear-gradient(180deg, #a94a24, #7a3118); outline-color: var(--oro); }
+
+/* Menú */
+.menu > img { width: 120px; height: 120px; border-radius: 28px; border: 2px solid var(--oro); box-shadow: 0 0 40px #ff7a1f66; animation: candil 3.2s ease-in-out infinite; }
+.menu h1 { font-size: 44px; }
+@keyframes candil { 50% { box-shadow: 0 0 58px #ff9a2f99; } }
+
+/* Tablero */
+.marcador { background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; }
+.marcador.activo { outline: 0; border-color: var(--oro); box-shadow: 0 0 12px #e9ad4f73, inset 0 0 16px #e9ad4f26; }
+.marcador b { font-family: var(--titulo); font-size: 21px; color: #ffc266; }
+.fila { background: linear-gradient(90deg, #3a2a1f, #2a1e17 40px, #231913); border: 1px solid var(--borde); border-radius: 10px; box-shadow: inset 0 2px 8px #0007; }
+.fila.clima { background: linear-gradient(90deg, #35505e, #22333d); border-color: #8fc3d666; }
+.marca { border-right: 1px solid var(--borde); }
+.marca b { font-family: var(--titulo); font-size: 17px; color: #ffe3b3; }
+hr { width: 100%; height: 2px; border: 0; background: linear-gradient(90deg, transparent, var(--oro), transparent); box-shadow: 0 0 8px var(--oro); }
+.mano { background: linear-gradient(180deg, transparent, #0006); border-radius: 10px; }
+
+/* Cartas */
+.carta { border: 2px solid #9c7744; border-radius: 9px; background: linear-gradient(180deg, #f8edd3, #e3d0a6); box-shadow: 0 3px 7px #0008, inset 0 0 0 1px #fff6; }
+.carta.heroe { border-color: #f0b73d; background: linear-gradient(180deg, #ffe9a8, #f5c556); box-shadow: 0 0 10px #ffc24d8c, inset 0 0 0 1px #fff9; }
+.carta.especial { border-color: #4d958a; background: linear-gradient(180deg, #d5eae6, #a9ccc6); }
+.carta span { font-family: var(--titulo); font-weight: bold; }
+.carta img { border-bottom: 2px solid #9c7744; }
+.carta.con-arte b, .mesa .carta b { display: grid; place-items: center; min-width: 21px; height: 21px; border: 1.5px solid var(--oro); border-radius: 50%; background: #2a1b10; color: #fff3da; box-shadow: 0 1px 4px #0009; }
+.carta.con-arte.heroe b, .mesa .carta.heroe b { background: #8a3b1c; color: #fff3da; }
+.carta.con-arte b.sube, .mesa .carta b.sube { background: #1f6b2c; color: #fff; }
+.carta.con-arte b.baja, .mesa .carta b.baja { background: #a3271a; color: #fff; }
+.carta.elegida { outline-color: #ff7a35; transform: translateY(-5px); box-shadow: 0 8px 16px #000a, 0 0 14px #ff7a35b3; }
+
+/* Ventanas */
+#modal { background: #0a0705d9; }
+.ficha { background: var(--panel); border-color: var(--oro); border-radius: 18px; box-shadow: 0 12px 40px #000c; }
+.ficha img { border: 2px solid var(--oro); border-radius: 12px; }
+
+/* Armar mazo: las cinco facciones bajan de renglón en vez de salirse de la pantalla */
+.armar .nivel { flex-wrap: wrap; justify-content: center; }
+.armar .nivel button { min-width: 0; padding: 7px 10px; font-size: 12px; }
+.armar .cabeza, .armar .pie { background: #1d1411f2; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
