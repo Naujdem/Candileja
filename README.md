@@ -43,7 +43,10 @@ Juego de cartas para celular, con mitos, leyendas y cultura de Colombia. Sus reg
   - [x] Armar mazo (pantalla nueva), por sesiones:
     - [x] 1. Quitar y devolver cartas, mínimo de 18 unidades, guardado en el celular y usado al jugar.
     - [x] 2. Filtros por fila y tipo, resumen del mazo y mejor vista en horizontal.
-- [ ] 7. **Online:** dos jugadores, crear sala y compartir un código (posiblemente con Supabase).
+- [ ] 7. **Online**, en este orden:
+  - [ ] Partida entre dos celulares con QR por zona WiFi, sin gastar datos (antes, probar `conexion.html` en los celulares).
+  - [ ] Online a distancia con código y lista de amigos (Supabase).
+  - [ ] APK para conectarse sin QR: por definir, en varias etapas.
 
 ## Forma de trabajo
 
