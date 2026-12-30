@@ -80,6 +80,10 @@ export const puntos = (p, j) => FILAS.reduce((s, f) => s + puntosFila(p, j, f), 
 
 const enMesa = (p, j) => FILAS.flatMap(fila => p.jugadores[j].filas[fila].map(c => ({ c, fila, j, f: fuerzaDe(p, j, fila, c) })));
 
+// Aparición: la carta que sale deja un espanto, que no va al descarte cuando se va.
+const espanto = (c, fila) => ({ id: `${c.id}-e`, nombre: 'Espanto', fuerza: 6, filas: [fila], habilidad: '', ficha: true });
+const descartar = (jug, c) => { if (!c.ficha) jug.descarte.push(c); };
+
 // Destruye las unidades más fuertes (nunca héroes) entre las candidatas.
 function quemar(p, candidatas) {
   const vivas = candidatas.filter(x => !esHeroe(x.c));
@@ -87,7 +91,8 @@ function quemar(p, candidatas) {
   for (const { c, fila, j } of vivas.filter(x => x.f === max)) {
     const jug = p.jugadores[j];
     jug.filas[fila] = jug.filas[fila].filter(x => x !== c);
-    jug.descarte.push(c);
+    descartar(jug, c);
+    if (c.habilidad === 'Aparición') jug.filas[fila].push(espanto(c, fila));
   }
 }
 
@@ -95,7 +100,7 @@ function quemar(p, candidatas) {
 export function opciones(p, j, c) {
   const jug = p.jugadores[j];
   if (c.efecto === 'chiva') return FILAS.filter(fila => !jug.dobles[fila]).map(fila => ({ fila }));
-  if (c.efecto === 'mascara') return enMesa(p, j).filter(x => comun(x.c)).map(x => ({ objetivo: x.c.id }));
+  if (c.efecto === 'mascara') return enMesa(p, j).filter(x => comun(x.c) && !x.c.ficha).map(x => ({ objetivo: x.c.id }));
   if (c.efecto) return [{}];
   const revivibles = c.habilidad === 'Médico' ? jug.descarte.filter(comun) : [];
   return c.filas.flatMap(fila => revivibles.length
@@ -242,9 +247,14 @@ function cerrarRonda(p) {
     // Noche de espantos: solo tras la primera ronda, una unidad al azar se queda en la mesa.
     const queda = sigue && p.ronda === 1 && jug.faccion === 'mitos' && unidades.length
       ? unidades[Math.floor(p.azar() * unidades.length)] : null;
-    jug.descarte.push(...unidades.filter(x => x !== queda).map(x => x.c));
+    const salen = unidades.filter(x => x !== queda);
+    for (const { c } of salen) descartar(jug, c);
     jug.filas = filasVacias();
     jug.dobles = {};
+    if (sigue) for (const { c, f } of salen.filter(x => x.c.habilidad === 'Aparición')) {
+      jug.filas[f].push(espanto(c, f));
+      registro.notas.push(`Aparición: ${c.nombre} deja un Espanto.`);
+    }
     if (queda) {
       jug.filas[queda.f].push(queda.c);
       registro.notas.push(`Noche de espantos: ${queda.c.nombre} se queda en la mesa.`);

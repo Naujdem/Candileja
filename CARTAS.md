@@ -15,6 +15,7 @@ Filas: **C** cuerpo a cuerpo, **D** distancia, **A** asedio, **C/D** se elige al
 | Moral | +1 a las demás unidades de su fila |
 | Reunión | Trae todas sus copias de la mano y del mazo |
 | Dinastía | El Cacique trae a todos sus hijos de la mano y del mazo |
+| Aparición | Cuando sale de la mesa (quemada o al acabar la ronda), deja un Espanto de fuerza 6 en su fila |
 | Quema | Si la fila rival igual a la suya suma 10 o más, destruye la unidad más fuerte de esa fila (todas si empatan; nunca un héroe) |
 
 ## Mitos y leyendas
@@ -42,6 +43,20 @@ Ventaja **Noche de espantos:** al terminar la primera ronda, una de tus unidades
 | El Cura sin Cabeza | 1 | 5 | D | |
 | El Riviel | 1 | 8 | A | |
 | El Poira | 1 | 4 | C/D | |
+
+### Reserva de Mitos
+
+No están en el mazo base: se agregan en **Armar mazo**. Aún sin dibujos.
+
+| Carta | Copias | Fuerza | Fila | Habilidad |
+|---|---|---|---|---|
+| El Ánima Sola | 1 | 3 | D | Aparición |
+| El Gritón | 1 | 2 | C | Aparición |
+| La Mojana | 1 | 7 | D | |
+| El Bracamonte | 1 | 7 | C | |
+| La Mancarita | 1 | 6 | C | |
+| La Viudita | 1 | 2 | D | Moral |
+| El Tunjo de Oro | 1 | 4 | C/D | |
 
 ## Fiesta y cocina
 
@@ -168,8 +183,9 @@ Ventaja **Memoria:** ganas las rondas empatadas. Líderes: El Cronista (mira 3 c
 | La Abuela Cuentera | Mitos | Recupera a la mano una carta de tu descarte |
 | La Reina del Carnaval | Fiesta | Duplica tu fila D |
 | El Culebrero | Fiesta | Mira 3 cartas al azar de la mano rival |
+| La Bruja Mayor | Mitos | Duplica tu fila C |
 
-Cada jugador elige uno de sus dos líderes antes de empezar. Usarlo gasta el turno, no una carta. El Diablo solo trae Helada, Neblina o Aguacero; la Abuela no recupera héroes.
+Cada jugador elige uno de los líderes de su facción antes de empezar. Usarlo gasta el turno, no una carta. El Diablo solo trae Helada, Neblina o Aguacero; la Abuela no recupera héroes.
 
 ## Reglas de desempate y detalle
 
