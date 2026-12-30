@@ -1,0 +1,72 @@
+// Sonidos generados con Web Audio: no hay archivos que descargar.
+// Cada nota: [inicio, duración, frecuencia, onda, volumen, frecuencia final]. La onda 'ruido' usa la frecuencia como filtro.
+export const SONIDOS = {
+  carta: [[0, .07, 1400, 'ruido', .5, 500], [.02, .12, 190, 'triangle', .35, 130]],
+  heroe: [[0, .14, 392, 'triangle', .3], [.1, .14, 523, 'triangle', .3], [.2, .4, 784, 'triangle', .3]],
+  espia: [[0, .16, 330, 'square', .08, 247], [.18, .26, 233, 'square', .08, 175]],
+  clima: [[0, .9, 500, 'ruido', .5, 2600], [0, .8, 110, 'sine', .2, 70]],
+  sol: [[0, .5, 660, 'sine', .2, 990], [.12, .5, 880, 'sine', .2, 1320]],
+  especial: [[0, .1, 523, 'sine', .25], [.08, .1, 659, 'sine', .25], [.16, .25, 880, 'sine', .25]],
+  quema: [[0, .6, 3000, 'ruido', .7, 200], [0, .45, 160, 'sawtooth', .18, 45]],
+  lider: [[0, .25, 196, 'sawtooth', .12], [0, .25, 294, 'sawtooth', .1], [.28, .5, 392, 'sawtooth', .12]],
+  pasar: [[0, .1, 300, 'sine', .3, 220], [.11, .14, 220, 'sine', .3, 160]],
+  ganaRonda: [[0, .12, 523, 'triangle', .3], [.12, .12, 659, 'triangle', .3], [.24, .35, 784, 'triangle', .3]],
+  pierdeRonda: [[0, .18, 392, 'triangle', .3], [.18, .18, 330, 'triangle', .3], [.36, .4, 262, 'triangle', .3]],
+  victoria: [[0, .14, 523, 'triangle', .3], [.14, .14, 523, 'triangle', .3], [.28, .14, 659, 'triangle', .3], [.42, .18, 784, 'triangle', .3], [.62, .6, 1047, 'triangle', .3], [.62, .6, 659, 'sine', .2]],
+  derrota: [[0, .3, 330, 'sawtooth', .1], [.32, .3, 294, 'sawtooth', .1], [.64, .8, 220, 'sawtooth', .1, 165]],
+};
+
+let activo = true;
+try { activo = localStorage.getItem('sonido') !== 'no'; } catch {}
+export const haySonido = () => activo;
+export function ponerSonido(si) {
+  activo = si;
+  try { localStorage.setItem('sonido', si ? 'si' : 'no'); } catch {}
+}
+
+export function programar(ctx, nombre, desde = 0) {
+  for (const [inicio, dura, freq, onda, volumen, final = freq] of SONIDOS[nombre]) {
+    const t = ctx.currentTime + desde + inicio;
+    const gana = ctx.createGain();
+    gana.gain.setValueAtTime(0.0001, t);
+    gana.gain.exponentialRampToValueAtTime(volumen, t + 0.01);
+    gana.gain.exponentialRampToValueAtTime(0.0001, t + dura);
+    gana.connect(ctx.destination);
+    let fuente, tono;
+    if (onda === 'ruido') {
+      const datos = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dura), ctx.sampleRate);
+      const canal = datos.getChannelData(0);
+      for (let i = 0; i < canal.length; i++) canal[i] = Math.random() * 2 - 1;
+      fuente = ctx.createBufferSource();
+      fuente.buffer = datos;
+      const filtro = ctx.createBiquadFilter();
+      filtro.type = 'lowpass';
+      tono = filtro.frequency;
+      fuente.connect(filtro).connect(gana);
+    } else {
+      fuente = ctx.createOscillator();
+      fuente.type = onda;
+      tono = fuente.frequency;
+      fuente.connect(gana);
+    }
+    tono.setValueAtTime(freq, t);
+    tono.exponentialRampToValueAtTime(final, t + dura);
+    fuente.start(t);
+    fuente.stop(t + dura);
+  }
+}
+
+let ctx;
+// El navegador solo deja sonar después de un toque.
+export function despertar() {
+  if (!activo) return;
+  try {
+    ctx ??= new AudioContext();
+    if (ctx.state !== 'running') ctx.resume();
+  } catch {}
+}
+
+export function sonar(nombre, desde = 0) {
+  despertar();
+  if (activo && ctx) programar(ctx, nombre, desde);
+}

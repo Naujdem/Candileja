@@ -1,4 +1,6 @@
 // Cosas de pantalla: orientación, menú de ajustes, cartas superpuestas y ver una carta en grande.
+import { haySonido, ponerSonido, despertar, sonar } from './sonido.js';
+
 const OPCIONES = { auto: 'Automática', vertical: 'Vertical', horizontal: 'Horizontal' };
 const acostado = matchMedia('(orientation: landscape)');
 const app = document.getElementById('app');
@@ -31,6 +33,9 @@ async function forzar() {
 export function abrirAjustes() {
   modal.innerHTML = `<div class="ficha"><h2>Ajustes</h2><p>Orientación</p>
     ${Object.entries(OPCIONES).map(([v, t]) => `<button class="${v === orientacion ? 'marcada' : ''}" data-o="${v}">${t}</button>`).join('')}
+    <p>Sonido</p>
+    <button class="${haySonido() ? 'marcada' : ''}" data-s="si">Encendido</button>
+    <button class="${haySonido() ? '' : 'marcada'}" data-s="no">Apagado</button>
     <button data-cerrar>Cerrar</button></div>`;
   modal.hidden = false;
 }
@@ -57,6 +62,7 @@ export function iniciarVista(ficha) {
   let reloj, x, y, largo = false;
   const soltar = () => clearTimeout(reloj);
   addEventListener('pointerdown', e => {
+    despertar();
     largo = false;
     const c = e.target.closest('#app [data-c]');
     if (!c) return;
@@ -74,6 +80,12 @@ export function iniciarVista(ficha) {
   addEventListener('click', e => { if (largo) { largo = false; e.stopPropagation(); e.preventDefault(); } }, true);
 
   modal.addEventListener('click', e => {
+    const s = e.target.closest('[data-s]');
+    if (s) {
+      ponerSonido(s.dataset.s === 'si');
+      sonar('especial'); // muestra cómo suena (no hace nada si se apagó)
+      return abrirAjustes();
+    }
     const o = e.target.closest('[data-o]');
     if (o) {
       orientacion = o.dataset.o;

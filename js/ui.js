@@ -1,9 +1,10 @@
 // Pantalla. Contra la IA, o dos jugadores en el mismo celular.
-import { FACCIONES, AYUDA, LIDERES, lideresDe } from './cartas.js';
+import { FACCIONES, AYUDA, CLIMAS, LIDERES, lideresDe } from './cartas.js';
 import { FILAS, crearPartida, cambiarCarta, confirmarCambio, jugarCarta, pasar, puntos, puntosFila, fuerzaDe, opciones, elegirLider, opcionesLider, usarLider } from './motor.js';
 import { cambiarIA, jugarIA } from './ia.js';
 import { jugarDificil } from './ia-dificil.js';
 import { dibujo } from './arte.js';
+import { sonar } from './sonido.js';
 import { iniciarVista, abrirAjustes, enPausa, mostrar } from './vista.js';
 
 const NOMBRE_FILA = { C: 'Cuerpo a cuerpo', D: 'Distancia', A: 'Asedio' };
@@ -45,15 +46,29 @@ function nueva(v) {
   pintar();
 }
 
+const enTablero = () => p.jugadores.reduce((s, x) => s + FILAS.reduce((n, f) => n + x.filas[f].length, 0), 0);
+
+// Sonido de la jugada. "antes" es cuántas cartas había en la mesa.
+function sonarJugada(c, antes) {
+  if (c.lider) return sonar('lider');
+  const quema = (c.efecto === 'candelazo' || c.habilidad === 'Quema') && enTablero() < antes + (c.efecto ? 0 : 1);
+  if (quema) return sonar('quema');
+  if (c.efecto) return sonar(CLIMAS[c.efecto] ? 'clima' : c.efecto === 'veranillo' ? 'sol' : 'especial');
+  sonar(c.habilidad === 'Héroe' ? 'heroe' : c.habilidad === 'Espía' ? 'espia' : 'carta');
+}
+
 // Si le toca a la IA, espera un momento para que se vea la jugada.
 function turnoIA() {
   clearTimeout(reloj);
   if (!contraIA || resultado || p.fase !== 'juego' || p.turno !== IA) return;
   reloj = setTimeout(() => {
     if (enPausa()) return turnoIA();
-    const antes = p.historial.length;
+    const antes = p.historial.length, mesa = enTablero();
     const jugada = nivel === 'dificil' ? jugarDificil(p, IA) : jugarIA(p, IA);
     if (!jugada) return;
+    if (jugada.paso) sonar('pasar');
+    else if (p.historial.length > antes) sonar('carta'); // la mesa ya se limpió; suena el fin de ronda
+    else sonarJugada(jugada.carta, mesa);
     ultima = jugada.paso ? 'La IA pasó'
       : jugada.carta.lider ? `La IA usó su líder: ${jugada.carta.nombre}`
       : `La IA jugó ${jugada.carta.nombre}${jugada.carta.efecto ? '' : ` (${jugada.carta.fuerza})`}`;
@@ -194,9 +209,15 @@ function pintar() {
 
 function despuesDeJugada(rondasAntes) {
   elegida = null;
-  if (p.fase === 'fin') return pintar();
   const cerro = p.historial.length > rondasAntes;
   const r = p.historial.at(-1);
+  if (cerro) {
+    const gano = p.fase === 'fin' ? p.ganador : r.ganador;
+    const bien = gano !== null && !(contraIA && gano === IA);
+    // Un momento después, para no tapar el sonido de la carta.
+    sonar(p.fase === 'fin' ? (bien ? 'victoria' : 'derrota') : bien ? 'ganaRonda' : 'pierdeRonda', 0.35);
+  }
+  if (p.fase === 'fin') return pintar();
   const quien = cerro && r.ganador !== null ? (contraIA ? (r.ganador === IA ? 'Ronda para la IA' : 'Ganaste la ronda') : 'Ronda para ' + p.jugadores[r.ganador].nombre) : 'Ronda empatada';
   const mensaje = cerro ? `<h1>${quien}</h1><p>${r.puntos[0]} a ${r.puntos[1]}</p>${r.notas.map(n => `<p>${n}</p>`).join('')}` : '';
   if (contraIA) { resultado = mensaje || null; return pintar(); }
@@ -222,6 +243,7 @@ app.addEventListener('click', e => {
   if (a === 'poder') {
     const j = viendo, { poder } = LIDERES[p.jugadores[j].lider];
     if (usarLider(p, j, opcionesLider(p, j)[v])) {
+      sonar('lider');
       ultima = '';
       // El aviso queda por encima: se lee antes de pasar el celular.
       if (poder === 'culebrero') mostrar(`<h2>El rival tiene</h2>${p.visto.map(x => `<p>${x.nombre}${x.efecto ? '' : ` (${x.fuerza})`}</p>`).join('')}`);
@@ -237,9 +259,14 @@ app.addEventListener('click', e => {
   if (a === 'elegir') elegida = elegida === v ? null : v;
   if (a === 'jugar') {
     const c = p.jugadores[viendo].mano.find(x => x.id === elegida);
-    if (c && jugarCarta(p, viendo, c.id, opciones(p, viendo, c)[v])) { ultima = ''; return despuesDeJugada(antes); }
+    const mesa = enTablero();
+    if (c && jugarCarta(p, viendo, c.id, opciones(p, viendo, c)[v])) {
+      if (p.historial.length > antes) sonar('carta'); else sonarJugada(c, mesa);
+      ultima = '';
+      return despuesDeJugada(antes);
+    }
   }
-  if (a === 'pasar' && pasar(p, viendo)) { ultima = ''; return despuesDeJugada(antes); }
+  if (a === 'pasar' && pasar(p, viendo)) { sonar('pasar'); ultima = ''; return despuesDeJugada(antes); }
   pintar();
 });
 

@@ -39,7 +39,7 @@ Juego de cartas para celular, con mitos, leyendas y cultura de Colombia. Sus reg
 - [ ] 6. **Extras**, en este orden:
   - [x] Líderes, con sus dibujos.
   - [x] IA difícil, con selector de nivel en la pantalla de inicio.
-  - [ ] Sonidos, que se puedan apagar en Ajustes.
+  - [x] Sonidos, que se puedan apagar en Ajustes.
   - [ ] Armar mazo (pantalla nueva).
 - [ ] 7. **Online:** dos jugadores, crear sala y compartir un código (posiblemente con Supabase).
 
@@ -54,6 +54,6 @@ Juego de cartas para celular, con mitos, leyendas y cultura de Colombia. Sus reg
 
 ## Probar
 
-Sirve cualquier servidor de archivos, sin instalar nada: `python3 -m http.server` y abrir `http://localhost:8000`. Mantén presionada una carta para verla en grande. En ⚙ Ajustes se elige la orientación. Pruebas del motor: `node --test`.
+Sirve cualquier servidor de archivos, sin instalar nada: `python3 -m http.server` y abrir `http://localhost:8000`. Mantén presionada una carta para verla en grande. En ⚙ Ajustes se elige la orientación y se apaga el sonido. Pruebas del motor: `node --test`.
 
 Se puede jugar contra la IA o entre dos en el mismo celular. Antes de empezar se elige líder; en la partida se toca su retrato para usarlo.
