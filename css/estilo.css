@@ -134,3 +134,15 @@ input.codigo { width: 100%; max-width: 14rem; padding: .4rem; box-sizing: border
 
 .invitacion { position: fixed; top: 0; left: 0; right: 0; z-index: 30; padding: 12px; background: #222; color: #fff; text-align: center; }
 .invitacion button { margin: 4px; }
+
+/* Menús del inicio */
+.menu { gap: 12px; }
+.menu > img { width: 96px; height: 96px; border-radius: 16px; }
+.menu h1 { font-size: 34px; }
+.menu button { width: min(100%, 280px); min-height: 52px; font-size: 17px; }
+.menu button small { display: block; font-size: 12px; opacity: .75; }
+.menu button.marcada { outline: 2px solid #ffb347; }
+.menu .principal { background: #ffb347; color: #2a1b10; font-weight: bold; }
+.menu .pie { width: min(100%, 280px); display: flex; gap: 8px; margin-top: 8px; }
+.menu .pie button { flex: 1; min-height: 44px; font-size: 14px; }
+.horizontal .menu > img { display: none; }
