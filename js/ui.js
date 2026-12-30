@@ -1,7 +1,7 @@
 // Pantalla. Contra la IA, dos jugadores en el mismo celular o cada uno en el suyo.
 import { FACCIONES, AYUDA, CLIMAS, LIDERES, lideresDe, catalogo } from './cartas.js';
 import { pantallaMazo, accionMazo, mazoGuardado } from './mazo.js';
-import { FILAS, crearPartida, cambiarCarta, confirmarCambio, jugarCarta, pasar, puntos, puntosFila, fuerzaDe, opciones, elegirLider, opcionesLider, usarLider } from './motor.js';
+import { FILAS, crearPartida, cambiarCarta, confirmarCambio, jugarCarta, pasar, puntos, puntosFila, fuerzaDe, opciones, elegirLider, elegirInicio, opcionesLider, usarLider } from './motor.js';
 import { cambiarIA, jugarIA } from './ia.js';
 import { jugarDificil } from './ia-dificil.js';
 import { dibujo } from './arte.js';
@@ -42,9 +42,11 @@ function inicio() {
       <div class="nivel">${Object.entries(NIVELES).map(([v, t]) => `<button class="${v === nivel ? 'marcada' : ''}" data-a="nivel" data-v="${v}" aria-pressed="${v === nivel}">${t}</button>`).join('')}</div>
       <button data-a="nueva" data-v="ia:mitos">Jugar con Mitos</button>
       <button data-a="nueva" data-v="ia:fiesta">Jugar con Fiesta</button>
+      <button data-a="nueva" data-v="ia:resistencia">Jugar con Resistencia</button>
       <h2>Dos en un celular</h2>
       <button data-a="nueva" data-v="dos:mitos">Jugador 1 con Mitos</button>
       <button data-a="nueva" data-v="dos:fiesta">Jugador 1 con Fiesta</button>
+      <button data-a="nueva" data-v="dos:resistencia">Jugador 1 con Resistencia</button>
       <h2>Dos celulares</h2>
       <button data-a="red">Zona WiFi (sin datos)</button>
       <button data-a="internet">A distancia (con código)</button>
@@ -117,7 +119,7 @@ function llego(estado, yo, ev) {
   p = estado; viendo = yo; aviso = null;
   if (p.fase === 'fin') anotar(amigo, p.id, p.ganador === null ? 'empates' : p.ganador === yo ? 'ganadas' : 'perdidas');
   if (ev.a === 'inicio') { resultado = elegida = null; ultima = ''; return pintar(); }
-  if (['sync', 'cambiar', 'lider', 'confirmar'].includes(ev.a)) return pintar();
+  if (['sync', 'cambiar', 'lider', 'empieza', 'confirmar'].includes(ev.a)) return pintar();
   const mio = ev.j === yo;
   if (ev.a === 'pasar') sonar('pasar');
   else if (p.historial.length > ev.antes) sonar('carta');
@@ -237,7 +239,7 @@ function accionesLider() {
   const texto = o => {
     if (poder === 'diablo') return jug.mazo.find(c => c.id === o.carta).nombre;
     if (poder === 'abuela') return `Recuperar ${jug.descarte.find(c => c.id === o.carta).nombre}`;
-    return poder === 'carnaval' ? 'Duplicar Distancia' : 'Mirar 3 cartas';
+    return { carnaval: 'Duplicar Distancia', romero: 'Duplicar Cuerpo', gaitana: 'Atacar' }[poder] ?? 'Mirar 3 cartas';
   };
   return `<div class="opciones">${lista.map((o, i) => `<button data-a="poder" data-v="${i}">${texto(o)}</button>`).join('')}</div>`;
 }
@@ -278,7 +280,8 @@ function pintar() {
     }
     app.innerHTML = `<div class="centro"><h2>${rival() !== null ? 'Cambia' : yo.nombre + ': cambia'} hasta 2 cartas</h2>
       <p>Toca una carta para cambiarla. Te quedan ${yo.cambios}.</p>
-      <p>${FACCIONES[yo.faccion].ventaja}: ${yo.faccion === 'mitos' ? 'al terminar cada ronda, una unidad tuya al azar se queda en la mesa.' : 'al ganar una ronda robas 1 carta.'}</p>
+      <p>${FACCIONES[yo.faccion].ventaja}: ${FACCIONES[yo.faccion].explica}</p>
+      ${yo.faccion === 'resistencia' && p.jugadores[1 - viendo].faccion !== 'resistencia' ? `<div class="nivel">${[[viendo, 'Empiezo yo'], [1 - viendo, 'Empieza el rival']].map(([q, t]) => `<button class="${p.inicia === q ? 'marcada' : ''}" data-a="empieza" data-v="${q}">${t}</button>`).join('')}</div>` : ''}
       <p>Elige tu líder:</p>
       <div class="lideres">${lideresDe(yo.faccion).map(n => `<button class="carta con-arte ${yo.lider === n ? 'elegida' : ''}" data-c="lider:${n}" data-a="lider" data-v="${n}">${imagen({ nombre: n })}<span>${n}</span></button>`).join('')}</div>
       <p>${LIDERES[yo.lider].ayuda}</p>
@@ -360,9 +363,10 @@ app.addEventListener('click', e => {
     return sesion.elegir(v, mazoGuardado(v));
   }
   // En red, las jugadas van a la sesión y la pantalla se actualiza cuando vuelve el estado.
-  if (sesion && ['cambiar', 'lider', 'confirmar', 'jugar', 'poder', 'pasar'].includes(a)) {
+  if (sesion && ['cambiar', 'lider', 'empieza', 'confirmar', 'jugar', 'poder', 'pasar'].includes(a)) {
     if (a === 'cambiar') return sesion.hacer({ a, id: v });
     if (a === 'lider') return sesion.hacer({ a, nombre: v });
+    if (a === 'empieza') return sesion.hacer({ a, quien: Number(v) });
     if (a === 'poder') return sesion.hacer({ a, jugada: opcionesLider(p, viendo)[v] });
     if (a === 'jugar') {
       const c = p.jugadores[viendo].mano.find(x => x.id === elegida);
@@ -373,6 +377,7 @@ app.addEventListener('click', e => {
   if (a === 'seguir') { resultado = null; ultima = ''; }
   if (a === 'listo') aviso = null;
   if (a === 'lider') elegirLider(p, viendo, v);
+  if (a === 'empieza') elegirInicio(p, viendo, Number(v));
   if (a === 'poder') {
     const j = viendo, { poder } = LIDERES[p.jugadores[j].lider];
     if (usarLider(p, j, opcionesLider(p, j)[v])) {

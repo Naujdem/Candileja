@@ -18,6 +18,15 @@ const FIESTA = [
   ['Ají Bravo', 1, 3, 'C', 'Quema'],
 ];
 
+const RESISTENCIA = [
+  ['Benkos Biohó', 1, 10, 'C', 'Héroe'], ['El Cacique Calarcá', 1, 10, 'D', 'Héroe'], ['El Cacique Tundama', 1, 10, 'A', 'Héroe'],
+  ['Cimarrones del Palenque', 3, 3, 'CD', 'Reunión'], ['Comuneros', 3, 4, 'C', 'Vínculo'], ['Guerreros Pijaos', 3, 5, 'CD'],
+  ['José Antonio Galán', 1, 6, 'C', 'Moral'], ['Manuela Beltrán', 1, 5, 'D', 'Quema'],
+  ['Vigía del Monte', 1, 2, 'C', 'Espía'], ['La Mensajera', 1, 4, 'D', 'Espía'], ['El Arriero', 1, 1, 'D', 'Espía'],
+  ['Curandera del Palenque', 1, 1, 'D', 'Médico'], ['Boga del Magdalena', 1, 6, 'CD'], ['Macheteros', 1, 5, 'C'],
+  ['Honderos', 1, 5, 'D'], ['Lanceros del Llano', 1, 8, 'C'], ['Catapulta de Guadua', 1, 7, 'A'], ['Derrumbe del Cerro', 1, 6, 'A'],
+];
+
 // [nombre, copias, efecto]. Van en los dos mazos.
 const ESPECIALES = [
   ['Helada del Páramo', 1, 'helada'], ['Neblina', 1, 'neblina'], ['Aguacero', 1, 'aguacero'], ['Veranillo', 1, 'veranillo'],
@@ -31,6 +40,10 @@ export const LIDERES = {
   'La Reina del Carnaval': { faccion: 'fiesta', poder: 'carnaval', ayuda: 'Duplica tu fila de distancia en esta ronda.' },
   'El Culebrero': { faccion: 'fiesta', poder: 'culebrero', ayuda: 'Mira 3 cartas al azar de la mano rival.' },
 };
+Object.assign(LIDERES, {
+  'La Cacica Gaitana': { faccion: 'resistencia', poder: 'gaitana', ayuda: 'Si el cuerpo a cuerpo rival suma 10 o más, destruye su unidad más fuerte.' },
+  'Pedro Romero': { faccion: 'resistencia', poder: 'romero', ayuda: 'Duplica tu fila de cuerpo a cuerpo en esta ronda.' },
+});
 export const lideresDe = faccion => Object.keys(LIDERES).filter(n => LIDERES[n].faccion === faccion);
 
 export const CLIMAS = { helada: 'C', neblina: 'D', aguacero: 'A' };
@@ -54,8 +67,9 @@ export const AYUDA = {
 };
 
 export const FACCIONES = {
-  mitos: { nombre: 'Mitos y leyendas', cartas: MITOS, ventaja: 'Noche de espantos' },
-  fiesta: { nombre: 'Fiesta y cocina', cartas: FIESTA, ventaja: 'Remate de fiesta' },
+  mitos: { nombre: 'Mitos y leyendas', cartas: MITOS, ventaja: 'Noche de espantos', explica: 'al terminar cada ronda, una unidad tuya al azar se queda en la mesa.' },
+  fiesta: { nombre: 'Fiesta y cocina', cartas: FIESTA, ventaja: 'Remate de fiesta', explica: 'al ganar una ronda robas 1 carta.' },
+  resistencia: { nombre: 'Resistencia', cartas: RESISTENCIA, ventaja: 'Primer golpe', explica: 'decides quién empieza la partida.' },
 };
 
 // Todas las cartas que puede llevar el mazo de una facción: las suyas y las especiales.

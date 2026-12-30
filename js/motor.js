@@ -52,6 +52,14 @@ export function elegirLider(p, j, nombre) {
   return true;
 }
 
+// Primer golpe: la Resistencia decide quién empieza (salvo que ambos lo sean).
+export function elegirInicio(p, j, quien) {
+  const jug = p.jugadores[j];
+  if (p.fase !== 'cambio' || jug.listo || jug.faccion !== 'resistencia' || p.jugadores[1 - j].faccion === 'resistencia' || ![0, 1].includes(quien)) return false;
+  p.inicia = p.turno = quien;
+  return true;
+}
+
 const esUnidad = c => !c.efecto;
 const esHeroe = c => c.habilidad === 'Héroe';
 const comun = c => esUnidad(c) && !esHeroe(c);
@@ -103,6 +111,8 @@ export function opcionesLider(p, j) {
   if (poder === 'diablo') return jug.mazo.filter(c => CLIMAS[c.efecto] && !p.climas.includes(CLIMAS[c.efecto])).map(c => ({ carta: c.id }));
   if (poder === 'abuela') return jug.descarte.filter(c => !esHeroe(c)).map(c => ({ carta: c.id }));
   if (poder === 'carnaval') return jug.dobles.D ? [] : [{}];
+  if (poder === 'gaitana') return puntosFila(p, 1 - j, 'C') >= 10 && p.jugadores[1 - j].filas.C.some(comun) ? [{}] : [];
+  if (poder === 'romero') return jug.dobles.C ? [] : [{}];
   return p.jugadores[1 - j].mano.length ? [{}] : [];
 }
 
@@ -118,6 +128,8 @@ export function aplicarLider(p, j, jugada) {
   }
   if (poder === 'abuela') jug.mano.push(...sacar(jug.descarte, x => x.id === jugada.carta));
   if (poder === 'carnaval') jug.dobles.D = true;
+  if (poder === 'gaitana') quemar(p, enMesa(p, 1 - j).filter(x => x.fila === 'C'));
+  if (poder === 'romero') jug.dobles.C = true;
   if (poder === 'culebrero') {
     p.visto = barajar([...p.jugadores[1 - j].mano], p.azar).slice(0, 3);
   }
@@ -153,7 +165,7 @@ function colocar(p, j, c, fila, extra) {
   if (c.habilidad === 'Reunión' || c.habilidad === 'Dinastía') {
     const llamada = c.habilidad === 'Reunión' ? c.nombre : 'Hijo del Cacique';
     const es = x => x.nombre === llamada;
-    for (const x of [...sacar(jug.mano, es), ...sacar(jug.mazo, es)]) jug.filas[x.filas[0]].push(x);
+    for (const x of [...sacar(jug.mano, es), ...sacar(jug.mazo, es)]) jug.filas[x.filas.includes(fila) ? fila : x.filas[0]].push(x);
   }
   if (c.habilidad === 'Quema' && puntosFila(p, 1 - j, fila) >= 10) {
     quemar(p, enMesa(p, 1 - j).filter(x => x.fila === fila));

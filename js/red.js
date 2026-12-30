@@ -1,6 +1,6 @@
 // Partida entre dos celulares. Un celular (el anfitrión) aplica las reglas y le manda el estado al otro,
 // así los dos ven siempre lo mismo. Sirve igual si el canal es zona WiFi o, más adelante, internet.
-import { crearPartida, cambiarCarta, confirmarCambio, jugarCarta, pasar, usarLider, elegirLider, FILAS } from './motor.js';
+import { crearPartida, cambiarCarta, confirmarCambio, jugarCarta, pasar, usarLider, elegirLider, elegirInicio, FILAS } from './motor.js';
 
 const enMesa = p => p.jugadores.reduce((s, x) => s + FILAS.reduce((n, f) => n + x.filas[f].length, 0), 0);
 
@@ -11,6 +11,7 @@ export function aplicarAccion(p, j, ac) {
   let vale = false;
   if (ac.a === 'cambiar') vale = cambiarCarta(p, j, ac.id);
   if (ac.a === 'lider') vale = elegirLider(p, j, ac.nombre);
+  if (ac.a === 'empieza') vale = elegirInicio(p, j, ac.quien);
   if (ac.a === 'confirmar') vale = !jug.listo && confirmarCambio(p, j);
   if (ac.a === 'pasar') vale = pasar(p, j);
   if (ac.a === 'jugar') {

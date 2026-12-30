@@ -1,6 +1,6 @@
 // IA. Prueba cada jugada en una copia de la partida. No mira tu mano ni decide según lo que va a robar.
 import { LIDERES, lideresDe } from './cartas.js';
-import { cambiarCarta, confirmarCambio, jugarCarta, pasar, puntos, opciones, aplicar, elegirLider, opcionesLider, aplicarLider, usarLider } from './motor.js';
+import { cambiarCarta, confirmarCambio, elegirInicio, jugarCarta, pasar, puntos, opciones, aplicar, elegirLider, opcionesLider, aplicarLider, usarLider } from './motor.js';
 
 export function cambiarIA(p, j) {
   const flojas = p.jugadores[j].mano.filter(c => !c.efecto && !c.habilidad && c.fuerza <= 5)
@@ -8,6 +8,7 @@ export function cambiarIA(p, j) {
   for (const c of flojas.slice(0, 2)) cambiarCarta(p, j, c.id);
   const lideres = lideresDe(p.jugadores[j].faccion);
   elegirLider(p, j, lideres[Math.floor(p.azar() * lideres.length)]);
+  elegirInicio(p, j, 1 - j); // Resistencia: la IA prefiere responder
   confirmarCambio(p, j);
 }
 
