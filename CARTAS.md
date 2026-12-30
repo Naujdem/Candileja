@@ -19,7 +19,7 @@ Filas: **C** cuerpo a cuerpo, **D** distancia, **A** asedio, **C/D** se elige al
 
 ## Mitos y leyendas
 
-Ventaja **Noche de espantos:** al terminar cada ronda, una de tus unidades al azar se queda en la mesa.
+Ventaja **Noche de espantos:** al terminar la primera ronda, una de tus unidades al azar se queda en la mesa.
 
 | Carta | Copias | Fuerza | Fila | Habilidad |
 |---|---|---|---|---|
@@ -98,7 +98,7 @@ Ventaja **Primer golpe:** decides quién empieza. Líderes: La Cacica Gaitana (q
 
 ## Naturaleza
 
-Ventaja **Retoño:** al empezar la tercera ronda vuelven 2 unidades (no héroes ni espías) de tu descarte. Líderes: La Guardabosques (recupera una carta) y La Gran Ceiba (duplica tu fila A). Aún sin dibujos.
+Ventaja **Retoño:** al empezar la tercera ronda vuelve 1 unidad (no héroe ni espía) de tu descarte. Líderes: La Guardabosques (recupera una carta) y La Gran Ceiba (duplica tu fila A). Aún sin dibujos.
 
 | Carta | Copias | Fuerza | Fila | Habilidad |
 |---|---|---|---|---|

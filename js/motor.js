@@ -239,8 +239,8 @@ function cerrarRonda(p) {
   p.climas = [];
   p.jugadores.forEach((jug, i) => {
     const unidades = FILAS.flatMap(f => jug.filas[f].map(c => ({ c, f })));
-    // Noche de espantos: una unidad al azar se queda en la mesa.
-    const queda = sigue && jug.faccion === 'mitos' && unidades.length
+    // Noche de espantos: solo tras la primera ronda, una unidad al azar se queda en la mesa.
+    const queda = sigue && p.ronda === 1 && jug.faccion === 'mitos' && unidades.length
       ? unidades[Math.floor(p.azar() * unidades.length)] : null;
     jug.descarte.push(...unidades.filter(x => x !== queda).map(x => x.c));
     jug.filas = filasVacias();
@@ -264,10 +264,10 @@ function cerrarRonda(p) {
     return;
   }
   p.ronda++;
-  // Retoño: al empezar la tercera ronda, la Naturaleza recupera 2 unidades al azar (sin activar habilidades).
+  // Retoño: al empezar la tercera ronda, la Naturaleza recupera 1 unidad al azar (sin activar habilidades).
   if (p.ronda === 3) p.jugadores.forEach(jug => {
     if (jug.faccion !== 'naturaleza') return;
-    const vuelven = barajar(jug.descarte.filter(c => comun(c) && c.habilidad !== 'Espía'), p.azar).slice(0, 2);
+    const vuelven = barajar(jug.descarte.filter(c => comun(c) && c.habilidad !== 'Espía'), p.azar).slice(0, 1);
     for (const c of sacar(jug.descarte, x => vuelven.includes(x))) jug.filas[c.filas[0]].push(c);
     if (vuelven.length) registro.notas.push(`Retoño: vuelven ${vuelven.map(c => c.nombre).join(' y ')}.`);
   });
