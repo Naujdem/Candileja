@@ -1,0 +1,49 @@
+# Candileja
+
+Juego de cartas para celular, con mitos, leyendas y cultura de Colombia. Sus reglas se inspiran en el minijuego de cartas de The Witcher 3, con nombre, personajes y dibujos propios. Es para uso personal y entre amigos.
+
+## Reglas base
+
+- Cada jugador empieza con 10 cartas y puede cambiar 2.
+- En su turno juega una carta o pasa. Quien pasa no juega más en esa ronda.
+- Tres filas: cuerpo a cuerpo, distancia y asedio.
+- Gana la ronda quien sume más puntos. Gana la partida quien se lleve 2 de 3 rondas.
+
+## Facciones (primera propuesta)
+
+| Facción | Cartas |
+|---|---|
+| Mitos y leyendas | Mohán, Madremonte, Patasola, Llorona, el Sombrerón |
+| Fiesta y cocina | El Cacique, la chiva, el sancocho, las arepas |
+
+## Ideas de habilidades
+
+| Carta | Habilidad |
+|---|---|
+| Sancocho | Médico: revive una carta |
+| Arepas | Vínculo: juntas valen más |
+| Hormigas culonas | Reunión: salen todas |
+| Chiva con papayera | Duplica una fila |
+| Aguacero y neblina | Clima |
+| Mohán, Madremonte y Patasola | Héroes |
+| Tambora | Moral |
+| El Cacique | Dinastía: al jugarlo llegan sus hijos desde el mazo. Cada uno vale poco, pero juntos pesan |
+
+## Ruta
+
+- [ ] 1. **Diseño:** facciones y lista de unas 60 cartas, sin programar.
+- [ ] 2. **Motor básico:** tablero, turnos, pasar y 3 rondas, con cartas sin dibujos.
+- [ ] 3. **IA sencilla:** para poder jugar y probar.
+- [ ] 4. **Habilidades:** por grupos, probando cada una.
+- [ ] 5. **Arte SVG:** por tandas de 10 a 15 cartas.
+- [ ] 6. **Extras:** armar mazo, líderes, IA difícil y sonidos.
+- [ ] 7. **Online:** dos jugadores, crear sala y compartir un código (posiblemente con Supabase).
+
+## Forma de trabajo
+
+- Se avanza por etapas, y cada una termina en algo que se pueda probar en el celular.
+- Reglas, cartas, IA y dibujos van en archivos separados.
+
+## Para después
+
+- Plantas y animales representativos, como cartas neutrales o una tercera facción, cuando el juego esté armado.
