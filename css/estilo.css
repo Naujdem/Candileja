@@ -199,7 +199,7 @@ hr { width: 100%; height: 2px; border: 0; background: linear-gradient(90deg, tra
 .armar .nivel button { min-width: 0; padding: 7px 10px; font-size: 12px; }
 .armar .cabeza, .armar .pie { background: #1d1411f2; }
 
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 /* Tablero: iconos de fila, velas y recuadro de la carta elegida */
 .icono { width: 18px; height: 18px; fill: var(--oro); margin-bottom: 2px; }
@@ -214,3 +214,39 @@ hr { width: 100%; height: 2px; border: 0; background: linear-gradient(90deg, tra
 .aviso img { margin: 0; flex: 0 0 auto; }
 .aviso em { display: block; font: bold 14px var(--titulo); color: #ffd58f; }
 .aviso.detalle { justify-content: flex-start; text-align: left; padding: 6px 8px; font-size: 13px; color: #f3e9d8; background: var(--panel); border: 1px solid var(--oro); border-radius: 10px; }
+
+/* Carta recién jugada */
+.mesa .carta.nueva { animation: caer .45s cubic-bezier(.2, .9, .3, 1.3); }
+@keyframes caer { from { opacity: 0; transform: translateY(-14px) scale(1.3); filter: brightness(1.8); } }
+
+/* Clima: helada (C), neblina (D) y aguacero (A) */
+.fila.clima { position: relative; overflow: hidden; }
+.fila.clima::after { content: ''; position: absolute; inset: 0 0 0 34px; pointer-events: none; }
+.fila.clima-C { background: linear-gradient(90deg, #4d6f86, #2a4456); border-color: #cfefff99; box-shadow: inset 0 0 18px #cfefff66; }
+.fila.clima-C::after { background-image: radial-gradient(circle, #fff 1.5px, transparent 2px), radial-gradient(circle, #ffffffb3 1px, transparent 1.5px); background-size: 46px 46px, 29px 29px; animation: nevar 6s linear infinite; }
+@keyframes nevar { to { background-position: 0 46px, 29px 29px; } }
+.fila.clima-D { background: linear-gradient(90deg, #5a646a, #363e43); border-color: #dfe7ea80; }
+.fila.clima-D::after { background: radial-gradient(40% 60% at 30% 40%, #ffffff40, transparent), radial-gradient(35% 55% at 75% 65%, #ffffff38, transparent); background-size: 200px 100%; animation: flotar 9s linear infinite; }
+@keyframes flotar { to { background-position: 200px 0; } }
+.fila.clima-A { background: linear-gradient(90deg, #2c4668, #1b2a41); border-color: #7fb6ff80; }
+.fila.clima-A::after { background: repeating-linear-gradient(105deg, transparent 0 13px, #a9d0ff59 13px 14px, transparent 14px 23px); background-size: 89px 89px; animation: llover .7s linear infinite; }
+@keyframes llover { to { background-position: -24px 89px; } }
+
+/* Ronda y final de partida */
+.emblema { position: relative; width: 110px; height: 110px; flex: 0 0 auto; animation: entrar .6s cubic-bezier(.2, .9, .3, 1.4); }
+.emblema img { width: 100%; height: 100%; border-radius: 50%; border: 3px solid var(--oro); }
+.emblema.gano img { box-shadow: 0 0 45px #ffb02ecc; }
+.emblema.perdio img { filter: grayscale(1) brightness(.6); border-color: #6b5a4a; }
+.emblema.empate img { filter: saturate(.5); }
+.emblema i { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3px; border-radius: 50%; background: #ffd36b; box-shadow: 0 0 8px #ff8a2b; opacity: 0; animation: chispa 1.6s ease-out infinite; }
+.emblema i:nth-of-type(1) { --a: 0deg; } .emblema i:nth-of-type(2) { --a: 36deg; animation-delay: .5s; }
+.emblema i:nth-of-type(3) { --a: 72deg; animation-delay: 1s; } .emblema i:nth-of-type(4) { --a: 108deg; animation-delay: .2s; }
+.emblema i:nth-of-type(5) { --a: 144deg; animation-delay: .7s; } .emblema i:nth-of-type(6) { --a: 180deg; animation-delay: 1.2s; }
+.emblema i:nth-of-type(7) { --a: 216deg; animation-delay: .4s; } .emblema i:nth-of-type(8) { --a: 252deg; animation-delay: .9s; }
+.emblema i:nth-of-type(9) { --a: 288deg; animation-delay: 1.4s; } .emblema i:nth-of-type(10) { --a: 324deg; animation-delay: .1s; }
+@keyframes chispa { from { opacity: 1; transform: rotate(var(--a)) translateY(-55px); } to { opacity: 0; transform: rotate(var(--a)) translateY(-105px) scale(.3); } }
+@keyframes entrar { from { opacity: 0; transform: scale(.4); } }
+.resultado h1 { font-size: 38px; }
+.final > p { width: min(100%, 300px); padding: 8px 12px; background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; }
+.horizontal .emblema { width: 72px; height: 72px; }
+.horizontal .emblema i { display: none; }
