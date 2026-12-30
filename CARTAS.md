@@ -15,7 +15,7 @@ Filas: **C** cuerpo a cuerpo, **D** distancia, **A** asedio, **C/D** se elige al
 | Moral | +1 a las demás unidades de su fila |
 | Reunión | Trae todas sus copias de la mano y del mazo |
 | Dinastía | El Cacique trae a todos sus hijos de la mano y del mazo |
-| Quema | Si la fila rival igual a la suya suma 10 o más, destruye la unidad más fuerte de esa fila (nunca un héroe) |
+| Quema | Si la fila rival igual a la suya suma 10 o más, destruye la unidad más fuerte de esa fila (todas si empatan; nunca un héroe) |
 
 ## Mitos y leyendas
 
@@ -92,4 +92,7 @@ Ventaja **Remate de fiesta:** al ganar una ronda robas 1 carta.
 
 - Los héroes no se pueden revivir, recoger ni destruir.
 - Una fila solo se duplica una vez.
+- Orden de la fuerza: clima, vínculo, moral y chiva.
+- El espía queda en el lado rival y, al terminar la ronda, va al descarte de ese lado.
+- Cada mazo tiene sus 24 cartas de facción y las 8 especiales.
 - Si una ronda termina empatada, los dos pierden una vida.

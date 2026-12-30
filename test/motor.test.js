@@ -1,18 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crearMazo } from '../js/cartas.js';
-import { crearPartida, cambiarCarta, confirmarCambio, jugarCarta, pasar } from '../js/motor.js';
+import { crearPartida, cambiarCarta, confirmarCambio, jugarCarta, pasar, opciones } from '../js/motor.js';
 
 function lista() {
   const p = crearPartida();
   confirmarCambio(p, 0); confirmarCambio(p, 1);
   return p;
 }
-const jugarPrimera = p => jugarCarta(p, p.turno, p.jugadores[p.turno].mano[0].id, p.jugadores[p.turno].mano[0].filas[0]);
+// Juega la primera unidad sin habilidad que encuentre (o una carta inventada).
+const jugarPrimera = p => {
+  const jug = p.jugadores[p.turno];
+  const c = { id: `x${Math.random()}`, nombre: 'Prueba', fuerza: 5, filas: ['C'], habilidad: '' };
+  jug.mano[0] = c;
+  return jugarCarta(p, p.turno, c.id, { fila: 'C' });
+};
 
-test('cada facción tiene 24 cartas', () => {
-  assert.equal(crearMazo('mitos', 'a').length, 24);
-  assert.equal(crearMazo('fiesta', 'b').length, 24);
+test('cada mazo tiene 32 cartas', () => {
+  assert.equal(crearMazo('mitos', 'a').length, 32);
+  assert.equal(crearMazo('fiesta', 'b').length, 32);
 });
 
 test('solo se pueden cambiar 2 cartas y no vuelve la misma', () => {
@@ -23,7 +29,7 @@ test('solo se pueden cambiar 2 cartas y no vuelve la misma', () => {
     assert.notEqual(p.jugadores[0].mano[0].id, id);
   }
   assert.ok(!cambiarCarta(p, 0, p.jugadores[0].mano[0].id));
-  assert.equal(p.jugadores[0].mano.length + p.jugadores[0].mazo.length, 24);
+  assert.equal(p.jugadores[0].mano.length + p.jugadores[0].mazo.length, 32);
 });
 
 test('turnos: se alternan y quien pasa no vuelve a jugar', () => {
@@ -58,16 +64,18 @@ test('dos empates terminan en empate', () => {
   assert.equal(p.ganador, null);
 });
 
-test('1000 partidas al azar siempre terminan sin perder cartas', () => {
+test('1000 partidas con jugadas al azar terminan sin perder ni duplicar cartas', () => {
   for (let n = 0; n < 1000; n++) {
     const p = lista();
-    for (let paso = 0; p.fase === 'juego' && paso < 100; paso++) {
-      if (Math.random() < 0.2) pasar(p, p.turno); else jugarPrimera(p);
+    for (let paso = 0; p.fase === 'juego' && paso < 300; paso++) {
+      const j = p.turno;
+      const jugadas = p.jugadores[j].mano.flatMap(c => opciones(p, j, c).map(o => [c.id, o]));
+      if (!jugadas.length || Math.random() < 0.15) assert.ok(pasar(p, j));
+      else assert.ok(jugarCarta(p, j, ...jugadas[Math.floor(Math.random() * jugadas.length)]));
     }
     assert.equal(p.fase, 'fin');
-    for (const j of p.jugadores) {
-      const enMesa = Object.values(j.filas).flat().length;
-      assert.equal(j.mazo.length + j.mano.length + j.descarte.length + enMesa, 24);
-    }
+    const ids = p.jugadores.flatMap(j => [...j.mazo, ...j.mano, ...j.descarte, ...Object.values(j.filas).flat()]).map(c => c.id);
+    assert.equal(ids.length, 64);
+    assert.equal(new Set(ids).size, 64);
   }
 });

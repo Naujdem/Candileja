@@ -1,4 +1,4 @@
-// Datos de las cartas (ver CARTAS.md). Las habilidades se guardan pero se activan en la etapa 4.
+// Datos de las cartas (ver CARTAS.md).
 // [nombre, copias, fuerza, filas, habilidad]
 const MITOS = [
   ['El Mohán', 1, 10, 'C', 'Héroe'], ['La Madremonte', 1, 10, 'D', 'Héroe'], ['La Patasola', 1, 10, 'C', 'Héroe'],
@@ -18,15 +18,44 @@ const FIESTA = [
   ['Ají Bravo', 1, 3, 'C', 'Quema'],
 ];
 
+// [nombre, copias, efecto]. Van en los dos mazos.
+const ESPECIALES = [
+  ['Helada del Páramo', 1, 'helada'], ['Neblina', 1, 'neblina'], ['Aguacero', 1, 'aguacero'], ['Veranillo', 1, 'veranillo'],
+  ['Chiva con Papayera', 2, 'chiva'], ['Candelazo', 1, 'candelazo'], ['Máscara', 1, 'mascara'],
+];
+
+export const CLIMAS = { helada: 'C', neblina: 'D', aguacero: 'A' };
+
+export const AYUDA = {
+  'Héroe': 'No la afecta ninguna carta ni habilidad.',
+  'Espía': 'Va al lado rival y robas 2 cartas.',
+  'Médico': 'Revive una unidad de tu descarte.',
+  'Vínculo': 'Las iguales en la fila multiplican su fuerza.',
+  'Moral': '+1 a las demás unidades de su fila.',
+  'Reunión': 'Trae todas sus copias de la mano y del mazo.',
+  'Dinastía': 'Trae a todos sus hijos de la mano y del mazo.',
+  'Quema': 'Si la fila rival de enfrente suma 10 o más, destruye su unidad más fuerte.',
+  helada: 'Las unidades de cuerpo a cuerpo de ambos lados quedan en 1.',
+  neblina: 'Las unidades a distancia de ambos lados quedan en 1.',
+  aguacero: 'Las unidades de asedio de ambos lados quedan en 1.',
+  veranillo: 'Quita todos los climas.',
+  chiva: 'Duplica la fuerza de una fila tuya.',
+  candelazo: 'Destruye la unidad más fuerte de la mesa (todas si empatan).',
+  mascara: 'Devuelve a tu mano una unidad tuya de la mesa.',
+};
+
 export const FACCIONES = {
-  mitos: { nombre: 'Mitos y leyendas', cartas: MITOS },
-  fiesta: { nombre: 'Fiesta y cocina', cartas: FIESTA },
+  mitos: { nombre: 'Mitos y leyendas', cartas: MITOS, ventaja: 'Noche de espantos' },
+  fiesta: { nombre: 'Fiesta y cocina', cartas: FIESTA, ventaja: 'Remate de fiesta' },
 };
 
 export function crearMazo(faccion, prefijo) {
   let n = 0;
-  return FACCIONES[faccion].cartas.flatMap(([nombre, copias, fuerza, filas, habilidad = '']) =>
-    Array.from({ length: copias }, () => ({
-      id: `${prefijo}-${n++}`, nombre, fuerza, filas: filas.split(''), habilidad,
-    })));
+  const copiar = (copias, datos) => Array.from({ length: copias }, () => ({ id: `${prefijo}-${n++}`, ...datos }));
+  return [
+    ...FACCIONES[faccion].cartas.flatMap(([nombre, copias, fuerza, filas, habilidad = '']) =>
+      copiar(copias, { nombre, fuerza, filas: filas.split(''), habilidad })),
+    ...ESPECIALES.flatMap(([nombre, copias, efecto]) =>
+      copiar(copias, { nombre, fuerza: 0, filas: [], habilidad: '', efecto })),
+  ];
 }

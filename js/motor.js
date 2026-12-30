@@ -1,5 +1,5 @@
 // Reglas de la partida. No toca la pantalla, así la IA (etapa 3) puede usar estas mismas funciones.
-import { crearMazo } from './cartas.js';
+import { crearMazo, CLIMAS } from './cartas.js';
 
 export const FILAS = ['C', 'D', 'A'];
 const CARTAS_INICIALES = 10;
@@ -20,11 +20,11 @@ export function crearPartida(facciones = ['mitos', 'fiesta'], azar = Math.random
     const mazo = barajar(crearMazo(faccion, `j${i}`), azar);
     return {
       nombre: `Jugador ${i + 1}`, faccion, mazo, mano: mazo.splice(0, CARTAS_INICIALES),
-      descarte: [], filas: filasVacias(), vidas: 2, paso: false, cambios: CAMBIOS, listo: false,
+      descarte: [], filas: filasVacias(), dobles: {}, vidas: 2, paso: false, cambios: CAMBIOS, listo: false,
     };
   });
   const inicia = azar() < 0.5 ? 0 : 1;
-  return { jugadores, fase: 'cambio', ronda: 1, inicia, turno: inicia, historial: [], ganador: null, azar };
+  return { jugadores, fase: 'cambio', ronda: 1, inicia, turno: inicia, historial: [], climas: [], ganador: null, azar };
 }
 
 export function cambiarCarta(p, j, id) {
@@ -45,15 +45,100 @@ export function confirmarCambio(p, j) {
   return true;
 }
 
-export const puntosFila = (jug, fila) => jug.filas[fila].reduce((s, c) => s + c.fuerza, 0);
-export const puntos = jug => FILAS.reduce((s, f) => s + puntosFila(jug, f), 0);
+const esUnidad = c => !c.efecto;
+const esHeroe = c => c.habilidad === 'Héroe';
+const comun = c => esUnidad(c) && !esHeroe(c);
+const mejor = lista => [...lista].sort((a, b) => b.fuerza - a.fuerza)[0];
 
-export function jugarCarta(p, j, id, fila) {
+// Fuerza real de una carta en la mesa: clima, luego vínculo, moral y chiva.
+export function fuerzaDe(p, j, fila, c) {
+  if (esHeroe(c)) return c.fuerza;
+  const enFila = p.jugadores[j].filas[fila];
+  let f = p.climas.includes(fila) ? Math.min(c.fuerza, 1) : c.fuerza;
+  if (c.habilidad === 'Vínculo') f *= enFila.filter(x => x.nombre === c.nombre).length;
+  f += enFila.filter(x => x.habilidad === 'Moral' && x.id !== c.id).length;
+  if (p.jugadores[j].dobles[fila]) f *= 2;
+  return f;
+}
+export const puntosFila = (p, j, fila) => p.jugadores[j].filas[fila].reduce((s, c) => s + fuerzaDe(p, j, fila, c), 0);
+export const puntos = (p, j) => FILAS.reduce((s, f) => s + puntosFila(p, j, f), 0);
+
+const enMesa = (p, j) => FILAS.flatMap(fila => p.jugadores[j].filas[fila].map(c => ({ c, fila, j, f: fuerzaDe(p, j, fila, c) })));
+
+// Destruye las unidades más fuertes (nunca héroes) entre las candidatas.
+function quemar(p, candidatas) {
+  const vivas = candidatas.filter(x => !esHeroe(x.c));
+  const max = Math.max(...vivas.map(x => x.f));
+  for (const { c, fila, j } of vivas.filter(x => x.f === max)) {
+    const jug = p.jugadores[j];
+    jug.filas[fila] = jug.filas[fila].filter(x => x !== c);
+    jug.descarte.push(c);
+  }
+}
+
+// Todas las formas válidas de jugar una carta. La usan la pantalla, la IA y la validación.
+export function opciones(p, j, c) {
+  const jug = p.jugadores[j];
+  if (c.efecto === 'chiva') return FILAS.filter(fila => !jug.dobles[fila]).map(fila => ({ fila }));
+  if (c.efecto === 'mascara') return enMesa(p, j).filter(x => comun(x.c)).map(x => ({ objetivo: x.c.id }));
+  if (c.efecto) return [{}];
+  const revivibles = c.habilidad === 'Médico' ? jug.descarte.filter(comun) : [];
+  return c.filas.flatMap(fila => revivibles.length
+    ? revivibles.flatMap(r => r.filas.map(filaRevivida => ({ fila, revivir: r.id, filaRevivida })))
+    : [{ fila }]);
+}
+
+const sacar = (lista, cumple) => {
+  const salen = lista.filter(cumple);
+  for (const c of salen) lista.splice(lista.indexOf(c), 1);
+  return salen;
+};
+
+function colocar(p, j, c, fila, extra) {
+  const jug = p.jugadores[j];
+  if (c.habilidad === 'Espía') {
+    p.jugadores[1 - j].filas[fila].push(c);
+    jug.mano.push(...jug.mazo.splice(0, 2));
+    return;
+  }
+  jug.filas[fila].push(c);
+  if (c.habilidad === 'Reunión' || c.habilidad === 'Dinastía') {
+    const llamada = c.habilidad === 'Reunión' ? c.nombre : 'Hijo del Cacique';
+    const es = x => x.nombre === llamada;
+    for (const x of [...sacar(jug.mano, es), ...sacar(jug.mazo, es)]) jug.filas[x.filas[0]].push(x);
+  }
+  if (c.habilidad === 'Quema' && puntosFila(p, 1 - j, fila) >= 10) {
+    quemar(p, enMesa(p, 1 - j).filter(x => x.fila === fila));
+  }
+  if (c.habilidad === 'Médico' && extra.revivir) {
+    const [r] = sacar(jug.descarte, x => x.id === extra.revivir);
+    if (r) colocar(p, j, r, extra.filaRevivida, {});
+  }
+}
+
+// Aplica los efectos de una jugada ya validada, sin pasar el turno (la IA la usa para probar).
+export function aplicar(p, j, id, jugada) {
+  const jug = p.jugadores[j];
+  const [c] = jug.mano.splice(jug.mano.findIndex(x => x.id === id), 1);
+  if (!c.efecto) return colocar(p, j, c, jugada.fila, jugada);
+  if (CLIMAS[c.efecto] && !p.climas.includes(CLIMAS[c.efecto])) p.climas.push(CLIMAS[c.efecto]);
+  if (c.efecto === 'veranillo') p.climas = [];
+  if (c.efecto === 'chiva') jug.dobles[jugada.fila] = true;
+  if (c.efecto === 'candelazo') quemar(p, [...enMesa(p, 0), ...enMesa(p, 1)]);
+  if (c.efecto === 'mascara') {
+    for (const f of FILAS) jug.mano.push(...sacar(jug.filas[f], x => x.id === jugada.objetivo));
+  }
+  jug.descarte.push(c);
+}
+
+const CLAVES = ['fila', 'revivir', 'filaRevivida', 'objetivo'];
+
+export function jugarCarta(p, j, id, jugada = {}) {
   const jug = p.jugadores[j];
   if (p.fase !== 'juego' || p.turno !== j || jug.paso) return false;
-  const i = jug.mano.findIndex(c => c.id === id);
-  if (i < 0 || !jug.mano[i].filas.includes(fila)) return false;
-  jug.filas[fila].push(...jug.mano.splice(i, 1));
+  const c = jug.mano.find(x => x.id === id);
+  if (!c || !opciones(p, j, c).some(o => CLAVES.every(k => o[k] === jugada[k]))) return false;
+  aplicar(p, j, id, jugada);
   if (jug.mano.length === 0) jug.paso = true;
   avanzar(p);
   return true;
@@ -73,15 +158,36 @@ function avanzar(p) {
 }
 
 function cerrarRonda(p) {
-  const total = p.jugadores.map(puntos);
+  const total = [puntos(p, 0), puntos(p, 1)];
   const ganador = total[0] === total[1] ? null : total[0] > total[1] ? 0 : 1;
-  p.historial.push({ ronda: p.ronda, puntos: total, ganador });
+  const registro = { ronda: p.ronda, puntos: total, ganador, notas: [] };
+  p.historial.push(registro);
 
   // Empate: los dos pierden una vida.
   p.jugadores.forEach((jug, i) => {
     if (ganador !== i) jug.vidas--;
-    for (const f of FILAS) jug.descarte.push(...jug.filas[f]);
+  });
+
+  const [v0, v1] = p.jugadores.map(x => x.vidas);
+  const sigue = v0 > 0 && v1 > 0;
+  p.climas = [];
+  p.jugadores.forEach((jug, i) => {
+    const unidades = FILAS.flatMap(f => jug.filas[f].map(c => ({ c, f })));
+    // Noche de espantos: una unidad al azar se queda en la mesa.
+    const queda = sigue && jug.faccion === 'mitos' && unidades.length
+      ? unidades[Math.floor(p.azar() * unidades.length)] : null;
+    jug.descarte.push(...unidades.filter(x => x !== queda).map(x => x.c));
     jug.filas = filasVacias();
+    jug.dobles = {};
+    if (queda) {
+      jug.filas[queda.f].push(queda.c);
+      registro.notas.push(`Noche de espantos: ${queda.c.nombre} se queda en la mesa.`);
+    }
+    // Remate de fiesta: quien gana la ronda roba una carta.
+    if (sigue && jug.faccion === 'fiesta' && ganador === i && jug.mazo.length) {
+      jug.mano.push(jug.mazo.shift());
+      registro.notas.push('Remate de fiesta: se roba 1 carta.');
+    }
     jug.paso = jug.mano.length === 0;
   });
 
