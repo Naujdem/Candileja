@@ -58,13 +58,32 @@ export const FACCIONES = {
   fiesta: { nombre: 'Fiesta y cocina', cartas: FIESTA, ventaja: 'Remate de fiesta' },
 };
 
-export function crearMazo(faccion, prefijo) {
+// Todas las cartas que puede llevar el mazo de una facción: las suyas y las especiales.
+export const catalogo = faccion => [
+  ...FACCIONES[faccion].cartas.map(([nombre, copias, fuerza, filas, habilidad = '']) =>
+    ({ nombre, copias, fuerza, filas: filas.split(''), habilidad })),
+  ...ESPECIALES.map(([nombre, copias, efecto]) =>
+    ({ nombre, copias, fuerza: 0, filas: [], habilidad: '', efecto })),
+];
+
+// Armar mazo. Solo se guardan las copias quitadas: { nombre: cuántas }.
+export const MIN_UNIDADES = 18;
+export const copiasEnMazo = (carta, quitadas) => Math.max(0, carta.copias - (quitadas[carta.nombre] ?? 0));
+
+export function contarMazo(faccion, quitadas = {}) {
+  let unidades = 0, especiales = 0, fuerza = 0;
+  for (const c of catalogo(faccion)) {
+    const n = copiasEnMazo(c, quitadas);
+    if (c.efecto) especiales += n; else unidades += n;
+    fuerza += n * c.fuerza;
+  }
+  return { unidades, especiales, total: unidades + especiales, fuerza, valido: unidades >= MIN_UNIDADES };
+}
+
+// Si el mazo guardado no cumple el mínimo, se usa el completo.
+export function crearMazo(faccion, prefijo, quitadas = {}) {
   let n = 0;
-  const copiar = (copias, datos) => Array.from({ length: copias }, () => ({ id: `${prefijo}-${n++}`, ...datos }));
-  return [
-    ...FACCIONES[faccion].cartas.flatMap(([nombre, copias, fuerza, filas, habilidad = '']) =>
-      copiar(copias, { nombre, fuerza, filas: filas.split(''), habilidad })),
-    ...ESPECIALES.flatMap(([nombre, copias, efecto]) =>
-      copiar(copias, { nombre, fuerza: 0, filas: [], habilidad: '', efecto })),
-  ];
+  const usar = contarMazo(faccion, quitadas).valido ? quitadas : {};
+  return catalogo(faccion).flatMap(({ copias, ...datos }) =>
+    Array.from({ length: copiasEnMazo({ copias, ...datos }, usar) }, () => ({ id: `${prefijo}-${n++}`, ...datos })));
 }

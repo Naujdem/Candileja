@@ -15,9 +15,9 @@ function barajar(lista, azar) {
 
 const filasVacias = () => ({ C: [], D: [], A: [] });
 
-export function crearPartida(facciones = ['mitos', 'fiesta'], azar = Math.random) {
+export function crearPartida(facciones = ['mitos', 'fiesta'], azar = Math.random, quitadas = []) {
   const jugadores = facciones.map((faccion, i) => {
-    const mazo = barajar(crearMazo(faccion, `j${i}`), azar);
+    const mazo = barajar(crearMazo(faccion, `j${i}`, quitadas[i]), azar);
     return {
       nombre: `Jugador ${i + 1}`, faccion, mazo, mano: mazo.splice(0, CARTAS_INICIALES),
       descarte: [], filas: filasVacias(), dobles: {}, vidas: 2, paso: false, lider: lideresDe(faccion)[0], liderUsado: false, cambios: CAMBIOS, listo: false,

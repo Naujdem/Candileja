@@ -98,3 +98,13 @@ button:disabled { opacity: .4; }
 .nivel { display: flex; gap: 8px; }
 .nivel button { background: #4a3a2e; min-width: 100px; }
 .nivel button.marcada { background: #8a3b1c; outline: 2px solid #ffb347; }
+
+/* Armar mazo */
+.armar { justify-content: flex-start; }
+.armar .cabeza, .armar .pie { position: sticky; z-index: 1; width: 100%; display: flex; gap: 6px; background: #1b1410; padding: 6px 0; }
+.armar .cabeza { top: 0; flex-direction: column; align-items: center; }
+.armar .pie { bottom: 0; justify-content: center; margin-top: auto; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+.armar .nota { min-height: 2.4em; font-size: 12px; color: #b9a58c; }
+.armar .carta i { font-style: normal; font-weight: bold; font-size: 11px; padding-bottom: 2px; }
+.armar .carta.fuera { opacity: .4; filter: grayscale(1); }
+.horizontal .armar .cabeza { position: static; }

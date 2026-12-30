@@ -1,5 +1,6 @@
 // Pantalla. Contra la IA, o dos jugadores en el mismo celular.
-import { FACCIONES, AYUDA, CLIMAS, LIDERES, lideresDe } from './cartas.js';
+import { FACCIONES, AYUDA, CLIMAS, LIDERES, lideresDe, catalogo } from './cartas.js';
+import { pantallaMazo, accionMazo, mazoGuardado } from './mazo.js';
 import { FILAS, crearPartida, cambiarCarta, confirmarCambio, jugarCarta, pasar, puntos, puntosFila, fuerzaDe, opciones, elegirLider, opcionesLider, usarLider } from './motor.js';
 import { cambiarIA, jugarIA } from './ia.js';
 import { jugarDificil } from './ia-dificil.js';
@@ -27,7 +28,7 @@ function inicio() {
       <h2>Dos en un celular</h2>
       <button data-a="nueva" data-v="dos:mitos">Jugador 1 con Mitos</button>
       <button data-a="nueva" data-v="dos:fiesta">Jugador 1 con Fiesta</button>
-      <button class="ajustes" data-a="ajustes">⚙ Ajustes</button>
+      <div class="nivel"><button data-a="mazo">🂠 Armar mazo</button><button data-a="ajustes">⚙ Ajustes</button></div>
     </div>`;
 }
 
@@ -37,7 +38,10 @@ function nueva(v) {
   contraIA = modo === 'ia';
   aviso = resultado = elegida = null;
   ultima = '';
-  p = crearPartida([faccion, faccion === 'mitos' ? 'fiesta' : 'mitos']);
+  const facciones = [faccion, faccion === 'mitos' ? 'fiesta' : 'mitos'];
+  // La IA juega con el mazo completo; las personas, con el que armaron.
+  const mazos = facciones.map((f, i) => (contraIA && i === IA ? {} : mazoGuardado(f)));
+  p = crearPartida(facciones, Math.random, mazos);
   if (!contraIA) return relevo(0);
   p.jugadores[0].nombre = 'Tú';
   p.jugadores[IA].nombre = 'La IA';
@@ -96,8 +100,15 @@ const fichaLider = nombre => `${imagen({ nombre })}<h2>${nombre}</h2><p>Líder �
 // Carta en grande (al mantenerla presionada).
 function ficha(id, boton) {
   if (id.startsWith('lider:')) return fichaLider(id.slice(6));
+  if (id.startsWith('mazo:')) {
+    const c = Object.keys(FACCIONES).flatMap(catalogo).find(x => x.nombre === id.slice(5));
+    return fichaCarta(c, c.fuerza);
+  }
   const c = p.jugadores.flatMap(j => [...j.mano, ...j.descarte, ...Object.values(j.filas).flat()]).find(x => x.id === id);
-  const ahora = boton.querySelector('b').textContent;
+  return fichaCarta(c, boton.querySelector('b').textContent);
+}
+
+function fichaCarta(c, ahora) {
   return `${imagen(c)}<h2>${c.nombre}</h2>
     <p>${c.efecto ? 'Carta especial' : `Fuerza ${ahora}${ahora != c.fuerza ? ` (normal ${c.fuerza})` : ''} · ${c.filas.map(f => NOMBRE_FILA[f]).join(' o ')}`}</p>
     <p>${c.habilidad ? `<b>${c.habilidad}:</b> ` : ''}${AYUDA[c.efecto || c.habilidad] ?? 'Sin habilidad.'}</p>`;
@@ -230,6 +241,11 @@ app.addEventListener('click', e => {
   const { a, v } = b.dataset;
   const antes = p?.historial.length;
   if (a === 'ajustes') return abrirAjustes();
+  if (accionMazo(a, v)) {
+    app.innerHTML = pantallaMazo();
+    if (a === 'mazo') scrollTo(0, 0);
+    return;
+  }
   if (a === 'inicio') return inicio();
   if (a === 'nivel') {
     nivel = v;
