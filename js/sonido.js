@@ -14,6 +14,22 @@ export const SONIDOS = {
   pierdeRonda: [[0, .18, 392, 'triangle', .3], [.18, .18, 330, 'triangle', .3], [.36, .4, 262, 'triangle', .3]],
   victoria: [[0, .14, 523, 'triangle', .3], [.14, .14, 523, 'triangle', .3], [.28, .14, 659, 'triangle', .3], [.42, .18, 784, 'triangle', .3], [.62, .6, 1047, 'triangle', .3], [.62, .6, 659, 'sine', .2]],
   derrota: [[0, .3, 330, 'sawtooth', .1], [.32, .3, 294, 'sawtooth', .1], [.64, .8, 220, 'sawtooth', .1, 165]],
+  empate: [[0, .16, 330, 'triangle', .25], [.2, .35, 330, 'triangle', .25]],
+  // Menús y avisos: cortos y suaves para que no cansen.
+  toque: [[0, .05, 620, 'sine', .14, 520]],
+  atras: [[0, .07, 440, 'sine', .14, 300]],
+  listo: [[0, .07, 523, 'sine', .18], [.07, .14, 784, 'sine', .18]],
+  abrir: [[0, .09, 392, 'sine', .14, 587]],
+  elegir: [[0, .05, 880, 'triangle', .14, 990]],
+  soltar: [[0, .06, 660, 'triangle', .11, 520]],
+  ver: [[0, .16, 700, 'ruido', .22, 2000]],
+  pagina: [[0, .14, 2200, 'ruido', .25, 600]],
+  cambiar: [[0, .09, 1800, 'ruido', .3, 700], [.1, .09, 900, 'ruido', .3, 1800]],
+  poner: [[0, .06, 1200, 'ruido', .25, 500], [.02, .09, 330, 'triangle', .22, 440]],
+  quitar: [[0, .06, 900, 'ruido', .25, 400], [.02, .09, 330, 'triangle', .22, 220]],
+  no: [[0, .09, 180, 'square', .08], [.12, .12, 150, 'square', .08]],
+  conectado: [[0, .1, 440, 'sine', .22], [.1, .1, 554, 'sine', .22], [.2, .3, 659, 'sine', .22]],
+  invitacion: [[0, .18, 880, 'sine', .25], [.2, .18, 1175, 'sine', .25], [.5, .18, 880, 'sine', .25], [.7, .3, 1175, 'sine', .25]],
 };
 
 let activo = true;

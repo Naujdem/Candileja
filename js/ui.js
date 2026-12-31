@@ -75,7 +75,7 @@ function portada() {
       ${tarjeta('rapida', 'Un solo jugador', 'Partida rápida y modos de juego', 'persona', 'principal')}
       ${tarjeta('multijugador', 'Multijugador', 'Con otras personas', 'personas')}
       <div class="pie"><button class="ajustes" data-a="mazo">${dibujoMenu('cartas')} Armar mazo</button><button class="ajustes" data-a="ajustes">${dibujoMenu('ajustes')} Ajustes</button></div>
-      <small>Versión 28</small>
+      <small>Versión 29</small>
     </div>`;
 }
 
@@ -290,6 +290,7 @@ function enRed(enlazar) {
         agregar(m);
       };
       invitar(null);
+      sonar('conectado');
       presentarse();
       elegirFaccion();
       sesion.reanudar();
@@ -565,7 +566,7 @@ function despuesDeJugada(rondasAntes) {
     const gano = p.fase === 'fin' ? p.ganador : r.ganador;
     const bien = gano !== null && (p.modo ? !ladoIA(gano) : gano !== rival());
     // Un momento después, para no tapar el sonido de la carta.
-    sonar(p.fase === 'fin' ? (bien ? 'victoria' : 'derrota') : bien ? 'ganaRonda' : 'pierdeRonda', 0.35);
+    sonar(gano === null ? 'empate' : p.fase === 'fin' ? (bien ? 'victoria' : 'derrota') : bien ? 'ganaRonda' : 'pierdeRonda', 0.35);
   }
   if (p.fase === 'fin') return pintar();
   const quien = cerro && r.ganador !== null ? (!p.modo && rival() !== null ? (r.ganador === rival() ? 'Ronda para ' + nombreRival() : 'Ganaste la ronda') : 'Ronda para ' + (p.modo ? nombreLado(r.ganador) : p.jugadores[r.ganador].nombre)) : 'Ronda empatada';
@@ -580,11 +581,28 @@ function despuesDeJugada(rondasAntes) {
   if (cerro || p.turno !== viendo) relevo(p.turno, mensaje); else pintar();
 }
 
+// Sonido de cada botón. Jugar, pasar y usar el líder suenan aparte, según lo que pase.
+const SONIDO_BOTON = {
+  ajustes: 'abrir', inicio: 'atras', cambiar: 'cambiar', borrar: 'quitar', marcar: 'elegir', lider: 'elegir',
+  confirmar: 'listo', nueva: 'listo', faccionRed: 'listo', crearTorneo: 'listo', guardarGrupo: 'listo', duelo: 'listo', invitar: 'listo',
+  jugar: null, pasar: null, poder: null,
+};
+const DEL_MAZO = ['mazo', 'faccion', 'filtro', 'pestana', 'completo', 'lidermazo', 'quitar', 'poner']; // suenan en mazo.js
+function sonarBoton(b) {
+  const { a, v } = b.dataset;
+  if (DEL_MAZO.includes(a)) return;
+  if (b.classList.contains('volver')) return sonar('atras');
+  if (a === 'elegir') return sonar(elegida === v ? 'soltar' : 'elegir');
+  const s = a in SONIDO_BOTON ? SONIDO_BOTON[a] : 'toque';
+  if (s) sonar(s);
+}
+
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-a]');
   if (!b) return;
   const { a, v } = b.dataset;
   const antes = p?.historial.length;
+  sonarBoton(b);
   if (a === 'ajustes') return abrirAjustes();
   if (accionMazo(a, v)) {
     // Al quitar o devolver se conserva el desplazamiento; al cambiar de vista se vuelve arriba.
@@ -782,12 +800,13 @@ addEventListener('pointerup', e => {
   if (!arrastre.copia) return soltarArrastre(); // fue un toque normal
   recienArrastrada = true;
   const { carta: c, id } = arrastre;
-  let jugadas = filaEn(e)?.jugadas ?? [];
+  const fila = filaEn(e);
+  let jugadas = fila?.jugadas ?? [];
   // Máscara: si se suelta sobre una carta, se recoge esa.
   const sobre = document.elementFromPoint(e.clientX, e.clientY)?.closest('.mesa [data-c]')?.dataset.c;
   if (jugadas.some(o => o.objetivo === sobre)) jugadas = jugadas.filter(o => o.objetivo === sobre);
   soltarArrastre();
-  if (!jugadas.length) return;
+  if (!jugadas.length) { if (fila) sonar('no'); return; }
   const todas = opciones(p, viendo, c).map(o => JSON.stringify(o));
   const cuales = jugadas.map(o => todas.indexOf(JSON.stringify(o)));
   elegida = id;
@@ -824,6 +843,7 @@ iniciarLobby({
     no.onclick = () => { invita.hidden = true; setTimeout(quitarInvitacion, 30000); };
     invita.append(`${amigos()[de].nombre} te invita a jugar `, si, no);
     document.body.append(invita);
+    sonar('invitacion');
     // Si quien invita desiste, el aviso se quita solo.
     setTimeout(() => { if (!invita?.hidden) quitarInvitacion(); }, 15000);
   },

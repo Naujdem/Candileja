@@ -73,6 +73,7 @@ export function iniciarVista(ficha) {
     ({ clientX: x, clientY: y } = e);
     reloj = setTimeout(() => {
       largo = true;
+      sonar('ver');
       mostrar(ficha(c.dataset.c, c));
     }, 450);
   });
@@ -92,6 +93,7 @@ export function iniciarVista(ficha) {
     }
     if (e.target.closest('[data-t]')) {
       temas = !temas;
+      sonar('toque');
       try { localStorage.setItem('tableros', temas ? 'si' : 'no'); } catch {}
       aplicar();
       return abrirAjustes();
@@ -99,12 +101,17 @@ export function iniciarVista(ficha) {
     const o = e.target.closest('[data-o]');
     if (o) {
       orientacion = o.dataset.o;
+      sonar('toque');
       try { localStorage.setItem('orientacion', orientacion); } catch {}
       forzar(); aplicar(); abrirAjustes();
-    } else if (e.target === modal || e.target.closest('[data-cerrar]')) modal.hidden = true;
+    } else if (e.target === modal || e.target.closest('[data-cerrar]')) {
+      sonar('atras');
+      modal.hidden = true;
+    }
   });
   girar.querySelector('button').addEventListener('click', () => {
     orientacion = 'auto';
+    sonar('toque');
     try { localStorage.setItem('orientacion', 'auto'); } catch {}
     forzar(); aplicar();
   });

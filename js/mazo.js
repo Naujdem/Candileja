@@ -1,6 +1,7 @@
 // Pantalla "Armar mazo": la colección y el mazo; al tocar una carta pasa de un lado al otro. Se guarda en el celular.
 import { FACCIONES, LIDERES, MIN_UNIDADES, lideresDe, catalogo, contarMazo, copiasEnMazo } from './cartas.js';
 import { dibujo, icono, iconos, escudo, dibujoMenu } from './arte.js';
+import { sonar } from './sonido.js';
 
 const clave = faccion => `mazo-${faccion}`;
 let faccion = 'mitos', filtro = 'todas', aviso = '', pestana = 'mazo';
@@ -101,12 +102,13 @@ export function pantallaMazo() {
 // Devuelve true si el toque era de esta pantalla.
 export function accionMazo(a, v) {
   aviso = '';
-  if (a === 'mazo') { filtro = 'todas'; pestana = 'mazo'; }
-  else if (a === 'faccion') faccion = v;
-  else if (a === 'filtro') filtro = v;
-  else if (a === 'pestana') pestana = v;
-  else if (a === 'completo') guardar(faccion, {}); // el mazo base, sin la reserva
+  if (a === 'mazo') { filtro = 'todas'; pestana = 'mazo'; sonar('toque'); }
+  else if (a === 'faccion') { faccion = v; sonar('pagina'); }
+  else if (a === 'filtro') { filtro = v; sonar('toque'); }
+  else if (a === 'pestana') { pestana = v; sonar('toque'); }
+  else if (a === 'completo') { guardar(faccion, {}); sonar('listo'); } // el mazo base, sin la reserva
   else if (a === 'lidermazo') {
+    sonar('elegir');
     const lista = lideresDe(faccion);
     lideres[faccion] = lista[(lista.indexOf(liderGuardado(faccion)) + 1) % lista.length];
     try { localStorage.setItem(`lider-${faccion}`, lideres[faccion]); } catch {}
@@ -119,9 +121,11 @@ export function accionMazo(a, v) {
     if (nuevas < 0 || nuevas > c.copias) return true;
     if (a === 'quitar' && !c.efecto && contarMazo(faccion, quitadas).unidades <= MIN_UNIDADES) {
       aviso = `No se puede: el mazo necesita al menos ${MIN_UNIDADES} unidades.`;
+      sonar('no');
     } else {
       quitadas[v] = c.copias - nuevas;
       guardar(faccion, quitadas);
+      sonar(a);
     }
   } else return false;
   return true;
