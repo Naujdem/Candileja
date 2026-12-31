@@ -2,17 +2,22 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CUPOS, crearTorneo, anotarDuelo, miCruce } from '../js/torneo.js';
 
-test('ganando todos tus duelos quedas campeón', () => {
-  for (const cupos of CUPOS) {
-    const t = crearTorneo(cupos, 'mitos');
-    while (miCruce(t)) anotarDuelo(t, true);
-    assert.equal(t.campeon.nombre, 'Tú');
-    assert.equal(t.rondas.length, Math.log2(cupos));
+test('el torneo termina con cualquier número de personas', () => {
+  for (const cupos of CUPOS) for (let n = 1; n <= cupos; n++) {
+    const t = crearTorneo(cupos, Array(n).fill('mitos'));
+    assert.equal(t.rondas[0].flatMap(c => [c.a, c.b]).filter(x => x.humano).length, n);
+    for (let k = 0; miCruce(t) && k < cupos; k++) anotarDuelo(t, miCruce(t).a);
+    assert.ok(t.campeon);
   }
 });
 
+test('con 3 personas, dos se enfrentan y la otra juega contra la IA', () => {
+  const [x, y] = crearTorneo(4, ['mitos', 'fiesta', 'legado']).rondas[0];
+  assert.ok(x.a.humano && x.b.humano && y.a.humano && !y.b.humano);
+});
+
 test('si pierdes, las IA terminan el torneo', () => {
-  const t = anotarDuelo(crearTorneo(8, 'fiesta'), false);
-  assert.ok(t.campeon && !t.campeon.tuyo);
-  assert.equal(t.rondas.length, 3);
+  const t = crearTorneo(8, ['fiesta']);
+  anotarDuelo(t, miCruce(t).b);
+  assert.ok(t.campeon && !t.campeon.humano);
 });

@@ -1,4 +1,4 @@
-// Torneo de eliminación directa: tú contra varias IA. No toca la pantalla.
+// Torneo de eliminación directa: una o varias personas; las IA llenan los demás cupos. No toca la pantalla.
 import { crearPartida, pasar } from './motor.js';
 import { cambiarIA, jugarIA } from './ia.js';
 
@@ -18,13 +18,12 @@ export function simular(a, b, azar = Math.random) {
 }
 
 const parear = lista => Array.from({ length: lista.length / 2 }, (_, i) => ({ a: lista[2 * i], b: lista[2 * i + 1], ganador: null }));
-const esMio = c => c.a.tuyo || c.b.tuyo;
+const esMio = c => c.a.humano || c.b.humano;
 
-// Tu duelo pendiente, o undefined si ya no juegas.
+// El próximo duelo con alguna persona, o undefined si ya no queda.
 export const miCruce = t => t.rondas.at(-1).find(c => !c.ganador && esMio(c));
-export const rivalDe = cruce => (cruce.a.tuyo ? cruce.b : cruce.a);
 
-// Resuelve los duelos entre IA y pasa de ronda hasta que te toque jugar o haya campeón.
+// Resuelve los duelos entre IA y pasa de ronda hasta que le toque a una persona o haya campeón.
 function avanzar(t, azar) {
   while (!t.campeon) {
     const ronda = t.rondas.at(-1);
@@ -36,17 +35,19 @@ function avanzar(t, azar) {
   return t;
 }
 
-export function crearTorneo(cupos, faccion, azar = Math.random) {
-  const jugadores = Array.from({ length: cupos }, (_, i) => (i
-    ? { nombre: `IA ${i}`, faccion: FACCIONES_IA[Math.floor(azar() * FACCIONES_IA.length)] }
-    : { nombre: 'Tú', faccion, tuyo: true }));
-  return avanzar({ rondas: [parear(jugadores)], campeon: null }, azar);
+// facciones: una por persona. Si caben, cada persona arranca contra una IA; si no, se cruzan entre ellas.
+export function crearTorneo(cupos, facciones, azar = Math.random) {
+  const personas = facciones.map((faccion, i) => ({ nombre: facciones.length > 1 ? `Jugador ${i + 1}` : 'Tú', faccion, humano: true }));
+  const ias = Array.from({ length: cupos - personas.length }, (_, i) => (
+    { nombre: `IA ${i + 1}`, faccion: FACCIONES_IA[Math.floor(azar() * FACCIONES_IA.length)] }));
+  const lista = personas.length <= cupos / 2 ? [...personas.flatMap(x => [x, ias.shift()]), ...ias] : [...personas, ...ias];
+  return avanzar({ rondas: [parear(lista)], campeon: null }, azar);
 }
 
-export function anotarDuelo(t, gane, azar = Math.random) {
+export function anotarDuelo(t, ganador, azar = Math.random) {
   const cruce = miCruce(t);
-  if (!cruce) return t;
-  cruce.ganador = gane ? (cruce.a.tuyo ? cruce.a : cruce.b) : rivalDe(cruce);
+  if (!cruce || (ganador !== cruce.a && ganador !== cruce.b)) return t;
+  cruce.ganador = ganador;
   return avanzar(t, azar);
 }
 
