@@ -1,0 +1,194 @@
+// Tutorial: una partida de práctica con cartas fijas sobre el tablero de verdad.
+// Cada paso resalta algo y espera a que se toque "Siguiente" o se haga la jugada.
+import { catalogo, AYUDA } from './cartas.js';
+import { crearPartida } from './motor.js';
+import { dibujo } from './arte.js';
+
+export const LIDER = 'La Bruja Mayor';
+const MANO = ['Brujas', 'Brujas', 'El Hombre Caimán', 'La Llorona', 'La Patasola', 'La Madre de Agua', 'Candelazo'];
+const MAZO = ['Veranillo', 'La Muelona', 'El Cura sin Cabeza', 'Duendes', 'El Sombrerón'];
+const MANO_IA = ['El Gaitero', 'Neblina', 'El Campeón de Tejo', 'El Trapiche', 'Arepas', 'La Chismosa'];
+
+export function partidaTutorial() {
+  const p = crearPartida(['mitos', 'fiesta'], () => 0.5);
+  const dar = (faccion, pre, nombres) => {
+    const todas = catalogo(faccion);
+    return nombres.map((n, i) => ({ ...todas.find(c => c.nombre === n), id: `${pre}${i}` }));
+  };
+  const [yo, ia] = p.jugadores;
+  yo.mano = dar('mitos', 't', MANO);
+  yo.mazo = dar('mitos', 'tm', MAZO);
+  ia.mano = dar('fiesta', 'r', MANO_IA);
+  ia.mazo = [];
+  yo.lider = LIDER;
+  yo.cambios = 1;
+  [yo.nombre, ia.nombre] = ['Tú', 'La IA'];
+  ia.listo = true;
+  p.inicia = p.turno = 0;
+  return p;
+}
+
+// en: qué hay que hacer. foco: lo que se resalta. 'mia X' / 'suya X' son filas.
+export const GUION = [
+  { en: 'sig', t: '¡Bienvenido a Candileja!', x: 'Vas a jugar una partida corta de práctica. Gana quien se lleve <b>2 rondas</b>, sumando más fuerza en la mesa.' },
+  { en: 'sig', t: 'Tus cartas', x: 'El <b>número</b> es la fuerza. Las <b>doradas</b> son héroes. Las <b>verdosas</b> (✦) son especiales.', foco: ['.rejilla'] },
+  { en: 'cambiar', carta: 'El Hombre Caimán', t: 'Cambia una carta', x: 'Antes de empezar puedes cambiar 2. Toca <b>El Hombre Caimán</b> para cambiarlo.', foco: ['carta'] },
+  { en: 'confirmar', t: '¡Te salió el Veranillo!', x: 'Toca <b>Listo</b> para empezar.', foco: ['[data-a="confirmar"]'] },
+  { en: 'sig', t: 'Tres filas', x: 'Cada lado tiene: <b>cuerpo a cuerpo</b> (la más cercana al centro), <b>distancia</b> y <b>asedio</b>. Abajo estás tú.', foco: ['.tablero'] },
+  { en: 'sig', t: 'Velas y puntos', x: 'Cada uno tiene <b>2 velas</b>: perder una ronda apaga una. El número grande es tu total.', foco: ['.juego > .marcador:nth-of-type(3)', '.juego > .marcador:last-of-type'] },
+  { en: 'ver', carta: 'La Patasola', t: 'Mira una carta', x: '<b>Mantén presionada</b> La Patasola para verla en grande. Luego ciérrala.', foco: ['carta'] },
+  { en: 'jugar', carta: 'Brujas', quedan: 1, fila: 'D', t: 'Juega una carta', x: '<b>Tócala</b> y después <b>arrástrala</b> a tu fila de distancia.', foco: ['carta', 'mia D'] },
+  { en: 'rival', carta: 'El Gaitero', fila: 'D' },
+  { en: 'jugar', carta: 'Brujas', fila: 'D', t: 'Vínculo', x: 'Las iguales en la misma fila <b>multiplican</b> su fuerza. Pon la otra Bruja junto a la primera.', foco: ['carta', 'mia D'] },
+  { en: 'rival', carta: 'Neblina' },
+  { en: 'sig', t: '¡Clima!', x: 'La <b>Neblina</b> deja en 1 las unidades a distancia de los dos lados. Mira cómo bajaron tus Brujas.', foco: ['mia D', 'suya D'] },
+  { en: 'jugar', carta: 'Veranillo', t: 'Veranillo', x: 'Quita todos los climas. Tócalo y suéltalo en cualquier fila.', foco: ['carta', 'mia D'] },
+  { en: 'rival', carta: 'El Campeón de Tejo', fila: 'A' },
+  { en: 'jugar', carta: 'La Llorona', fila: 'D', suya: true, t: 'Espía', x: 'Se juega en el <b>lado rival</b> y le suma puntos, pero tú <b>robas 2 cartas</b>. Suéltala en su fila de distancia.', foco: ['carta', 'suya D'] },
+  { en: 'rival', pasa: true },
+  { en: 'sig', t: 'La IA pasó', x: 'Robaste 2 cartas. Quien <b>pasa</b> no juega más en esa ronda; tú puedes seguir.', foco: ['.mano'] },
+  { en: 'jugar', carta: 'La Patasola', fila: 'C', t: 'Héroe', x: 'A un <b>héroe</b> nada lo afecta: ni clima ni quemas. Con ella pasas adelante.', foco: ['carta', 'mia C'] },
+  { en: 'pasar', t: 'Ahora pasa', x: 'Ya vas ganando y la IA no juega más. Toca <b>Pasar</b> y guarda tus cartas: no se reparten 10 nuevas.', foco: ['.botones .pasar'] },
+  { en: 'seguir', t: 'Ganaste la ronda', x: 'Con <b>Mitos</b>, una unidad tuya al azar se queda en la mesa. Toca <b>Siguiente ronda</b>.', foco: ['[data-a="seguir"]'] },
+  { en: 'jugar', carta: 'La Madre de Agua', fila: 'D', t: 'Médico', x: 'Revive una unidad (no héroe) de tu descarte. Juégala y vuelve la otra Bruja.', foco: ['carta', 'mia D'] },
+  { en: 'rival', carta: 'El Trapiche', fila: 'A' },
+  { en: 'jugar', carta: 'Candelazo', t: 'Candelazo', x: 'Quema la unidad <b>más fuerte de la mesa</b>, sea de quien sea. Ahora es El Trapiche (8). Suéltalo en una fila.', foco: ['carta', 'suya A'] },
+  { en: 'rival', pasa: true },
+  { en: 'jugar', carta: 'La Muelona', fila: 'C', t: 'Otra unidad', x: 'La robaste con la espía. Ponla en cuerpo a cuerpo.', foco: ['carta', 'mia C'] },
+  { en: 'lider', t: 'Tu líder', x: 'Se usa <b>una vez por partida</b>. Toca su retrato y luego <b>Duplicar Cuerpo</b>.', foco: ['button.lider[data-a]', '.botones [data-a="poder"]'] },
+  { en: 'pasar', t: 'Cierra la partida', x: 'La Muelona quedó al doble. Toca <b>Pasar</b>.', foco: ['.botones .pasar'] },
+];
+
+let paso = -1, ronda = 0, vista = false, salir, repintar, datos;
+let globo = null, foco = null;
+
+export const activo = () => paso >= 0;
+export const actual = () => GUION[paso];
+const idsDe = nombre => datos.p.jugadores[0].mano.filter(c => c.nombre === nombre).map(c => c.id);
+const idDe = nombre => idsDe(nombre)[0];
+
+export function empezar(acciones) {
+  ({ salir, repintar } = acciones);
+  paso = 0; ronda = 0; vista = false;
+  document.body.classList.add('tutorial');
+}
+
+export function terminar() {
+  paso = -1;
+  globo?.remove(); foco?.remove();
+  globo = foco = datos = null;
+  if (typeof document !== 'undefined') document.body.classList.remove('tutorial');
+}
+
+export function avanzar() {
+  paso++;
+  vista = false;
+  ronda = datos?.p.historial.length ?? ronda;
+}
+
+// Solo se deja hacer lo que pide el paso.
+export function permite(a, v) {
+  const g = actual();
+  if (!g) return true;
+  if (a === 'ajustes' || a === 'inicio') return true;
+  if (g.en === 'cambiar') return a === 'cambiar' && idsDe(g.carta).includes(v);
+  if (g.en === 'confirmar') return a === 'confirmar';
+  if (g.en === 'jugar') return (a === 'elegir' && idsDe(g.carta).includes(v)) || a === 'jugar';
+  if (g.en === 'lider') return (a === 'elegir' && v === 'lider') || a === 'poder';
+  return a === g.en; // 'pasar' y 'seguir'
+}
+
+function cumplido({ p, resultado }) {
+  const g = actual();
+  if (g.en === 'cambiar' || g.en === 'jugar') return idsDe(g.carta).length <= (g.quedan ?? 0);
+  if (g.en === 'confirmar') return p.fase !== 'cambio';
+  if (g.en === 'lider') return p.jugadores[0].liderUsado;
+  if (g.en === 'pasar') return p.historial.length > ronda;
+  if (g.en === 'seguir') return !resultado;
+  return false;
+}
+
+// Se llama después de cada repintado.
+export function pintar(estado) {
+  if (!activo()) return;
+  datos = estado;
+  while (actual() && cumplido(estado)) avanzar();
+  mostrar();
+}
+
+// La ficha de una carta se abrió y se cerró: cuenta como vista.
+export function cerroFicha() {
+  if (actual()?.en !== 'ver' || !vista) return;
+  avanzar();
+  repintar();
+}
+export const abrioFicha = () => { vista = true; };
+
+function elementos(sel) {
+  const app = document.getElementById('app');
+  const g = actual();
+  if (sel === 'carta') return [...app.querySelectorAll('.mano .carta, .rejilla .carta')].filter(c => c.dataset.c === idDe(g.carta)).slice(0, 1);
+  const fila = sel.match(/^(mia|suya) (\w)$/);
+  if (fila) return [...app.querySelectorAll(`.fila[data-j="${fila[1] === 'mia' ? 0 : 1}"][data-f="${fila[2]}"]`)];
+  return [...app.querySelectorAll(sel)];
+}
+
+// El globo se pone donde no tape lo resaltado.
+function ubicar(cajas) {
+  const alto = globo.offsetHeight, H = innerHeight;
+  const tapa = y => cajas.reduce((s, c) => s + Math.max(0, Math.min(y + alto, c.bottom) - Math.max(y, c.top)), 0);
+  const sitios = [8, H - alto - 8, H * 0.22, H * 0.45, H * 0.62].map(y => Math.max(8, Math.min(y, H - alto - 8)));
+  globo.style.top = `${sitios.reduce((a, b) => (tapa(b) < tapa(a) ? b : a))}px`;
+}
+
+function mostrar() {
+  globo?.remove(); foco?.remove();
+  globo = foco = null;
+  document.querySelectorAll('.guia').forEach(e => e.classList.remove('guia'));
+  const g = actual();
+  if (!g || g.en === 'rival') return;
+  const resaltados = (g.foco ?? []).flatMap(elementos);
+  resaltados.forEach(e => e.classList.add('guia'));
+  resaltados[0]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  const cajas = resaltados.map(e => e.getBoundingClientRect());
+  // Al explicar se oscurece lo demás; al jugar no, para que se vea todo.
+  if (g.en === 'sig' && cajas.length) {
+    const [x1, y1] = [Math.min(...cajas.map(c => c.left)), Math.min(...cajas.map(c => c.top))];
+    const [x2, y2] = [Math.max(...cajas.map(c => c.right)), Math.max(...cajas.map(c => c.bottom))];
+    foco = Object.assign(document.createElement('div'), { className: 'tuto-foco' });
+    Object.assign(foco.style, { left: `${x1 - 3}px`, top: `${y1 - 3}px`, width: `${x2 - x1 + 6}px`, height: `${y2 - y1 + 6}px` });
+    document.body.append(foco);
+  }
+  globo = Object.assign(document.createElement('div'), { className: `tuto-globo${g.en === 'sig' && !cajas.length ? ' solo' : ''}` });
+  globo.setAttribute('role', 'dialog');
+  globo.innerHTML = `<h3>${g.t}</h3><p>${g.x}</p><div><button class="tuto-salir">Salir</button>
+    <small>${paso + 1} / ${GUION.length}</small>${g.en === 'sig' ? '<button class="tuto-sig">Siguiente</button>' : '<span></span>'}</div>`;
+  globo.querySelector('.tuto-salir').onclick = () => salir();
+  const sig = globo.querySelector('.tuto-sig');
+  if (sig) sig.onclick = () => { avanzar(); repintar(); };
+  document.body.append(globo);
+  if (!globo.classList.contains('solo')) ubicar(cajas);
+}
+
+// Pantalla final: las cartas y habilidades que no salieron en la práctica.
+const OTRAS = [
+  ['mitos', 'Máscara'], ['mitos', 'Vendaval'], ['mitos', 'El Hombre Caimán'], ['mitos', 'Chiva con Papayera'], ['mitos', 'La Papayera'], ['mitos', 'Duendes'],
+  ['mitos', 'El Silbón'], ['fiesta', 'El Cacique'], ['fiesta', 'El Gaitero'],
+];
+
+export function final() {
+  globo?.remove(); foco?.remove();
+  globo = foco = null;
+  const fichas = OTRAS.map(([f, nombre]) => {
+    const c = catalogo(f).find(x => x.nombre === nombre);
+    const clave = c.efecto || c.habilidad;
+    return `<li><div class="carta con-arte ${c.efecto ? 'especial' : ''}" data-c="mazo:${nombre}"><b>${c.efecto ? '✦' : c.fuerza}</b><img src="${dibujo(nombre)}" alt=""><span>${nombre}</span></div>
+      <p><em>${c.efecto ? nombre : c.habilidad}</em>${AYUDA[clave]}</p></li>`;
+  }).join('');
+  return `<div class="centro tuto-final"><h1>¡Ya sabes jugar!</h1>
+    <p>Te faltan estas cartas. Mantén presionada una para verla en grande.</p>
+    <ul>${fichas}</ul>
+    <button data-a="rapida">Jugar contra la IA</button>
+    <button class="ajustes" data-a="reglas">Ver todas las reglas</button>
+    <button class="volver" data-a="portada">← Menú</button></div>`;
+}

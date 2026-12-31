@@ -611,3 +611,24 @@ body[data-marco="legado"] .mano .carta { border: 3px solid #d4af37; }
 .transforma img + img { animation-name: caiman; }
 @keyframes hombre { 0% { opacity: 1; } 20%, 40% { transform: rotate(-6deg); } 30%, 50% { transform: rotate(6deg); } 70%, 100% { opacity: 0; transform: scale(1.3); filter: brightness(3); } }
 @keyframes caiman { 0%, 45% { opacity: 0; transform: scale(.5); } 75% { opacity: 1; transform: scale(1.15); } 100% { opacity: 1; transform: scale(1); } }
+
+/* Tutorial */
+.tuto-globo { position: fixed; left: 10px; right: 10px; z-index: 15; max-width: 420px; margin: 0 auto; padding: 10px 12px; background: #2c211af7; border: 2px solid var(--oro); border-radius: 14px; box-shadow: 0 10px 30px #000c; font-size: 13px; line-height: 1.35; }
+.tuto-globo.solo { top: 50%; translate: 0 -50%; text-align: center; }
+.tuto-globo h3 { font: bold 16px var(--titulo); color: #ffd58f; margin-bottom: 3px; }
+.tuto-globo div { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.tuto-globo small, .tuto-globo .tuto-salir { color: #b9a58c; }
+.tuto-globo button { padding: 6px 14px; min-width: 76px; }
+.tuto-globo span { min-width: 76px; }
+.tuto-globo .tuto-sig { background: #8a3b1c; border-color: var(--oro); }
+.tuto-foco { position: fixed; z-index: 14; border: 2px solid #ffd58f; border-radius: 10px; box-shadow: 0 0 0 200vmax #0009; pointer-events: none; }
+.tutorial .guia:not(.mano, .tablero, .rejilla, .marcador) { outline: 3px solid #ffd58f; outline-offset: 1px; animation: guia 1s ease-in-out infinite alternate; }
+@keyframes guia { from { box-shadow: 0 0 2px #ffd58f; } to { box-shadow: 0 0 18px 5px #ffb347; } }
+body:has(.carta.volando) .tuto-globo { opacity: 0; }
+.tutorial [data-a="volverBando"] { display: none; }
+.tuto-final ul { list-style: none; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.tuto-final li { display: flex; gap: 10px; align-items: center; text-align: left; }
+.tuto-final .carta { flex: 0 0 68px; min-height: 92px; }
+.tuto-final em { display: block; font: bold 15px var(--titulo); color: #ffd58f; }
+/* En horizontal va a un lado, para no tapar las cartas del centro de la mesa. */
+.horizontal .tuto-globo:not(.solo) { left: auto; right: 8px; width: 290px; font-size: 12px; }
