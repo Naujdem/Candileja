@@ -1,15 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
-import { crearMazo, LIDERES } from '../js/cartas.js';
+import { existsSync, readFileSync } from 'node:fs';
+import { catalogo, FACCIONES, LIDERES } from '../js/cartas.js';
 import { dibujo } from '../js/arte.js';
 
-test('todas las cartas tienen su dibujo', () => {
-  for (const c of [...crearMazo('mitos', 'm'), ...crearMazo('fiesta', 'f')]) {
-    assert.ok(dibujo(c.nombre) && existsSync(dibujo(c.nombre)), c.nombre);
-  }
+const sw = readFileSync('sw.js', 'utf8');
+const revisar = n => assert.ok(dibujo(n) && existsSync(dibujo(n)) && sw.includes(`'${dibujo(n)}'`), n);
+
+test('todas las cartas tienen su dibujo, guardado para jugar sin datos', () => {
+  for (const f of Object.keys(FACCIONES)) catalogo(f).forEach(c => revisar(c.nombre));
 });
 
-test('los líderes tienen su dibujo (nuevas facciones: pendiente)', () => {
-  for (const n of Object.keys(LIDERES).filter(n => ['mitos', 'fiesta'].includes(LIDERES[n].faccion))) assert.ok(dibujo(n) && existsSync(dibujo(n)), n);
+test('todos los líderes tienen su dibujo', () => {
+  Object.keys(LIDERES).forEach(revisar);
 });
