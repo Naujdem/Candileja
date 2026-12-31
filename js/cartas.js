@@ -134,7 +134,7 @@ export const AYUDA = {
   veranillo: 'Quita todos los climas.',
   chiva: 'Duplica la fuerza de una fila tuya.',
   candelazo: 'Destruye la unidad más fuerte de la mesa (todas si empatan).',
-  mascara: 'Devuelve a tu mano una unidad tuya de la mesa.',
+  mascara: 'Señuelo: ocupa el puesto de una unidad tuya de la mesa y la devuelve a tu mano.',
 };
 
 export const FACCIONES = {

@@ -24,7 +24,7 @@ export const REGLAS = [
   tema('Cartas especiales', [
     '<b>Chiva con Papayera:</b> duplica una fila tuya.',
     '<b>Candelazo:</b> destruye la unidad más fuerte de la mesa (todas si empatan).',
-    '<b>Máscara:</b> recoge una unidad tuya de la mesa a la mano.',
+    '<b>Máscara:</b> ocupa el puesto de una unidad tuya de la mesa y la devuelve a tu mano.',
   ]),
   tema('Habilidades', [
     '<b>Héroe:</b> no la afecta nada.',

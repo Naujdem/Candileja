@@ -100,6 +100,7 @@ const mejor = lista => [...lista].sort((a, b) => b.fuerza - a.fuerza)[0];
 
 // Fuerza real de una carta en la mesa: clima, luego vínculo, moral y chiva.
 export function fuerzaDe(p, l, fila, c) {
+  if (c.senuelo) return 0; // la Máscara en la mesa no suma ni recibe bonos
   if (esHeroe(c)) return c.fuerza;
   const enFila = mesaDe(p, l).filas[fila];
   let f = c.habilidad !== 'Aclimatada' && climasDe(p, l).includes(fila) ? Math.min(c.fuerza, 1) : c.fuerza;
@@ -130,7 +131,7 @@ function poner(p, l, fila, c, j) {
 
 // Destruye las unidades más fuertes (nunca héroes) entre las candidatas.
 function quemar(p, candidatas) {
-  const vivas = candidatas.filter(x => !esHeroe(x.c));
+  const vivas = candidatas.filter(x => !esHeroe(x.c) && !x.c.senuelo);
   const max = Math.max(...vivas.map(x => x.f));
   for (const { c, fila, l } of vivas.filter(x => x.f === max)) {
     const mesa = mesaDe(p, l), dueno = duenoDe(p, l, c);
@@ -311,7 +312,14 @@ export function aplicar(p, j, id, jugada) {
   if (c.efecto === 'candelazo') quemar(p, (p.lados ? alcance(p, jugada.rival) : [0, 1]).flatMap(x => enMesa(p, x)));
   if (c.efecto === 'mascara') {
     p.marca = { mascara: jugada.objetivo };
-    for (const f of FILAS) jug.mano.push(...sacar(mesaDe(p, l).filas[f], x => x.id === jugada.objetivo));
+    for (const f of FILAS) {
+      const fila = mesaDe(p, l).filas[f], i = fila.findIndex(x => x.id === jugada.objetivo);
+      if (i < 0) continue;
+      // Señuelo: la Máscara ocupa el puesto de la carta recogida hasta que acabe la ronda.
+      const senuelo = { id: `${c.id}-s`, nombre: c.nombre, fuerza: 0, filas: [f], habilidad: '', ficha: true, senuelo: true };
+      jug.mano.push(...fila.splice(i, 1, senuelo));
+      if (p.lados) p.de[senuelo.id] = j;
+    }
   }
   jug.descarte.push(c);
 }
@@ -384,7 +392,7 @@ function cerrarRonda(p) {
     const guardadas = [];
     if (sigue) for (const j of miembros(p, l)) {
       if (p.jugadores[j].faccion !== 'mitos') continue;
-      const suyas = unidades.filter(x => duenoDe(p, l, x.c) === p.jugadores[j]);
+      const suyas = unidades.filter(x => !x.c.senuelo && duenoDe(p, l, x.c) === p.jugadores[j]);
       if (suyas.length) guardadas.push(suyas[Math.floor(p.azar() * suyas.length)]);
     }
     const salen = unidades.filter(x => !guardadas.includes(x));

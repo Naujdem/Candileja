@@ -118,6 +118,7 @@ function especiales(ronda, marca) {
       capa(c, 'sello aparicion', '👻', espera);
     }
     if (otraRonda) continue;
+    for (const c of cartas) if (!foto.fuerzas.has(c.dataset.c) && c.dataset.c.endsWith('-s')) c.classList.add('senuelo');
     const clima = fila.classList.contains('clima');
     if (!foto.climas.has(clave) && clima) capa(fila, 'llega-clima');
     if (foto.climas.has(clave) && !clima) capa(fila, 'sol', '☀');
@@ -242,6 +243,11 @@ export function animar(ronda, viendo, empieza, marca) {
       copia.removeAttribute('data-c');
       copia.classList.remove('nueva', 'elegida');
       copia.classList.add('fantasma', marca?.mascara === id ? 'enmascarada' : barrida || enMano ? 'sale' : 'quemada');
+      // La recogida baja hasta tu mano; la del rival sube hacia la suya.
+      const mano = app.querySelector('.mano')?.getBoundingClientRect();
+      const destino = enMano?.getBoundingClientRect() ?? (j === String(viendo) ? mano : null);
+      copia.style.setProperty('--dx', `${destino ? destino.left + destino.width / 2 - caja.left - caja.width / 2 : 0}px`);
+      copia.style.setProperty('--dy', `${destino ? destino.top + destino.height / 2 - caja.top - caja.height / 2 : -caja.top - caja.height}px`);
       Object.assign(copia.style, { left: `${caja.left}px`, top: `${caja.top}px`, width: `${caja.width}px`, height: `${caja.height}px` });
       copia.style.margin = '0';
       fila.querySelector('.mesa').append(copia);
