@@ -491,7 +491,8 @@ function destinos(c) {
     const jugadas = lista.filter(o => {
       if (o.objetivo) return j === viendo && p.jugadores[j].filas[f].some(x => x.id === o.objetivo);
       if (o.fila) return o.fila === f && j === (espia ? 1 - viendo : viendo);
-      return true; // climas y candelazo: en cualquier parte del tablero
+      if (CLIMAS[c.efecto]) return f === CLIMAS[c.efecto]; // cada clima, en su fila (de los dos lados)
+      return true; // veranillo y candelazo: en cualquier parte del tablero
     });
     el.classList.add('destino', jugadas.length ? 'si' : 'no');
     el.dataset.senal = jugadas.length ? 'Aquí sí' : miTurno ? 'Aquí no' : 'Espera tu turno';
