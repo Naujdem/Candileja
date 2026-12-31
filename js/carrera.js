@@ -60,30 +60,41 @@ export function premiosDe(faccion, i) {
 export const cartasGanadas = (faccion, duelos = progreso()[faccion] ?? 0) =>
   Array.from({ length: duelos }, (_, i) => premiosDe(faccion, i)).flat();
 
-export function progreso() {
-  try { return JSON.parse(localStorage.getItem('carrera')) ?? {}; } catch { return {}; }
+export function progreso(clave = 'carrera') {
+  try { return JSON.parse(localStorage.getItem(clave)) ?? {}; } catch { return {}; }
 }
-export function ganarDuelo(faccion, i) {
-  const todo = progreso();
+export function ganarDuelo(faccion, i, clave = 'carrera') {
+  const todo = progreso(clave);
   todo[faccion] = Math.max(todo[faccion] ?? 0, i + 1);
-  try { localStorage.setItem('carrera', JSON.stringify(todo)); } catch {}
+  try { localStorage.setItem(clave, JSON.stringify(todo)); } catch {}
 }
+
+// Modo Leyenda: la misma ruta, con mazos completos e IA Difícil. Se abre al terminarla.
+export const leyendaAbierta = f => (progreso()[f] ?? 0) > FINAL;
+export const dueloLeyenda = i => ({ ...dueloDe(i), nivel: 'dificil', lider: true, ...(i < FINAL && i % 5 === 0 ? { regla: 'Mazos completos y rival con líder' } : {}) });
+// Premio: el marco de cada territorio al vencer a su jefe, y el propio al ganar la final.
+export const marcoDe = (f, i) => i === FINAL ? f : i % 5 === 4 ? territorioDe(f, i) : null;
+export const marcos = () => new Set(ORDEN.flatMap(f => Array.from({ length: progreso('leyenda')[f] ?? 0 }, (_, i) => marcoDe(f, i))).filter(Boolean));
+export const marcoPuesto = () => { try { return localStorage.getItem('marco') ?? ''; } catch { return ''; } };
+export function ponerMarco(f) { try { localStorage.setItem('marco', f); } catch {} }
 
 // Código de progreso: versión, duelos ganados por facción (en ORDEN) y un número de control.
 const control = ns => ns.reduce((s, n, k) => (s + (n + 1) * (k + 3) * 7) % 97, 0);
 export function exportar() {
-  const ns = ORDEN.map(f => progreso()[f] ?? 0);
+  const ns = ['carrera', 'leyenda'].flatMap(k => ORDEN.map(f => progreso(k)[f] ?? 0));
   return `C1-${ns.join('-')}-${control(ns)}`;
 }
 // Suma el progreso del código al que ya hay: nunca borra duelos ganados.
 export function importar(codigo) {
-  const m = /^C1((?:-\d{1,2}){5})-(\d{1,2})$/.exec(String(codigo).trim().toUpperCase());
+  const m = /^C1((?:-\d{1,2}){5}(?:(?:-\d{1,2}){5})?)-(\d{1,2})$/.exec(String(codigo).trim().toUpperCase());
   if (!m) return false;
   const ns = m[1].slice(1).split('-').map(Number);
   if (ns.some(n => n > FINAL + 1) || control(ns) !== Number(m[2])) return false;
-  const todo = progreso();
-  ORDEN.forEach((f, k) => { todo[f] = Math.max(todo[f] ?? 0, ns[k]); });
-  try { localStorage.setItem('carrera', JSON.stringify(todo)); } catch { return false; }
+  for (const [clave, desde] of [['carrera', 0], ['leyenda', 5]]) {
+    const todo = progreso(clave);
+    ORDEN.forEach((f, k) => { todo[f] = Math.max(todo[f] ?? 0, ns[desde + k] ?? 0); });
+    try { localStorage.setItem(clave, JSON.stringify(todo)); } catch { return false; }
+  }
   return true;
 }
 
@@ -140,21 +151,24 @@ const boton = (a, v, titulo, detalle, cerrado = false) =>
 
 export const menuCarrera = () => '<button data-a="album" data-v="mitos">📖 Álbum de estampitas</button><h2>Elige tu facción</h2>' + ORDEN.map(f =>
   boton('carreraVer', f, FACCIONES[f].nombre, `${progreso()[f] ?? 0} de 21 duelos`)).join('') +
+  (marcos().size ? '<h2>Marco de tus cartas</h2>' + ['', ...marcos()].map(f => `<button data-a="marco" data-v="${f}">${marcoPuesto() === f ? '✓ ' : ''}${f ? TERRITORIO[f] : 'Sin marco'}</button>`).join('') : '') +
   `<h2>Guardar mi progreso</h2><p>Copia este código para pasar tu carrera a otro celular.</p>
   <input readonly value="${exportar()}" aria-label="Tu código"><button data-a="copiarProgreso">Copiar código</button>
   <input id="progreso" placeholder="Pega aquí un código" aria-label="Código para importar" autocapitalize="characters" autocomplete="off"><button data-a="importarProgreso">Importar</button>
   <p id="avisoProgreso" role="status"></p>`;
 
-export function mapaCarrera(faccion) {
-  const ganados = progreso()[faccion] ?? 0;
+export function mapaCarrera(faccion, leyenda = false) {
+  const ganados = progreso(leyenda ? 'leyenda' : 'carrera')[faccion] ?? 0;
+  const premio = i => !leyenda ? premioTexto(faccion, i) : marcoDe(faccion, i) ? 'marco de ' + TERRITORIO[marcoDe(faccion, i)] : 'solo el reto';
   const fila = i => {
-    const d = dueloDe(i), ganado = i < ganados;
-    return boton('carreraDuelo', `${faccion}:${i}`, `${ganado ? '🕯️ ' : ''}${i === FINAL ? '' : (i % 5 + 1) + '. '}${d.nombre}`,
-      `${d.regla}<br>${ganado ? 'Ganado' : 'Premio'}: ${premioTexto(faccion, i)}`, i > ganados);
+    const d = (leyenda ? dueloLeyenda : dueloDe)(i), ganado = i < ganados;
+    return boton('carreraDuelo', `${faccion}:${i}${leyenda ? ':L' : ''}`, `${ganado ? '🕯️ ' : ''}${i === FINAL ? '' : (i % 5 + 1) + '. '}${d.nombre}`,
+      `${d.regla}<br>${ganado ? 'Ganado' : 'Premio'}: ${premio(i)}`, i > ganados);
   };
   const actual = Math.min(Math.floor(ganados / 5), 4);
   // El territorio en curso va arriba; los ya ganados quedan debajo para repetirlos.
-  return (ganados > FINAL ? '<p>¡Ruta completa! El país vuelve a tener luz.</p>' : `<p>Velas recuperadas: ${actual} de 4</p>`) +
+  const cambio = !leyendaAbierta(faccion) ? '' : leyenda ? boton('carreraVer', faccion, 'Volver a la ruta normal', '') : boton('carreraVer', faccion + ':L', '🔥 Modo Leyenda', 'Mazos completos, IA Difícil y marcos de premio');
+  return cambio + (ganados > FINAL ? '<p>¡Ruta completa! El país vuelve a tener luz.</p>' : `<p>Velas recuperadas: ${actual} de 4</p>`) +
     Array.from({ length: actual + 1 }, (_, k) => actual - k).map(t => t === 4 ? '<h2>La final</h2>' + fila(FINAL)
       : `<h2>${TERRITORIO[territorioDe(faccion, t * 5)]}</h2><p>Contra ${FACCIONES[territorioDe(faccion, t * 5)].nombre}</p>` +
         [0, 1, 2, 3, 4].map(d => fila(t * 5 + d)).join('')).join('');

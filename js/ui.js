@@ -20,7 +20,7 @@ import { crearMesa } from './grupo-red.js';
 import { aplicarAccion } from './red.js';
 import { enTorneo, salirTorneo, menuTorneoRed, accionTorneo, terminarDuelo, volverDuelo, torneoEnCurso, refrescarTorneo, reenlazado } from './torneo-red.js';
 import { CUPOS, crearTorneo, anotarDuelo, miCruce, nombreRonda } from './torneo.js';
-import { dueloDe, territorioDe, mazoCarrera, cartasGanadas, progreso, ganarDuelo, menuCarrera, mapaCarrera, album, estampa, cartasDeJefes, premioTexto, exportar, importar } from './carrera.js';
+import { dueloDe, territorioDe, mazoCarrera, cartasGanadas, progreso, ganarDuelo, menuCarrera, mapaCarrera, album, estampa, cartasDeJefes, premioTexto, exportar, importar, dueloLeyenda, marcoDe, marcoPuesto, ponerMarco, TERRITORIO } from './carrera.js';
 import { iniciarVista, abrirAjustes, enPausa, mostrar } from './vista.js';
 
 const velas = n => `<span class="velas" role="img" aria-label="Vidas: ${n} de 2">${[0, 1].map(i => `<i class="${i < n ? '' : 'apagada'}"></i>`).join('')}</span>`;
@@ -157,15 +157,16 @@ const tarjeta = (a, texto, sub, dib, clase = '') => `<button class="tarjeta ${cl
 const pantalla = (titulo, cuerpo, atras) => { app.innerHTML = `<div class="centro menu"><h2>${titulo}</h2>${cuerpo}${atras ? `<button class="volver" data-a="${atras}">← Volver</button>` : ''}</div>`; };
 
 let carrera = null; // duelo de carrera en juego: { faccion, i, nivel }
-const verMapa = f => { carrera = p = null; clearTimeout(reloj); pantalla('Modo carrera', mapaCarrera(f), 'carrera'); };
-function dueloCarrera(f, i) {
-  const d = dueloDe(i), facciones = [f, territorioDe(f, i)];
+const verMapa = (f, leyenda) => { carrera = p = null; clearTimeout(reloj); pantalla(leyenda ? 'Modo Leyenda' : 'Modo carrera', mapaCarrera(f, leyenda), 'carrera'); };
+document.body.dataset.marco = marcoPuesto();
+function dueloCarrera(f, i, leyenda = false) {
+  const d = (leyenda ? dueloLeyenda : dueloDe)(i), facciones = [f, territorioDe(f, i)];
   clearTimeout(reloj);
-  carrera = { faccion: f, i, nivel: d.nivel };
+  carrera = { faccion: f, i, nivel: d.nivel, leyenda };
   contraIA = true; torneo = null;
   aviso = resultado = elegida = null;
   ultima = '';
-  p = crearPartida(facciones, Math.random, [mazoCarrera(f, 0, [...cartasGanadas(f), ...cartasDeJefes(f)]), d.jefe ? {} : mazoCarrera(facciones[1], d.extra)]);
+  p = crearPartida(facciones, Math.random, leyenda ? [{}, {}] : [mazoCarrera(f, 0, [...cartasGanadas(f), ...cartasDeJefes(f)]), d.jefe ? {} : mazoCarrera(facciones[1], d.extra)]);
   elegirLider(p, 0, liderGuardado(f));
   if (!d.lider) p.jugadores[IA].liderUsado = true;
   if (d.sinLider) p.jugadores[0].liderUsado = true;
@@ -769,7 +770,7 @@ function pintar() {
   }
   if (p.fase === 'fin') {
     app.innerHTML = `<div class="centro resultado final">${emblema(tonoDe(p.ganador))}<h1>${p.ganador === null ? 'Empate' : p.modo ? gana(p.ganador) : rival() !== null ? (p.ganador === rival() ? 'Gana ' + nombreRival() : '¡Ganaste!') : 'Gana ' + p.jugadores[p.ganador].nombre}</h1>
-      ${resumen()}${carrera ? `${p.ganador === 0 && carrera.i >= (progreso()[carrera.faccion] ?? 0) ? `<p>Ganaste: ${premioTexto(carrera.faccion, carrera.i)}</p>` : ''}<button data-a="seguirCarrera">${p.ganador === 0 ? 'Ver el territorio' : 'Repetir duelo'}</button><button class="ajustes" data-a="inicio">Salir</button>` : enTorneo() ? `<button data-a="seguirTR">${p.ganador === null ? 'Empate: repetir duelo' : 'Ver el cuadro'}</button>` : torneo ? `<button data-a="seguirTorneo">${p.ganador === null ? 'Empate: repetir duelo' : 'Ver el cuadro'}</button>` : mesa ? `${mesa.invitado ? '' : '<button data-a="gEmpezar">Jugar otra vez</button>'}<button class="ajustes" data-a="inicio">Salir</button>` : sesion ? '<button data-a="revancha">Jugar otra vez</button><button class="ajustes" data-a="inicio">Salir</button>' : '<button data-a="inicio">Jugar otra vez</button>'}</div>`;
+      ${resumen()}${carrera ? `${p.ganador === 0 && carrera.i >= (progreso(carrera.leyenda ? 'leyenda' : 'carrera')[carrera.faccion] ?? 0) && (!carrera.leyenda || marcoDe(carrera.faccion, carrera.i)) ? `<p>Ganaste: ${carrera.leyenda ? 'marco de ' + TERRITORIO[marcoDe(carrera.faccion, carrera.i)] : premioTexto(carrera.faccion, carrera.i)}</p>` : ''}<button data-a="seguirCarrera">${p.ganador === 0 ? 'Ver el territorio' : 'Repetir duelo'}</button><button class="ajustes" data-a="inicio">Salir</button>` : enTorneo() ? `<button data-a="seguirTR">${p.ganador === null ? 'Empate: repetir duelo' : 'Ver el cuadro'}</button>` : torneo ? `<button data-a="seguirTorneo">${p.ganador === null ? 'Empate: repetir duelo' : 'Ver el cuadro'}</button>` : mesa ? `${mesa.invitado ? '' : '<button data-a="gEmpezar">Jugar otra vez</button>'}<button class="ajustes" data-a="inicio">Salir</button>` : sesion ? '<button data-a="revancha">Jugar otra vez</button><button class="ajustes" data-a="inicio">Salir</button>' : '<button data-a="inicio">Jugar otra vez</button>'}</div>`;
     return;
   }
   const yo = p.jugadores[viendo];
@@ -919,7 +920,8 @@ app.addEventListener('click', e => {
     if (volver) Object.assign(volver.dataset, { a: 'album', v: tab });
     return;
   }
-  if (a === 'carreraVer') return verMapa(v);
+  if (a === 'carreraVer') { const [f, l] = v.split(':'); return verMapa(f, !!l); }
+  if (a === 'marco') { ponerMarco(v); document.body.dataset.marco = v; return pantalla('Modo carrera', menuCarrera(), 'solo'); }
   if (a === 'copiarProgreso') {
     const aviso = app.querySelector('#avisoProgreso');
     return navigator.clipboard?.writeText(exportar()).then(() => { aviso.textContent = 'Código copiado.'; }, () => { aviso.textContent = 'No se pudo copiar: mantén presionado el código.'; });
@@ -930,11 +932,11 @@ app.addEventListener('click', e => {
     app.querySelector('#avisoProgreso').textContent = 'Progreso importado.';
     return;
   }
-  if (a === 'carreraDuelo') { const [f, i] = v.split(':'); return dueloCarrera(f, Number(i)); }
+  if (a === 'carreraDuelo') { const [f, i, l] = v.split(':'); return dueloCarrera(f, Number(i), !!l); }
   if (a === 'seguirCarrera') {
-    if (p.ganador !== 0) return dueloCarrera(carrera.faccion, carrera.i);
-    ganarDuelo(carrera.faccion, carrera.i);
-    return verMapa(carrera.faccion);
+    if (p.ganador !== 0) return dueloCarrera(carrera.faccion, carrera.i, carrera.leyenda);
+    ganarDuelo(carrera.faccion, carrera.i, carrera.leyenda ? 'leyenda' : 'carrera');
+    return verMapa(carrera.faccion, carrera.leyenda);
   }
   if (a === 'rapidaIA') return elegirBando('ia');
   if (a === 'modos') { personas = 1; return menuModos(); }
@@ -981,7 +983,7 @@ app.addEventListener('click', e => {
   if (a === 'marcar') return marcar(v);
   if (a === 'azar') return marcarAlAzar();
   // Se eligió la facción por error: la partida aún no empieza, se vuelve a escoger.
-  if (a === 'volverBando') return carrera ? verMapa(carrera.faccion) : enTorneo() ? volverDuelo() : p.modo ? configGrupo() : torneo ? cuadro() : elegirBando(contraIA ? 'ia' : 'dos', p.jugadores[viendo].faccion);
+  if (a === 'volverBando') return carrera ? verMapa(carrera.faccion, carrera.leyenda) : enTorneo() ? volverDuelo() : p.modo ? configGrupo() : torneo ? cuadro() : elegirBando(contraIA ? 'ia' : 'dos', p.jugadores[viendo].faccion);
   if (a === 'otraFaccion') { sesion.retirar(); return elegirFaccion(v); }
   if (a === 'faccionRed') {
     app.innerHTML = `<div class="centro"><h2>Esperando a tu amigo…</h2><div class="par"><button class="volver" data-a="otraFaccion" data-v="${v}">← Volver</button><button class="ajustes" data-a="inicio">Salir</button></div></div>`;
