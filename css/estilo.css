@@ -289,3 +289,7 @@ html:has(.juego), body:has(.juego) { overflow: hidden; overscroll-behavior: none
 /* Al escoger una carta para revivir o recoger, la lista toma el lugar del recuadro. */
 .juego:has(.opciones [data-a="jugar"]) .aviso { display: none; }
 .botones .opciones:has([data-a="jugar"])::before { content: 'Escoge una opción'; text-align: center; font: bold 14px var(--titulo); color: #ffd58f; }
+
+/* Iconos de fila dentro de las cartas y en los textos */
+.carta small .icono { width: 14px; height: 14px; margin: 0 1px; vertical-align: -3px; fill: #7a3118; }
+.ficha .icono, .armar .resumen .icono { width: 15px; height: 15px; margin: 0; vertical-align: -2px; }
