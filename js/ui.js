@@ -166,8 +166,16 @@ let charla = null; // diálogo con un jefe: { lineas, k, faccion, seguir }
 
 const tutorialOfrecido = () => { try { return !!localStorage.getItem('tutorialCarrera'); } catch { return true; } };
 const marcarTutorial = () => { try { localStorage.setItem('tutorialCarrera', '1'); } catch {} };
+const introVista = () => { try { return !!localStorage.getItem('introCarrera'); } catch { return true; } };
+// De qué trata el modo carrera: sale la primera vez y se puede volver a ver desde su menú.
+function intro() {
+  try { localStorage.setItem('introCarrera', '1'); } catch {}
+  pantalla('Las velas apagadas', `<p>El país se quedó a oscuras y cada territorio guarda una vela.</p>
+    <ul style="text-align:left;max-width:320px;line-height:1.5"><li>Elige una facción y recorre los otros cuatro territorios.</li><li>En cada uno hay 5 duelos, y el último es contra el jefe.</li><li>Empiezas con un mazo recortado y ganas cartas y estampitas.</li><li>Si pierdes, repites sin castigo.</li><li>Al final te enfrentas a tu reflejo.</li></ul>
+    <button data-a="seguirIntro">Continuar</button>`, 'solo');
+}
 const ofrecerTutorial = f => pantalla('Antes de salir',
-  '<p>El país se quedó a oscuras y cada territorio guarda una vela. ¿Quieres practicar primero?</p>' +
+  '<p>¿Quieres practicar antes del primer duelo?</p>' +
   `<button data-a="tutorialCarrera" data-v="${f}">Jugar el tutorial</button><button class="ajustes" data-a="omitirTutorial" data-v="${f}">Omitir</button>`, 'carrera');
 
 // Diálogo de un jefe, línea por línea; al terminar o saltarlo se llama 'seguir'.
@@ -992,7 +1000,9 @@ app.addEventListener('click', e => {
   }
   if (a === 'rapida') return elegirDificultad();
   if (a === 'solo') return menuSolo();
-  if (a === 'carrera') { tutorialDe = null; carrera = null; return pantalla('Modo carrera', menuCarrera(), 'solo'); }
+  if (a === 'carrera') { tutorialDe = null; carrera = null; return introVista() ? pantalla('Modo carrera', menuCarrera(), 'solo') : intro(); }
+  if (a === 'intro') return intro();
+  if (a === 'seguirIntro') return pantalla('Modo carrera', menuCarrera(), 'solo');
   if (a === 'album') return pantalla('Álbum', album(v), 'carrera');
   if (a === 'estampa') {
     const [tab, nombre] = v.split('|');

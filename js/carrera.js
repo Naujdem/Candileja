@@ -149,7 +149,7 @@ export function estampa(tab, nombre) {
 const boton = (a, v, titulo, detalle, cerrado = false) =>
   `<button class="tarjeta" data-a="${a}" data-v="${v}" ${cerrado ? 'disabled style="opacity:.45"' : ''}><span>${titulo}<small>${detalle}</small></span></button>`;
 
-export const menuCarrera = () => '<button data-a="album" data-v="mitos">📖 Álbum de estampitas</button><button data-a="logros">🏅 Logros</button><h2>Elige tu facción</h2>' + ORDEN.map(f =>
+export const menuCarrera = () => '<button data-a="album" data-v="mitos">📖 Álbum de estampitas</button><button data-a="logros">🏅 Logros</button><button data-a="intro">❓ ¿De qué trata?</button><h2>Elige tu facción</h2>' + ORDEN.map(f =>
   boton('carreraVer', f, FACCIONES[f].nombre, `${progreso()[f] ?? 0} de 21 duelos`)).join('') +
   (marcos().size ? '<h2>Marco de tus cartas</h2>' + ['', ...marcos()].map(f => `<button data-a="marco" data-v="${f}">${marcoPuesto() === f ? '✓ ' : ''}${f ? TERRITORIO[f] : 'Sin marco'}</button>`).join('') : '') +
   `<h2>Guardar mi progreso</h2><p>Copia este código para pasar tu carrera a otro celular.</p>
