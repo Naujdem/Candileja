@@ -20,6 +20,7 @@ import { crearMesa } from './grupo-red.js';
 import { aplicarAccion } from './red.js';
 import { enTorneo, salirTorneo, menuTorneoRed, accionTorneo, terminarDuelo, volverDuelo, torneoEnCurso, refrescarTorneo, reenlazado } from './torneo-red.js';
 import { CUPOS, crearTorneo, anotarDuelo, miCruce, nombreRonda } from './torneo.js';
+import { DUELOS, territorioDe, mazoCarrera, ganarDuelo, menuCarrera, mapaCarrera } from './carrera.js';
 import { iniciarVista, abrirAjustes, enPausa, mostrar } from './vista.js';
 
 const velas = n => `<span class="velas" role="img" aria-label="Vidas: ${n} de 2">${[0, 1].map(i => `<i class="${i < n ? '' : 'apagada'}"></i>`).join('')}</span>`;
@@ -88,7 +89,7 @@ function inicio() {
   enlazando = false;
   salirTorneo();
   redTorneo = null;
-  sesion = canal = torneo = mesa = lobby = null;
+  sesion = canal = torneo = mesa = lobby = carrera = null;
   enAmigos = ocupado = false;
   invitar(null);
   portada();
@@ -104,7 +105,7 @@ function portada() {
       ${tarjeta('multijugador', 'Multijugador', 'Con otras personas', 'personas')}
       ${tarjeta('reglas', 'Cómo jugar', 'Las reglas en un minuto', 'vela')}
       <div class="pie"><button class="ajustes" data-a="mazo">${dibujoMenu('cartas')} Armar mazo</button><button class="ajustes" data-a="ajustes">${dibujoMenu('ajustes')} Ajustes</button></div>
-      <small>Versión 41</small>
+      <small>Versión 42</small>
     </div>`;
 }
 
@@ -155,9 +156,29 @@ const boton = (a, texto, sub = '', clase = '') => `<button class="${clase}" data
 const tarjeta = (a, texto, sub, dib, clase = '') => `<button class="tarjeta ${clase}" data-a="${a}">${dibujoMenu(dib)}<span>${texto}<small>${sub}</small></span></button>`;
 const pantalla = (titulo, cuerpo, atras) => { app.innerHTML = `<div class="centro menu"><h2>${titulo}</h2>${cuerpo}${atras ? `<button class="volver" data-a="${atras}">← Volver</button>` : ''}</div>`; };
 
+let carrera = null; // duelo de carrera en juego: { faccion, i, nivel }
+const verMapa = f => { carrera = p = null; clearTimeout(reloj); pantalla('Modo carrera', mapaCarrera(f), 'carrera'); };
+function dueloCarrera(f, i) {
+  const d = DUELOS[i], facciones = [f, territorioDe(f)];
+  clearTimeout(reloj);
+  carrera = { faccion: f, i, nivel: d.nivel };
+  contraIA = true; torneo = null;
+  aviso = resultado = elegida = null;
+  ultima = '';
+  p = crearPartida(facciones, Math.random, [mazoCarrera(f), d.jefe ? {} : mazoCarrera(facciones[1], d.extra)]);
+  elegirLider(p, 0, liderGuardado(f));
+  if (!d.lider) p.jugadores[IA].liderUsado = true;
+  if (d.sinLider) p.jugadores[0].liderUsado = true;
+  if (d.cortas) p.jugadores.forEach(j => j.mazo.push(...j.mano.splice(8)));
+  [p.jugadores[0].nombre, p.jugadores[IA].nombre] = ['Tú', 'La IA'];
+  cambiarIA(p, IA);
+  viendo = 0;
+  pintar();
+}
+
 function menuSolo() {
-  torneo = null;
-  pantalla('Un solo jugador', tarjeta('rapidaIA', 'Partida rápida', 'Jugador vs IA', 'rayo', 'principal') + tarjeta('modos', 'Modos de juego', 'Torneo y partidas en grupo', 'copa'), 'rapida');
+  torneo = carrera = null;
+  pantalla('Un solo jugador', tarjeta('rapidaIA', 'Partida rápida', 'Jugador vs IA', 'rayo', 'principal') + tarjeta('carrera', 'Modo carrera', 'Recupera las velas apagadas', 'vela') + tarjeta('modos', 'Modos de juego', 'Torneo y partidas en grupo', 'copa'), 'rapida');
 }
 
 function menuLocal() {
@@ -441,6 +462,7 @@ function elegirBando(modo, marcada) {
 }
 
 function nueva(v, duelistas) {
+  carrera = null;
   const [modo, faccion] = v.split(':');
   clearTimeout(reloj);
   contraIA = modo === 'ia';
@@ -576,7 +598,7 @@ function turnoIA() {
     if (enPausa() || document.querySelector('.cartel-ronda, .destello-lider, .fx')) return turnoIA(); // la IA espera a los letreros y animaciones
     const antes = p.historial.length, cartasAntes = enTablero();
     const quien = p.turno;
-    const jugada = p.modo ? jugarIAGrupo(p, quien, nivel === 'dificil') : nivel === 'dificil' ? jugarDificil(p, IA) : jugarIA(p, IA);
+    const jugada = p.modo ? jugarIAGrupo(p, quien, nivel === 'dificil') : (carrera?.nivel ?? nivel) === 'dificil' ? jugarDificil(p, IA) : jugarIA(p, IA);
     if (!jugada) return;
     if (p.modo && quien !== viendo) mira = quien; // se muestra la mesa de quien acaba de jugar
     if (jugada.paso) sonar('pasar');
@@ -747,7 +769,7 @@ function pintar() {
   }
   if (p.fase === 'fin') {
     app.innerHTML = `<div class="centro resultado final">${emblema(tonoDe(p.ganador))}<h1>${p.ganador === null ? 'Empate' : p.modo ? gana(p.ganador) : rival() !== null ? (p.ganador === rival() ? 'Gana ' + nombreRival() : '¡Ganaste!') : 'Gana ' + p.jugadores[p.ganador].nombre}</h1>
-      ${resumen()}${enTorneo() ? `<button data-a="seguirTR">${p.ganador === null ? 'Empate: repetir duelo' : 'Ver el cuadro'}</button>` : torneo ? `<button data-a="seguirTorneo">${p.ganador === null ? 'Empate: repetir duelo' : 'Ver el cuadro'}</button>` : mesa ? `${mesa.invitado ? '' : '<button data-a="gEmpezar">Jugar otra vez</button>'}<button class="ajustes" data-a="inicio">Salir</button>` : sesion ? '<button data-a="revancha">Jugar otra vez</button><button class="ajustes" data-a="inicio">Salir</button>' : '<button data-a="inicio">Jugar otra vez</button>'}</div>`;
+      ${resumen()}${carrera ? `<button data-a="seguirCarrera">${p.ganador === 0 ? 'Ver el territorio' : 'Repetir duelo'}</button><button class="ajustes" data-a="inicio">Salir</button>` : enTorneo() ? `<button data-a="seguirTR">${p.ganador === null ? 'Empate: repetir duelo' : 'Ver el cuadro'}</button>` : torneo ? `<button data-a="seguirTorneo">${p.ganador === null ? 'Empate: repetir duelo' : 'Ver el cuadro'}</button>` : mesa ? `${mesa.invitado ? '' : '<button data-a="gEmpezar">Jugar otra vez</button>'}<button class="ajustes" data-a="inicio">Salir</button>` : sesion ? '<button data-a="revancha">Jugar otra vez</button><button class="ajustes" data-a="inicio">Salir</button>' : '<button data-a="inicio">Jugar otra vez</button>'}</div>`;
     return;
   }
   const yo = p.jugadores[viendo];
@@ -887,6 +909,14 @@ app.addEventListener('click', e => {
   if (a === 'reglas') return pantalla('Cómo jugar', REGLAS, 'portada');
   if (a === 'rapida') return elegirDificultad();
   if (a === 'solo') return menuSolo();
+  if (a === 'carrera') { carrera = null; return pantalla('Modo carrera', menuCarrera(), 'solo'); }
+  if (a === 'carreraVer') return verMapa(v);
+  if (a === 'carreraDuelo') { const [f, i] = v.split(':'); return dueloCarrera(f, Number(i)); }
+  if (a === 'seguirCarrera') {
+    if (p.ganador !== 0) return dueloCarrera(carrera.faccion, carrera.i);
+    ganarDuelo(carrera.faccion, carrera.i);
+    return verMapa(carrera.faccion);
+  }
   if (a === 'rapidaIA') return elegirBando('ia');
   if (a === 'modos') { personas = 1; return menuModos(); }
   if (a === 'torneo') return configTorneo();
@@ -932,7 +962,7 @@ app.addEventListener('click', e => {
   if (a === 'marcar') return marcar(v);
   if (a === 'azar') return marcarAlAzar();
   // Se eligió la facción por error: la partida aún no empieza, se vuelve a escoger.
-  if (a === 'volverBando') return enTorneo() ? volverDuelo() : p.modo ? configGrupo() : torneo ? cuadro() : elegirBando(contraIA ? 'ia' : 'dos', p.jugadores[viendo].faccion);
+  if (a === 'volverBando') return carrera ? verMapa(carrera.faccion) : enTorneo() ? volverDuelo() : p.modo ? configGrupo() : torneo ? cuadro() : elegirBando(contraIA ? 'ia' : 'dos', p.jugadores[viendo].faccion);
   if (a === 'otraFaccion') { sesion.retirar(); return elegirFaccion(v); }
   if (a === 'faccionRed') {
     app.innerHTML = `<div class="centro"><h2>Esperando a tu amigo…</h2><div class="par"><button class="volver" data-a="otraFaccion" data-v="${v}">← Volver</button><button class="ajustes" data-a="inicio">Salir</button></div></div>`;

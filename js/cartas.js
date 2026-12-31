@@ -176,7 +176,7 @@ export function contarMazo(faccion, quitadas = {}) {
 // Si el mazo guardado no cumple el mínimo, se usa el completo.
 export function crearMazo(faccion, prefijo, quitadas = {}) {
   let n = 0;
-  const usar = contarMazo(faccion, quitadas).valido ? quitadas : {};
+  const usar = quitadas['*'] || contarMazo(faccion, quitadas).valido ? quitadas : {};
   return catalogo(faccion).flatMap(({ copias, ...datos }) =>
     Array.from({ length: copiasEnMazo({ copias, ...datos }, usar) }, () => ({ id: `${prefijo}-${n++}`, ...datos })));
 }
