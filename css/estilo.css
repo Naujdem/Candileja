@@ -692,3 +692,12 @@ body:has(.carta.volando) .tuto-globo { opacity: 0; }
 .fantasma.arde { z-index: 22; animation: arder 1.05s ease-in both; }
 @keyframes enterrar { 20% { transform: translateY(-6px) scale(1.08); filter: grayscale(.4); } 85% { opacity: 1; } to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.5) rotate(-12deg); filter: grayscale(1) brightness(.6); } }
 @keyframes arder { 25%, 40% { transform: scale(1.12); filter: brightness(1.7) sepia(1) saturate(5) hue-rotate(-20deg); box-shadow: 0 0 22px 6px #ff7a1f; } 90% { opacity: 1; } to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.5) rotate(10deg); filter: brightness(.3); } }
+
+/* Médico: escoger del cementerio */
+.escoge { position: fixed; top: 42%; left: 50%; translate: -50% -50%; z-index: 1; width: min(96vw, 560px); max-height: 90dvh; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 10px; text-align: center; background: #120c09f5; border: 2px solid var(--oro); border-radius: 16px; box-shadow: 0 0 0 200vmax #0007, 0 14px 40px #000c; }
+.escoge h3 { font: bold 16px var(--titulo); color: #ffd58f; }
+.cementerio-fila { display: flex; gap: 8px; max-width: 100%; overflow-x: auto; padding: 8px 4px; justify-content: safe center; }
+.cementerio-fila .carta { flex: 0 0 92px; min-height: 134px; padding: 0; }
+.elecciones { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.horizontal .escoge { top: 50%; gap: 6px; }
+.horizontal .cementerio-fila .carta { flex-basis: 80px; min-height: 112px; }
