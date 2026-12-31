@@ -24,3 +24,21 @@ const ICONO_FILA = {
 };
 export const icono = f => `<svg class="icono" viewBox="0 0 24 24" role="img" aria-label="${NOMBRE_FILA[f]}">${ICONO_FILA[f]}</svg>`;
 export const iconos = filas => filas.map(icono).join('');
+
+// Escudo de cada facción: [color del campo, figura].
+const ESCUDOS = {
+  // luna y ojos en la noche
+  mitos: ['#3b2a63', '<path d="M62 24a20 20 0 1 0 14 32 17 17 0 0 1-14-32Z" fill="#f6e7b0"/><ellipse cx="38" cy="72" rx="6" ry="4" fill="#ffb02e"/><ellipse cx="60" cy="72" rx="6" ry="4" fill="#ffb02e"/><path d="M38 68v8M60 68v8" stroke="#2a1b10" stroke-width="2"/>'],
+  // tambora con sus baquetas
+  fiesta: ['#b8461f', '<path d="M30 46v30c0 11 40 11 40 0V46Z" fill="#c98a45"/><path d="M30 52l10 26 10-24 10 24 10-26" fill="none" stroke="#fff0d0" stroke-width="2.5"/><ellipse cx="50" cy="46" rx="20" ry="8" fill="#fff0d0" stroke="#7a4a20" stroke-width="3"/><path d="M26 22l22 22M74 22L52 44" stroke="#ffe3a0" stroke-width="5" stroke-linecap="round"/>'],
+  // lanzas cruzadas y cadena rota
+  resistencia: ['#8d2323', '<path d="M27 76L68 30M73 76L32 30" stroke="#d9a35c" stroke-width="5" stroke-linecap="round"/><path d="M63 24l14-5-4 15ZM37 24l-14-5 4 15Z" fill="#e8eef2"/><path d="M42 80h-6a7 7 0 0 1 0-14h6M58 66h6a7 7 0 0 1 0 14h-6" fill="none" stroke="#f6e7b0" stroke-width="4" stroke-linecap="round"/>'],
+  // palma de cera y montañas
+  naturaleza: ['#1f6b45', '<path d="M18 80l20-24 12 14 12-18 20 28Z" fill="#0f4a30"/><path d="M50 84V36" stroke="#e9d9a8" stroke-width="5" stroke-linecap="round"/><path d="M50 36C38 22 26 26 22 40c10-8 18-8 28-4C62 22 74 26 78 40c-10-8-18-8-28-4C46 22 50 18 50 14c4 6 6 12 0 22Z" fill="#a8d86a"/>'],
+  // libro abierto y pluma
+  legado: ['#1f4a78', '<path d="M20 56q15-8 30 2 15-10 30-2v24q-15-7-30 2-15-9-30-2Z" fill="#f4e6c4"/><path d="M50 58v24M27 63q8-2 16 1M27 70q8-2 16 1M57 64q8-3 16-1M57 71q8-3 16-1" stroke="#8a6a3f" stroke-width="2" fill="none"/><path d="M46 52C48 34 60 20 76 18c0 16-10 28-24 30Z" fill="#ffd36b"/><path d="M46 56L66 30" stroke="#7a3118" stroke-width="2.5" stroke-linecap="round"/>'],
+};
+export const escudo = faccion => {
+  const [color, figura] = ESCUDOS[faccion];
+  return `<svg class="escudo" viewBox="0 0 100 110" aria-hidden="true"><path d="M50 3L94 14v40c0 27-20 43-44 53C26 97 6 81 6 54V14Z" fill="${color}" stroke="#e9ad4f" stroke-width="5" stroke-linejoin="round"/>${figura}</svg>`;
+};

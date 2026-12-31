@@ -4,7 +4,7 @@ import { pantallaMazo, accionMazo, mazoGuardado } from './mazo.js';
 import { FILAS, crearPartida, cambiarCarta, confirmarCambio, jugarCarta, pasar, puntos, puntosFila, fuerzaDe, opciones, elegirLider, elegirInicio, opcionesLider, usarLider } from './motor.js';
 import { cambiarIA, jugarIA } from './ia.js';
 import { jugarDificil } from './ia-dificil.js';
-import { dibujo, icono, iconos, NOMBRE_FILA } from './arte.js';
+import { dibujo, icono, iconos, escudo, NOMBRE_FILA } from './arte.js';
 import { sonar } from './sonido.js';
 import { conectar, cerrar } from './conexion.js';
 import { crearSesion } from './red.js';
@@ -85,12 +85,16 @@ function elegirDificultad() {
     </div>`;
 }
 
+// Un cuadro con escudo por cada facción. valor(v) es lo que recibe el botón.
+const bandos = (accion, valor = v => v) => `<div class="bandos">${Object.entries(FACCIONES).map(([v, x]) =>
+  `<button data-a="${accion}" data-v="${valor(v)}">${escudo(v)}<b>${x.nombre}</b><small>${x.ventaja}</small></button>`).join('')}</div>`;
+
 // modo: 'ia' (partida rápida) o 'dos' (dos en un celular).
 function elegirBando(modo) {
   app.innerHTML = `
     <div class="centro menu">
       <h2>${modo === 'ia' ? 'Elige tu facción' : 'Facción del jugador 1'}</h2>
-      ${Object.entries(FACCIONES).map(([v, x]) => `<button data-a="nueva" data-v="${modo}:${v}">${x.nombre}<small>${x.ventaja}</small></button>`).join('')}
+      ${bandos('nueva', v => `${modo}:${v}`)}
       <button class="ajustes" data-a="${modo === 'ia' ? 'rapida' : 'multijugador'}">← Volver</button>
     </div>`;
 }
@@ -148,7 +152,7 @@ function enRed(enlazar) {
 
 function elegirFaccion() {
   app.innerHTML = `<div class="centro"><h1>¡Conectados!</h1><h2>Elige tu facción</h2>
-    ${Object.entries(FACCIONES).map(([v, x]) => `<button data-a="faccionRed" data-v="${v}">${x.nombre}</button>`).join('')}
+    ${bandos('faccionRed')}
     <button class="ajustes" data-a="inicio">Salir</button></div>`;
 }
 
