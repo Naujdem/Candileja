@@ -134,7 +134,7 @@ export const AYUDA = {
 };
 
 export const FACCIONES = {
-  mitos: { nombre: 'Mitos y leyendas', cartas: MITOS, ventaja: 'Noche de espantos', explica: 'al terminar la primera ronda, una unidad tuya al azar se queda en la mesa.' },
+  mitos: { nombre: 'Mitos y leyendas', cartas: MITOS, ventaja: 'Noche de espantos', explica: 'al terminar cada ronda, una unidad tuya al azar se queda en la mesa.' },
   fiesta: { nombre: 'Fiesta y cocina', cartas: FIESTA, ventaja: 'Remate de fiesta', explica: 'al ganar una ronda robas 1 carta.' },
   resistencia: { nombre: 'Resistencia', cartas: RESISTENCIA, ventaja: 'Primer golpe', explica: 'decides quién empieza la partida.' },
   naturaleza: { nombre: 'Naturaleza', cartas: NATURALEZA, ventaja: 'Retoño', explica: 'al empezar la tercera ronda vuelve 1 unidad de tu descarte a la mesa.' },

@@ -615,7 +615,12 @@ function etiquetaBase(c, o) {
   }
   if (o.revivir) {
     const x = jug.descarte.find(y => y.id === o.revivir);
-    return `Revivir ${x.nombre} (${x.fuerza})${x.filas.length > 1 ? ' en ' + NOMBRE_FILA[o.filaRevivida] : ''}${c.filas.length > 1 ? ' · médico en ' + NOMBRE_FILA[o.fila] : ''}`;
+    const despues = (o.luego?.split('|') ?? []).map(paso => {
+      const [id, fila] = paso.split(':');
+      const y = jug.descarte.find(z => z.id === id);
+      return `, que revive ${y.nombre} (${y.fuerza})${y.filas.length > 1 ? ' en ' + NOMBRE_FILA[fila] : ''}`;
+    }).join('');
+    return `Revivir ${x.nombre} (${x.fuerza})${x.filas.length > 1 ? ' en ' + NOMBRE_FILA[o.filaRevivida] : ''}${despues}${c.filas.length > 1 ? ' · médico en ' + NOMBRE_FILA[o.fila] : ''}`;
   }
   if (c.efecto === 'chiva') return `Duplicar ${NOMBRE_FILA[o.fila]}`;
   return o.fila ? `Jugar en ${NOMBRE_FILA[o.fila]}` : 'Jugar';

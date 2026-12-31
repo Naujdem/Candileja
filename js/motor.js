@@ -139,6 +139,15 @@ function quemar(p, candidatas) {
   }
 }
 
+// Médico: cada cadena posible de revividas. Si la revivida es otro médico, también revive.
+function cadenas(jug, c, usadas = []) {
+  if (c.habilidad !== 'Médico') return [[]];
+  const hay = jug.descarte.filter(r => comun(r) && !usadas.includes(r.id));
+  if (!hay.length) return [[]];
+  return hay.flatMap(r => r.filas.flatMap(fila =>
+    cadenas(jug, r, [...usadas, r.id]).map(resto => [{ r, fila }, ...resto])));
+}
+
 // Todas las formas válidas de jugar una carta. La usan la pantalla, la IA y la validación.
 export function opciones(p, j, c) {
   const jug = p.jugadores[j], l = ladoDe(p, j), mesa = mesaDe(p, l);
@@ -150,13 +159,16 @@ export function opciones(p, j, c) {
     // El veranillo también sirve para limpiar tu propia mesa.
     return conRival([{}], c.efecto === 'veranillo' ? [j, ...aQuien(p, j)] : aQuien(p, j));
   }
-  const revivibles = c.habilidad === 'Médico' ? jug.descarte.filter(comun) : [];
-  const lista = c.filas.flatMap(fila => revivibles.length
-    ? revivibles.flatMap(r => r.filas.map(filaRevivida => ({ fila, revivir: r.id, filaRevivida })))
-    : [{ fila }]);
+  // 'luego' guarda lo que revive el segundo médico (y siguientes) como texto "id:fila|id:fila".
+  const lista = c.filas.flatMap(fila => cadenas(jug, c).map(([primera, ...resto]) => ({
+    fila,
+    ...(primera && { revivir: primera.r.id, filaRevivida: primera.fila }),
+    ...(resto.length && { luego: resto.map(x => `${x.r.id}:${x.fila}`).join('|') }),
+  })));
   if (!p.lados) return lista;
   return lista.flatMap(o => {
-    const usadas = [c, ...revivibles.filter(r => r.id === o.revivir)];
+    const ids = [o.revivir, ...(o.luego?.split('|').map(x => x.split(':')[0]) ?? [])];
+    const usadas = [c, ...jug.descarte.filter(r => ids.includes(r.id))];
     if (usadas.some(x => x.habilidad === 'Espía')) return conRival([o], rivalesDe(p, j));
     if (uno && usadas.some(x => x.habilidad === 'Quema')) return conRival([o], aQuien(p, j));
     return [o];
@@ -256,7 +268,9 @@ function colocar(p, j, c, fila, extra) {
   if (c.habilidad === 'Ñapa' && rivalesDe(p, j).some(i => puntos(p, ladoDe(p, i)) > puntos(p, l))) jug.mano.push(...jug.mazo.splice(0, 1));
   if (c.habilidad === 'Médico' && extra.revivir) {
     const [r] = sacar(jug.descarte, x => x.id === extra.revivir);
-    if (r) colocar(p, j, r, extra.filaRevivida, { rival: extra.rival });
+    const [siguienteCarta, ...resto] = extra.luego?.split('|') ?? [];
+    const [revivir, filaRevivida] = siguienteCarta?.split(':') ?? [];
+    if (r) colocar(p, j, r, extra.filaRevivida, { rival: extra.rival, revivir, filaRevivida, luego: resto.join('|') || undefined });
   }
 }
 
@@ -279,7 +293,7 @@ export function aplicar(p, j, id, jugada) {
   jug.descarte.push(c);
 }
 
-const CLAVES = ['fila', 'revivir', 'filaRevivida', 'objetivo', 'rival'];
+const CLAVES = ['fila', 'revivir', 'filaRevivida', 'luego', 'objetivo', 'rival'];
 
 export function jugarCarta(p, j, id, jugada = {}) {
   const jug = p.jugadores[j];
@@ -343,9 +357,9 @@ function cerrarRonda(p) {
   lados.forEach(l => {
     const mesa = mesaDe(p, l);
     const unidades = FILAS.flatMap(f => mesa.filas[f].map(c => ({ c, f })));
-    // Noche de espantos: solo tras la primera ronda, una unidad al azar se queda en la mesa.
+    // Noche de espantos: tras cada ronda, una unidad al azar se queda en la mesa.
     const guardadas = [];
-    if (sigue && p.ronda === 1) for (const j of miembros(p, l)) {
+    if (sigue) for (const j of miembros(p, l)) {
       if (p.jugadores[j].faccion !== 'mitos') continue;
       const suyas = unidades.filter(x => duenoDe(p, l, x.c) === p.jugadores[j]);
       if (suyas.length) guardadas.push(suyas[Math.floor(p.azar() * suyas.length)]);
