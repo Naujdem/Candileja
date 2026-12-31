@@ -31,11 +31,10 @@ async function forzar() {
 }
 
 export function abrirAjustes() {
-  modal.innerHTML = `<div class="ficha"><h2>Ajustes</h2><p>Orientación</p>
-    ${Object.entries(OPCIONES).map(([v, t]) => `<button class="${v === orientacion ? 'marcada' : ''}" data-o="${v}">${t}</button>`).join('')}
-    <p>Sonido</p>
-    <button class="${haySonido() ? 'marcada' : ''}" data-s="si">Encendido</button>
-    <button class="${haySonido() ? '' : 'marcada'}" data-s="no">Apagado</button>
+  const suena = haySonido();
+  modal.innerHTML = `<div class="ficha ajustes-ventana"><h2>Ajustes</h2><p>Orientación</p>
+    <div class="segmentos">${Object.entries(OPCIONES).map(([v, t]) => `<button class="${v === orientacion ? 'marcada' : ''}" aria-pressed="${v === orientacion}" data-o="${v}">${v === 'auto' ? 'Auto' : t}</button>`).join('')}</div>
+    <button class="interruptor" role="switch" aria-checked="${suena}" data-s="${suena ? 'no' : 'si'}">Sonido<i></i></button>
     <button data-cerrar>Cerrar</button></div>`;
   modal.hidden = false;
 }

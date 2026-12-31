@@ -75,7 +75,7 @@ function portada() {
       <button class="principal" data-a="rapida">Un solo jugador<small>Partida rápida y modos de juego</small></button>
       <button data-a="multijugador">Multijugador<small>Con otras personas</small></button>
       <div class="pie"><button class="ajustes" data-a="mazo">🂠 Armar mazo</button><button class="ajustes" data-a="ajustes">⚙ Ajustes</button></div>
-      <small>Versión 19</small>
+      <small>Versión 20</small>
     </div>`;
 }
 
@@ -85,7 +85,7 @@ function menuMultijugador() {
       <h2>Multijugador</h2>
       <button data-a="local">Local<small>Un solo dispositivo</small></button>
       <button data-a="online">Online<small>Cada uno en su celular</small></button>
-      <button class="ajustes" data-a="portada">← Volver</button>
+      <button class="volver" data-a="portada">← Volver</button>
     </div>`;
 }
 
@@ -96,7 +96,7 @@ function menuOnline() {
       <button data-a="red">Cerca<small>Sin internet (zona WiFi)</small></button>
       <button data-a="internet">Distancia<small>Con internet (código)</small></button>
       <button data-a="amigos">👥 Amigos<small>Invitar a jugar</small></button>
-      <button class="ajustes" data-a="multijugador">← Volver</button>
+      <button class="volver" data-a="multijugador">← Volver</button>
     </div>`;
 }
 
@@ -105,12 +105,12 @@ function elegirDificultad() {
     <div class="centro menu">
       <h2>Elige la dificultad</h2>
       ${Object.entries(NIVELES).map(([v, t]) => `<button class="${v === nivel ? 'marcada' : ''}" data-a="nivel" data-v="${v}">${t}</button>`).join('')}
-      <button class="ajustes" data-a="portada">← Volver</button>
+      <button class="volver" data-a="portada">← Volver</button>
     </div>`;
 }
 
 const boton = (a, texto, sub = '', clase = '') => `<button class="${clase}" data-a="${a}">${texto}${sub ? `<small>${sub}</small>` : ''}</button>`;
-const pantalla = (titulo, cuerpo, atras) => { app.innerHTML = `<div class="centro menu"><h2>${titulo}</h2>${cuerpo}${atras ? `<button class="ajustes" data-a="${atras}">← Volver</button>` : ''}</div>`; };
+const pantalla = (titulo, cuerpo, atras) => { app.innerHTML = `<div class="centro menu"><h2>${titulo}</h2>${cuerpo}${atras ? `<button class="volver" data-a="${atras}">← Volver</button>` : ''}</div>`; };
 
 function menuSolo() {
   torneo = null;
@@ -145,7 +145,7 @@ function configGrupo() {
 function bandoGrupo() {
   const n = bandos.length;
   pantallaBandos(`<h2>${gente > 1 ? `Facción del jugador ${n + 1}` : 'Elige tu facción'}</h2>`, 'guardarGrupo',
-    `<button class="ajustes" data-a="${n ? 'grupoAtras' : 'configGrupo'}">← Volver</button>`, '');
+    `<button class="volver" data-a="${n ? 'grupoAtras' : 'configGrupo'}">← Volver</button>`, '');
 }
 
 function nuevaGrupo() {
@@ -182,7 +182,7 @@ function configTorneo() {
 function bandoTorneo() {
   const n = bandos.length;
   pantallaBandos(`<h2>${personas > 1 ? `Facción del jugador ${n + 1}` : 'Elige tu facción'}</h2>`, 'crearTorneo',
-    `<button class="ajustes" data-a="${n ? 'bandoAtras' : 'torneo'}">← Volver</button>`, '');
+    `<button class="volver" data-a="${n ? 'bandoAtras' : 'torneo'}">← Volver</button>`, '');
 }
 
 function guardarBando(v) {
@@ -238,7 +238,7 @@ function marcar(faccion) {
 // modo: 'ia' (partida rápida) o 'dos' (dos en un celular).
 function elegirBando(modo, marcada) {
   pantallaBandos(`<h2>${modo === 'ia' ? 'Elige tu facción' : 'Facción del jugador 1'}</h2>`, 'nueva',
-    `<button class="ajustes" data-a="${modo === 'ia' ? 'solo' : 'local'}">← Volver</button>`, `${modo}:`, marcada);
+    `<button class="volver" data-a="${modo === 'ia' ? 'solo' : 'local'}">← Volver</button>`, `${modo}:`, marcada);
 }
 
 function nueva(v, duelistas) {
@@ -520,7 +520,7 @@ function pintar() {
       <div class="lideres">${lideresDe(yo.faccion).map(n => `<button class="carta con-arte ${yo.lider === n ? 'elegida' : ''}" data-c="lider:${n}" data-a="lider" data-v="${n}">${imagen({ nombre: n })}<span>${n}</span></button>`).join('')}</div>
       <p>${LIDERES[yo.lider].ayuda}</p>
       <div class="rejilla">${yo.mano.map(c => carta(c, yo.cambios ? 'cambiar' : '')).join('')}</div>
-      <div class="par">${!sesion && (p.modo ? !p.jugadores.some(x => !x.ia && x.listo) : contraIA || !p.jugadores[1 - viendo].listo) ? '<button class="ajustes" data-a="volverBando">← Volver</button>' : ''}<button data-a="confirmar">Listo</button></div></div>`;
+      <div class="par">${!sesion && (p.modo ? !p.jugadores.some(x => !x.ia && x.listo) : contraIA || !p.jugadores[1 - viendo].listo) ? '<button class="volver" data-a="volverBando">← Volver</button>' : ''}<button data-a="confirmar">Listo</button></div></div>`;
     return;
   }
   const c = yo.mano.find(x => x.id === elegida);
@@ -654,7 +654,7 @@ app.addEventListener('click', e => {
   if (a === 'volverBando') return p.modo ? configGrupo() : torneo ? cuadro() : elegirBando(contraIA ? 'ia' : 'dos', p.jugadores[viendo].faccion);
   if (a === 'otraFaccion') { sesion.retirar(); return elegirFaccion(v); }
   if (a === 'faccionRed') {
-    app.innerHTML = `<div class="centro"><h2>Esperando a tu amigo…</h2><div class="par"><button class="ajustes" data-a="otraFaccion" data-v="${v}">← Volver</button><button class="ajustes" data-a="inicio">Salir</button></div></div>`;
+    app.innerHTML = `<div class="centro"><h2>Esperando a tu amigo…</h2><div class="par"><button class="volver" data-a="otraFaccion" data-v="${v}">← Volver</button><button class="ajustes" data-a="inicio">Salir</button></div></div>`;
     return sesion.elegir(v, mazoGuardado(v));
   }
   // En red, las jugadas van a la sesión y la pantalla se actualiza cuando vuelve el estado.
