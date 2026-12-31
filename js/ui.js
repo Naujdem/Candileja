@@ -109,7 +109,7 @@ function portada() {
       ${tarjeta('multijugador', 'Multijugador', 'Con otras personas', 'personas')}
       ${tarjeta('reglas', 'Cómo jugar', 'Aprende en una partida de práctica', 'vela')}
       <div class="pie"><button class="ajustes" data-a="mazo">${dibujoMenu('cartas')} Armar mazo</button><button class="ajustes" data-a="ajustes">${dibujoMenu('ajustes')} Ajustes</button></div>
-      <small>Versión 54</small>
+      <small>Versión 55</small>
     </div>`;
 }
 
@@ -796,10 +796,12 @@ function accionesLider() {
   const lista = opcionesLider(p, viendo);
   if (!lista.length) return '<span>Ahora no se puede usar</span>';
   const { poder } = LIDERES[jug.lider];
+  if (poder === 'abuela') return `<div class="escoge" role="dialog" aria-label="¿Qué carta recupera La Abuela?"><h3>¿Qué carta recupera La Abuela?</h3>
+    <div class="cementerio-fila">${lista.map((o, i) => carta(jug.descarte.find(c => c.id === o.carta), 'poder').replace(`data-v="${o.carta}"`, `data-v="${i}"`)).join('')}</div>
+    <button class="ajustes" data-a="elegir" data-v="lider">Cancelar</button></div>`;
   const texto = o => {
     if (poder === 'diablo') return jug.mazo.find(c => c.id === o.carta).nombre;
-    if (poder === 'abuela') return `Recuperar ${jug.descarte.find(c => c.id === o.carta).nombre}`;
-    return { carnaval: 'Duplicar Distancia', romero: 'Duplicar Cuerpo', ceiba: 'Duplicar Asedio', abuela: 'Recuperar', gaitana: 'Atacar', despejar: 'Despejar el clima', anular: 'Anular líder' }[poder] ?? 'Mirar 3 cartas';
+    return { carnaval: 'Duplicar Distancia', romero: 'Duplicar Cuerpo', ceiba: 'Duplicar Asedio', gaitana: 'Atacar', despejar: 'Despejar el clima', anular: 'Anular líder' }[poder] ?? 'Mirar 3 cartas';
   };
   return `<div class="opciones">${lista.map((o, i) => `<button data-a="poder" data-v="${i}">${texto(o)}${contra(o.rival)}</button>`).join('')}</div>`;
 }
