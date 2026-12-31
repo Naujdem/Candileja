@@ -1,6 +1,7 @@
 // Modo carrera (ver CARRERA.md): mazos recortados, duelos y guardado.
 import { FACCIONES, AYUDA, catalogo } from './cartas.js';
 import { dibujo, escudo } from './arte.js';
+import { TEXTOS } from './textos.js';
 
 export const ORDEN = ['mitos', 'fiesta', 'resistencia', 'naturaleza', 'legado'];
 export const TERRITORIO = { mitos: 'Las noches del Tolima Grande', fiesta: 'La costa en carnaval', resistencia: 'Los palenques', naturaleza: 'Selva, llano y páramo', legado: 'La sabana letrada' };
@@ -111,7 +112,9 @@ export function album(tab) {
 
 export function estampa(tab, nombre) {
   const c = paginaAlbum(tab).find(x => x.nombre === nombre);
-  return `${ESTILO}<img class="grande" src="${dibujo(nombre)}" alt=""><h2>${nombre}</h2><p>${c.efecto ? AYUDA[c.efecto] ?? 'Carta especial' : `Fuerza ${c.fuerza}${c.heroe ? ' · Héroe' : ''}${AYUDA[c.habilidad] ? '<br>' + AYUDA[c.habilidad] : ''}`}</p>`;
+  const [etiqueta, que, porQue] = TEXTOS[nombre] ?? [];
+  const texto = que ? `<p><small>${etiqueta}</small></p><p>${que}</p><p><b>Por qué importa:</b> ${porQue}</p><h3>En el juego</h3>` : '';
+  return `${ESTILO}<img class="grande" src="${dibujo(nombre)}" alt=""><h2>${nombre}</h2>${texto}<p>${c.efecto ? AYUDA[c.efecto] ?? 'Carta especial' : `Fuerza ${c.fuerza}${c.heroe ? ' · Héroe' : ''}${AYUDA[c.habilidad] ? '<br>' + AYUDA[c.habilidad] : ''}`}</p>`;
 }
 
 const boton = (a, v, titulo, detalle, cerrado = false) =>

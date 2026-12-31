@@ -105,7 +105,7 @@ function portada() {
       ${tarjeta('multijugador', 'Multijugador', 'Con otras personas', 'personas')}
       ${tarjeta('reglas', 'Cómo jugar', 'Las reglas en un minuto', 'vela')}
       <div class="pie"><button class="ajustes" data-a="mazo">${dibujoMenu('cartas')} Armar mazo</button><button class="ajustes" data-a="ajustes">${dibujoMenu('ajustes')} Ajustes</button></div>
-      <small>Versión 45</small>
+      <small>Versión 46</small>
     </div>`;
 }
 

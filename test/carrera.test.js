@@ -1,3 +1,4 @@
+import { TEXTOS } from '../js/textos.js';
 import test from 'node:test';
 import assert from 'node:assert';
 import { crearMazo } from '../js/cartas.js';
@@ -43,4 +44,8 @@ test('una ruta completa junta todas las cartas de la facción', () => {
     assert.deepEqual(Object.keys(mazo).filter(n => n !== '*' && mazo[n] !== 0), [], f);
     assert.equal(premiosDe(f, FINAL).length, 1, f);
   }
+});
+
+test('todas las estampitas de Mitos tienen texto', () => {
+  assert.deepEqual(paginaAlbum('mitos').map(c => c.nombre).filter(n => !TEXTOS[n]), []);
 });
