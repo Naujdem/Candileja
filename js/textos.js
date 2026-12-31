@@ -139,4 +139,13 @@ export const TEXTOS = {
   'El Observatorio': [H, 'El Observatorio Astronómico Nacional, terminado en Santafé en 1803.', 'Fue el primero de su tipo en América.'],
   'La Cartilla': [T, 'El librito con letras y dibujos para aprender a leer.', 'Para muchas familias fue la puerta a los demás libros.'],
   'La Comisión Corográfica': [H, 'Expedición iniciada en 1850, dirigida por Agustín Codazzi, para mapear el país.', 'Dejó mapas y acuarelas de sus regiones y su gente.'],
+  // Comunes
+  'La Papayera': [T, 'Banda de vientos y percusión de la costa Caribe que toca porros y fandangos.', 'Donde suena, la fiesta crece.'],
+  'Helada del Páramo': [N, 'Frío que en las madrugadas despejadas cubre de escarcha las tierras altas.', 'Puede dañar en una noche los cultivos de papa y los pastos.'],
+  'Neblina': [N, 'Nube a ras del suelo, común en montañas y valles.', 'Alimenta de agua los bosques de niebla y los páramos.'],
+  'Aguacero': [N, 'Lluvia fuerte y repentina.', 'Las temporadas de lluvia marcan las siembras y la vida diaria.'],
+  'Veranillo': [N, 'Pausa seca y soleada en medio de la temporada de lluvias.', 'El Veranillo de San Juan, a mitad de año, es muy conocido.'],
+  'Chiva con Papayera': [T, 'La chiva es un bus de colores y bancas de madera; con banda a bordo, se vuelve parranda.', 'Las chivas han unido veredas y pueblos por caminos difíciles.'],
+  'Candelazo': [T, 'Llamarada repentina, como la de la pólvora o un fogón que se aviva.', 'Recuerda que con la candela hay que tener respeto.'],
+  'Máscara': [T, 'La careta con la que alguien se hace pasar por otro en carnavales y fiestas.', 'En el Carnaval de Barranquilla es un arte de talleres artesanales.'],
 };
