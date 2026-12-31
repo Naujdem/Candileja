@@ -1,6 +1,6 @@
 // Pantalla "Armar mazo": se toca una carta para quitarla o devolverla. Se guarda en el celular.
 import { FACCIONES, MIN_UNIDADES, catalogo, contarMazo, copiasEnMazo } from './cartas.js';
-import { dibujo } from './arte.js';
+import { dibujo, icono, iconos } from './arte.js';
 
 const clave = faccion => `mazo-${faccion}`;
 let faccion = 'mitos', filtro = 'todas', aviso = '';
@@ -44,7 +44,7 @@ const carta = (c, n) => `
   <button class="carta ${dibujo(c.nombre) ? 'con-arte' : ''} ${c.habilidad === 'Héroe' ? 'heroe' : ''} ${c.efecto ? 'especial' : ''} ${n ? '' : 'fuera'}"
     data-c="mazo:${c.nombre}" data-a="copias" data-v="${c.nombre}" aria-label="${c.nombre}: ${n} de ${c.copias} en el mazo">
     <b>${c.efecto ? '✦' : c.fuerza}</b>${dibujo(c.nombre) ? `<img src="${dibujo(c.nombre)}" alt="">` : ''}<span>${c.nombre}</span>
-    <small>${c.efecto ? 'Especial' : c.filas.join('/') + (c.habilidad ? ' · ' + c.habilidad : '')}</small>
+    <small>${c.efecto ? 'Especial' : iconos(c.filas) + (c.habilidad ? ' ' + c.habilidad : '')}</small>
     <i>${n}/${c.copias}</i>
   </button>`;
 
@@ -59,7 +59,7 @@ export function pantallaMazo() {
         <h2>Armar mazo</h2>
         <div class="nivel">${Object.entries(FACCIONES).map(([v, x]) => `<button class="${v === faccion ? 'marcada' : ''}" data-a="faccion" data-v="${v}" aria-pressed="${v === faccion}">${x.nombre}</button>`).join('')}</div>
         <p><b>${t.total}</b> cartas · ${t.unidades} unidades (mínimo ${MIN_UNIDADES}) · ${t.especiales} especiales</p>
-        <p class="resumen">Fuerza ${t.fuerza} · ${r.heroes} héroes · C ${r.C} · D ${r.D} · A ${r.A}</p>
+        <p class="resumen">Fuerza ${t.fuerza} · ${r.heroes} héroes · ${['C', 'D', 'A'].map(f => `${icono(f)} ${r[f]}`).join(' · ')}</p>
         <div class="filtros">${Object.entries(FILTROS).map(([v, [texto]]) => `<button class="${v === filtro ? 'marcada' : ''}" data-a="filtro" data-v="${v}" aria-pressed="${v === filtro}">${texto}</button>`).join('')}</div>
         <p class="nota" role="status">${aviso || 'Toca para quitar o devolver. Mantén presionada para verla en grande.'}</p>
       </div>

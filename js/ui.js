@@ -4,7 +4,7 @@ import { pantallaMazo, accionMazo, mazoGuardado } from './mazo.js';
 import { FILAS, crearPartida, cambiarCarta, confirmarCambio, jugarCarta, pasar, puntos, puntosFila, fuerzaDe, opciones, elegirLider, elegirInicio, opcionesLider, usarLider } from './motor.js';
 import { cambiarIA, jugarIA } from './ia.js';
 import { jugarDificil } from './ia-dificil.js';
-import { dibujo } from './arte.js';
+import { dibujo, icono, iconos, NOMBRE_FILA } from './arte.js';
 import { sonar } from './sonido.js';
 import { conectar, cerrar } from './conexion.js';
 import { crearSesion } from './red.js';
@@ -14,13 +14,6 @@ import { iniciarLobby, invitar, conectado } from './lobby.js';
 import { nuevoCodigo } from './sala.js';
 import { iniciarVista, abrirAjustes, enPausa, mostrar } from './vista.js';
 
-const NOMBRE_FILA = { C: 'Cuerpo a cuerpo', D: 'Distancia', A: 'Asedio' };
-const ICONO_FILA = {
-  C: '<path transform="rotate(45 12 12)" d="M12 0l3 4v11h4v3h-5.5v3.5h1V24h-5v-2.5h1V18H5v-3h4V4Z"/>', // espada
-  D: '<path d="M6 2c9 3 9 17 0 20v-2c6-3 6-13 0-16Z"/><path d="M2 11h15v-3l6 4-6 4v-3H2Z"/>', // arco y flecha
-  A: '<path d="M4 3h4v3h2V3h4v3h2V3h4v7l-2 2v9h-4v-4a2 2 0 0 0-4 0v4H6v-9l-2-2Z"/>', // torre
-};
-const icono = f => `<svg class="icono" viewBox="0 0 24 24" role="img" aria-label="${NOMBRE_FILA[f]}">${ICONO_FILA[f]}</svg>`;
 const velas = n => `<span class="velas" role="img" aria-label="Vidas: ${n} de 2">${[0, 1].map(i => `<i class="${i < n ? '' : 'apagada'}"></i>`).join('')}</span>`;
 const vistas = new Set(); // cartas que ya se mostraron en la mesa: solo se animan las nuevas
 const emblema = tono => `<div class="emblema ${tono}">${'<i></i>'.repeat(tono === 'gano' ? 10 : 0)}<img src="arte/candileja.svg" alt=""></div>`;
@@ -222,7 +215,7 @@ const imagen = c => dibujo(c.nombre) ? `<img src="${dibujo(c.nombre)}" alt="">` 
 const carta = (c, accion = '', fuerza = c.fuerza) => `
   <button class="carta ${dibujo(c.nombre) ? 'con-arte' : ''} ${c.habilidad === 'Héroe' ? 'heroe' : ''} ${c.efecto ? 'especial' : ''} ${elegida === c.id ? 'elegida' : ''}" data-c="${c.id}" ${accion ? `data-a="${accion}" data-v="${c.id}"` : ''}>
     <b class="${fuerza > c.fuerza ? 'sube' : fuerza < c.fuerza ? 'baja' : ''}">${c.efecto ? '✦' : fuerza}</b>${imagen(c)}<span>${c.nombre}</span>
-    <small>${c.efecto ? 'Especial' : c.filas.join('/') + (c.habilidad ? ' · ' + c.habilidad : '')}</small>
+    <small>${c.efecto ? 'Especial' : iconos(c.filas) + (c.habilidad ? ' ' + c.habilidad : '')}</small>
   </button>`;
 
 const fichaLider = nombre => `${imagen({ nombre })}<h2>${nombre}</h2><p>Líder · un uso por partida</p><p>${LIDERES[nombre].ayuda}</p>`;
@@ -240,7 +233,7 @@ function ficha(id, boton) {
 
 function fichaCarta(c, ahora) {
   return `${imagen(c)}<h2>${c.nombre}</h2>
-    <p>${c.efecto ? 'Carta especial' : `Fuerza ${ahora}${ahora != c.fuerza ? ` (normal ${c.fuerza})` : ''} · ${c.filas.map(f => NOMBRE_FILA[f]).join(' o ')}`}</p>
+    <p>${c.efecto ? 'Carta especial' : `Fuerza ${ahora}${ahora != c.fuerza ? ` (normal ${c.fuerza})` : ''} · ${c.filas.map(f => `${icono(f)} ${NOMBRE_FILA[f]}`).join(' o ')}`}</p>
     <p>${c.habilidad ? `<b>${c.habilidad}:</b> ` : ''}${AYUDA[c.efecto || c.habilidad] ?? 'Sin habilidad.'}</p>`;
 }
 
