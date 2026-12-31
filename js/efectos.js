@@ -257,16 +257,58 @@ export function animar(ronda, viendo, empieza, marca) {
   foto = null;
 }
 
-// Reparto y robo: entran una tras otra las cartas que este jugador no tenía.
-const manos = new Map();
+// Reparto y robo: las cartas nuevas vuelan desde el mazo, una tras otra.
+const manos = new Map(); // por jugador: dónde estaba cada carta de la mano, y qué había en el mazo y el cementerio
 export function olvidarMano() { manos.clear(); }
-export function repartir(viendo) {
-  const cartas = [...app.querySelectorAll('.mano .carta, [data-a="cambiar"]')];
+
+// Copia que cruza la pantalla de un sitio a otro y se quita sola. Va en el body para que la mano no la recorte.
+function volar(el, desde, hasta, espera) {
+  el.classList.add('vuelo');
+  el.setAttribute('aria-hidden', 'true');
+  Object.assign(el.style, { left: `${hasta.left}px`, top: `${hasta.top}px`, width: `${hasta.width}px`, height: `${hasta.height}px`, animationDelay: `${espera}ms` });
+  el.style.setProperty('--dx', `${desde.left + desde.width / 2 - hasta.left - hasta.width / 2}px`);
+  el.style.setProperty('--dy', `${desde.top + desde.height / 2 - hasta.top - hasta.height / 2}px`);
+  el.style.setProperty('--escala', desde.width / hasta.width);
+  document.body.append(el);
+  setTimeout(() => el.remove(), 500 + espera);
+}
+
+// Las cartas fuera de la vista (la mano se desliza) llegan hasta el borde de la mano.
+function visible(carta) {
+  const caja = carta.getBoundingClientRect(), mano = carta.closest('.mano')?.getBoundingClientRect();
+  if (!mano) return caja;
+  const left = Math.max(mano.left, Math.min(caja.left, mano.right - caja.width));
+  return { left, top: caja.top, width: caja.width, height: caja.height };
+}
+
+export function repartir(viendo, jugador) {
+  const cartas = [...app.querySelectorAll('.mano .carta, .rejilla .carta')];
   if (!cartas.length) return; // mano tapada
   const antes = manos.get(viendo);
-  cartas.filter(c => !antes?.has(c.dataset.c)).forEach((c, i) => {
-    c.style.animationDelay = `${i * 70}ms`;
-    c.classList.add(antes ? 'robada' : 'repartida');
+  const mazo = app.querySelector('.pila.mazo');
+  const cajaMazo = mazo?.getBoundingClientRect();
+  const dorso = () => mazo.querySelector('.reverso').cloneNode(true);
+  const quieto = sinMovimiento() || !mazo;
+  let k = 0;
+  // Las que se devolvieron al mazo (cambio del principio) vuelven volando.
+  if (antes && !quieto) {
+    for (const [id, caja] of antes.cajas) {
+      if (jugador.mazo.some(c => c.id === id)) volar(dorso(), caja, cajaMazo, 0);
+    }
+  }
+  for (const c of cartas) {
+    const id = c.dataset.c;
+    if (antes?.cajas.has(id)) continue;
+    // Si no salió del mazo (Máscara o un líder que recupera), solo brilla al llegar.
+    if (antes && !antes.mazo.has(id)) { c.classList.add('robada'); continue; }
+    if (quieto) continue;
+    const espera = k++ * 110;
+    volar(dorso(), cajaMazo, visible(c), espera);
+    c.style.animationDelay = `${espera + 380}ms`;
+    c.classList.add('repartida');
+  }
+  manos.set(viendo, {
+    cajas: new Map(cartas.map(c => [c.dataset.c, visible(c)])),
+    mazo: new Set(jugador.mazo.map(c => c.id)),
   });
-  manos.set(viendo, new Set(cartas.map(c => c.dataset.c)));
 }

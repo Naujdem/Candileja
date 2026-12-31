@@ -109,7 +109,7 @@ function portada() {
       ${tarjeta('multijugador', 'Multijugador', 'Con otras personas', 'personas')}
       ${tarjeta('reglas', 'Cómo jugar', 'Aprende en una partida de práctica', 'vela')}
       <div class="pie"><button class="ajustes" data-a="mazo">${dibujoMenu('cartas')} Armar mazo</button><button class="ajustes" data-a="ajustes">${dibujoMenu('ajustes')} Ajustes</button></div>
-      <small>Versión 49</small>
+      <small>Versión 52</small>
     </div>`;
 }
 
@@ -737,7 +737,7 @@ const fichaJugador = j => {
   const propio = j === viendo;
   return `<div class="jugador ${p.turno === j && p.fase === 'juego' ? 'activo' : ''}">
     <button class="lider ${x.liderUsado ? 'usado' : ''} ${propio && elegida === 'lider' ? 'elegida' : ''}" data-c="lider:${x.lider}" ${propio ? 'data-a="elegir" data-v="lider"' : ''} aria-label="Líder de ${x.nombre}: ${x.lider}${x.liderUsado ? ', usado' : ''}">${imagen({ nombre: x.lider })}</button>
-    <span>${x.nombre}<small>${dibujoMenu('cartas')} ${x.mano.length}${x.paso ? ' · pasó' : ''}</small></span></div>`;
+    <span>${x.nombre}<small>${dibujoMenu('cartas')} ${x.mano.length}${j === viendo ? '' : ` ${mazoMini(j)}`}${x.paso ? ' · pasó' : ''}</small></span></div>`;
 };
 
 // Una pareja: sus dos jugadores y lo que comparten (vidas y puntos).
@@ -751,7 +751,21 @@ const marcador = j => {
   return `<div class="marcador ${p.turno === j && p.fase === 'juego' ? 'activo' : ''}">
     <button class="lider ${x.liderUsado ? 'usado' : ''} ${propio && elegida === 'lider' ? 'elegida' : ''}" data-c="lider:${x.lider}" ${propio ? 'data-a="elegir" data-v="lider"' : ''} aria-label="Líder: ${x.lider}${x.liderUsado ? ', usado' : ''}">${imagen({ nombre: x.lider })}</button>
     <span>${sesion ? (propio ? 'Tú' : 'Tu amigo') : x.nombre} · ${FACCIONES[x.faccion].nombre}${x.paso ? ' · <em>pasó</em>' : ''}</span>
-    <span class="datos">${p.modo ? rondas(j) : velas(x.vidas)} · ${dibujoMenu('cartas')} ${x.mano.length} · <b>${puntos(p, j)}</b></span></div>`;
+    <span class="datos">${p.modo ? rondas(j) : velas(x.vidas)} · ${dibujoMenu('cartas')} ${x.mano.length}${propio ? '' : ` · ${mazoMini(j)}`} · <b>${puntos(p, j)}</b></span></div>`;
+};
+
+// Mazo y cementerio. El reverso lleva el color y el escudo de la facción.
+const reverso = faccion => `<i class="reverso" data-faccion="${faccion}">${escudo(faccion)}</i>`;
+const pilas = j => {
+  const x = p.jugadores[j], arriba = x.descarte.at(-1);
+  return `<div class="pilas">
+    <button class="pila cementerio" data-a="cementerio" data-v="${j}" aria-label="Cementerio: ${x.descarte.length} cartas">${arriba ? imagen({ nombre: arriba.nombre }) : ''}<b>${x.descarte.length}</b></button>
+    <div class="pila mazo" role="img" aria-label="Mazo: ${x.mazo.length} cartas">${reverso(x.faccion)}<b>${x.mazo.length}</b></div></div>`;
+};
+const mazoMini = j => `<span class="mazo-mini" role="img" aria-label="Mazo: ${p.jugadores[j].mazo.length} cartas">${reverso(p.jugadores[j].faccion)}${p.jugadores[j].mazo.length}</span>`;
+const verCementerio = j => {
+  const cartas = p.jugadores[j].descarte;
+  mostrar(`<h2>Cementerio</h2>${cartas.length ? `<div class="rejilla">${cartas.map(c => carta(c)).join('')}</div>` : '<p>Todavía está vacío.</p>'}`);
 };
 
 // Texto del botón para cada forma de jugar la carta elegida.
@@ -875,9 +889,10 @@ function dibujarPartida() {
       <p>Elige tu líder:</p>
       <div class="lideres">${lideresDe(yo.faccion).map(n => `<button class="carta con-arte ${yo.lider === n ? 'elegida' : ''}" data-c="lider:${n}" data-a="lider" data-v="${n}">${imagen({ nombre: n })}<span>${n}</span></button>`).join('')}</div>
       <p>${LIDERES[yo.lider].ayuda}</p>
+      <div class="pila mazo grande" role="img" aria-label="Mazo: ${yo.mazo.length} cartas">${reverso(yo.faccion)}<b>${yo.mazo.length}</b></div>
       <div class="rejilla">${yo.mano.map(c => carta(c, yo.cambios ? 'cambiar' : '')).join('')}</div>
       <div class="par">${!sesion && !mesa && (p.modo ? !p.jugadores.some(x => !x.ia && x.listo) : contraIA || !p.jugadores[1 - viendo].listo) ? '<button class="volver" data-a="volverBando">← Volver</button>' : ''}<button data-a="confirmar">Listo</button></div></div>`;
-    efectos.repartir(viendo);
+    efectos.repartir(viendo, yo);
     return;
   }
   const c = yo.mano.find(x => x.id === elegida);
@@ -894,7 +909,7 @@ function dibujarPartida() {
       ${parejas ? marcadorEquipo(otro) : p.modo ? `<div class="rivales">${pestanas()}${marcador(otro)}</div>` : marcador(otro)}
       <div class="tablero">${lado(otro, [...FILAS].reverse())}<hr>${lado(mio, FILAS)}</div>
       ${parejas ? marcadorEquipo(mio) : marcador(viendo)}
-      <div class="mano">${tapada ? '<p>Cartas tapadas</p>' : yo.mano.map(x => carta(x, 'elegir')).join('') || '<p>Sin cartas</p>'}</div>
+      <div class="zona-mano"><div class="mano">${tapada ? '<p>Cartas tapadas</p>' : yo.mano.map(x => carta(x, 'elegir')).join('') || '<p>Sin cartas</p>'}</div>${pilas(viendo)}</div>
       <div class="aviso ${elegida ? 'detalle' : ''}" role="status">${informe(c)}</div>
       <div class="botones">
         <button class="ajustes" data-a="ajustes" aria-label="Ajustes">${dibujoMenu('ajustes')}</button>
@@ -913,7 +928,7 @@ function dibujarPartida() {
   efectos.avisos(p);
   efectos.cartaRival(p, viendo, dibujo);
   efectos.avisarTurno(!!(contraIA || sesion || mesa || (p.modo && personasEnJuego() === 1)) && p.turno === viendo && !yo.paso);
-  efectos.repartir(viendo);
+  efectos.repartir(viendo, yo);
   avisarCambios();
   turnoIA();
 }
@@ -967,6 +982,7 @@ app.addEventListener('click', e => {
   if (tutorial.activo() && !tutorial.permite(a, v)) return;
   sonarBoton(b);
   if (a === 'ajustes') return abrirAjustes();
+  if (a === 'cementerio') return verCementerio(Number(v));
   if (accionMazo(a, v)) {
     // Al quitar o devolver se conserva el desplazamiento; al cambiar de vista se vuelve arriba.
     const antes = [...app.querySelectorAll('.armar .rejilla')].map(r => r.scrollTop);
