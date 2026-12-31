@@ -105,6 +105,8 @@ export function fuerzaDe(p, l, fila, c) {
   let f = climasDe(p, l).includes(fila) ? Math.min(c.fuerza, 1) : c.fuerza;
   if (c.habilidad === 'Vínculo') f *= enFila.filter(x => x.nombre === c.nombre).length;
   f += enFila.filter(x => x.habilidad === 'Moral' && x.id !== c.id).length;
+  // Emboscada: pocos contra muchos; se revisa cada vez que cambia la mesa.
+  if (c.habilidad === 'Emboscada' && todosLosLados(p).some(x => x !== l && mesaDe(p, x).filas[fila].length > enFila.length)) f += 4;
   if (mesaDe(p, l).dobles[fila]) f *= 2;
   return f;
 }
