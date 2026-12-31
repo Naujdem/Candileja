@@ -102,7 +102,7 @@ function portada() {
       ${tarjeta('multijugador', 'Multijugador', 'Con otras personas', 'personas')}
       ${tarjeta('reglas', 'Cómo jugar', 'Las reglas en un minuto', 'vela')}
       <div class="pie"><button class="ajustes" data-a="mazo">${dibujoMenu('cartas')} Armar mazo</button><button class="ajustes" data-a="ajustes">${dibujoMenu('ajustes')} Ajustes</button></div>
-      <small>Versión 38</small>
+      <small>Versión 39</small>
     </div>`;
 }
 
@@ -401,7 +401,8 @@ function pantallaBandos(titulo, accion, atras, antes, marcada) {
     <div class="centro menu">
       ${titulo}
       <div class="bandos">${Object.entries(FACCIONES).map(([v, x]) =>
-        `<button data-a="marcar" data-v="${v}">${escudo(v)}<b>${x.nombre}</b><small>${x.ventaja}</small></button>`).join('')}</div>
+        `<button data-a="marcar" data-v="${v}">${escudo(v)}<b>${x.nombre}</b><small>${x.ventaja}</small></button>`).join('')}
+        <button data-a="azar"><span class="dado" aria-hidden="true">🎲</span><b>Al azar</b><small>Que decida la suerte</small></button></div>
       <p class="explica" role="status">Toca una facción para ver su ventaja.</p>
       <div class="par">${atras}<button class="principal" data-a="${accion}" data-listo disabled>Listo</button></div>
     </div>`;
@@ -418,6 +419,13 @@ function marcar(faccion) {
   const listo = app.querySelector('[data-listo]');
   listo.dataset.v = prefijo + faccion;
   listo.disabled = false;
+}
+
+// Marca una facción al azar, distinta de la que ya está marcada. Se confirma con "Listo".
+function marcarAlAzar() {
+  const actual = app.querySelector('.bandos .marcada')?.dataset.v;
+  const otras = Object.keys(FACCIONES).filter(f => f !== actual);
+  marcar(otras[Math.floor(Math.random() * otras.length)]);
 }
 
 // modo: 'ia' (partida rápida) o 'dos' (dos en un celular).
@@ -811,7 +819,7 @@ function despuesDeJugada(rondasAntes) {
 
 // Sonido de cada botón. Jugar, pasar y usar el líder suenan aparte, según lo que pase.
 const SONIDO_BOTON = {
-  ajustes: 'abrir', inicio: 'atras', cambiar: 'cambiar', borrar: 'quitar', marcar: 'elegir', lider: 'elegir',
+  ajustes: 'abrir', inicio: 'atras', cambiar: 'cambiar', borrar: 'quitar', marcar: 'elegir', azar: 'elegir', lider: 'elegir',
   confirmar: 'listo', nueva: 'listo', faccionRed: 'listo', crearTorneo: 'listo', guardarGrupo: 'listo', duelo: 'listo', invitar: 'listo',
   jugar: null, pasar: null, poder: null, seguir: 'ronda', seguirTorneo: null,
 };
@@ -904,6 +912,7 @@ app.addEventListener('click', e => {
   if (a === 'internet') return enRed(conectarInternet);
   if (a === 'revancha') return elegirFaccion();
   if (a === 'marcar') return marcar(v);
+  if (a === 'azar') return marcarAlAzar();
   // Se eligió la facción por error: la partida aún no empieza, se vuelve a escoger.
   if (a === 'volverBando') return enTorneo() ? volverDuelo() : p.modo ? configGrupo() : torneo ? cuadro() : elegirBando(contraIA ? 'ia' : 'dos', p.jugadores[viendo].faccion);
   if (a === 'otraFaccion') { sesion.retirar(); return elegirFaccion(v); }
