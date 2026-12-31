@@ -268,10 +268,11 @@ export function animar(p, viendo, empieza, marca) {
 const trasElLetrero = () => (document.querySelector('.destello-lider') ? 2400 : document.querySelector('.cartel-ronda') ? 1900 : 0);
 
 // Cartas que salen del mazo sin pasar por tu mano: Reunión, el clima del Diablo y lo que roba el rival.
-let mazos = null; // qué había en cada mazo la última vez que se vio la mesa
+let mazos = null; // qué había en cada mazo y cementerio la última vez que se vio la mesa
 export function desdeElMazo(p, viendo, dibujo) {
   const antes = mazos;
-  mazos = p.jugadores.map(x => new Set(x.mazo.map(c => c.id)));
+  const ids = cartas => new Set(cartas.map(c => c.id));
+  mazos = p.jugadores.map(x => ({ mazo: ids(x.mazo), descarte: ids(x.descarte) }));
   if (!antes || antes.length !== mazos.length || sinMovimiento()) return;
   const base = trasElLetrero();
   p.jugadores.forEach((x, j) => {
@@ -279,22 +280,26 @@ export function desdeElMazo(p, viendo, dibujo) {
     const reverso = pila?.querySelector('.reverso');
     if (!reverso) return; // en grupo, ese rival no está a la vista
     const desde = reverso.getBoundingClientRect();
-    const salio = c => antes[j].has(c.id);
+    const salio = c => antes[j].mazo.has(c.id);
+    const lider = pila.closest('.marcador, .jugador')?.querySelector('.lider');
 
-    // A la mesa (Reunión): sale boca arriba del mazo hasta su fila.
-    enMesa(app).filter(el => antes[j].has(el.dataset.c)).forEach((el, i) => {
-      const espera = base + 250 + i * 180;
+    // Boca arriba hasta su fila: del mazo (Reunión) o del cementerio (Médico; el del rival no se ve y sale de su líder).
+    const aLaMesa = (de, origen, inicio) => enMesa(app).filter(el => de.has(el.dataset.c)).forEach((el, i) => {
+      const espera = base + inicio + i * 260;
       const caja = Object.assign(document.createElement('div'), { className: 'mesa' });
       const copia = el.cloneNode(true);
       copia.querySelectorAll('.fx').forEach(f => f.remove());
       copia.removeAttribute('data-c');
-      copia.classList.remove('nueva', 'llamada');
+      copia.classList.remove('nueva', 'llamada', 'revive');
       copia.style.cssText = '';
       caja.append(copia);
-      volar(caja, desde, el.getBoundingClientRect(), espera, 650);
-      el.classList.remove('nueva', 'llamada');
+      volar(caja, origen, el.getBoundingClientRect(), espera, 650);
+      el.classList.remove('nueva', 'llamada', 'revive');
       el.style.animation = `aparece .1s ${espera + 620}ms backwards`;
     });
+    aLaMesa(antes[j].mazo, desde, 250);
+    const cementerio = j === viendo ? app.querySelector('.pila.cementerio') : lider;
+    if (cementerio) aLaMesa(antes[j].descarte, cementerio.getBoundingClientRect(), 450);
 
     // Del mazo al descarte sin tocar la mesa (un líder que juega un clima): se muestra en grande.
     x.descarte.filter(salio).forEach(c => {
@@ -308,7 +313,6 @@ export function desdeElMazo(p, viendo, dibujo) {
 
     // El rival roba: los reversos van hasta su líder.
     if (j === viendo) return;
-    const lider = pila.closest('.marcador, .jugador')?.querySelector('.lider');
     if (lider) x.mano.filter(salio).forEach((_, i) => volar(reverso.cloneNode(true), desde, lider.getBoundingClientRect(), base + i * 250, 650));
   });
 }

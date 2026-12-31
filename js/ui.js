@@ -109,7 +109,7 @@ function portada() {
       ${tarjeta('multijugador', 'Multijugador', 'Con otras personas', 'personas')}
       ${tarjeta('reglas', 'Cómo jugar', 'Aprende en una partida de práctica', 'vela')}
       <div class="pie"><button class="ajustes" data-a="mazo">${dibujoMenu('cartas')} Armar mazo</button><button class="ajustes" data-a="ajustes">${dibujoMenu('ajustes')} Ajustes</button></div>
-      <small>Versión 53</small>
+      <small>Versión 54</small>
     </div>`;
 }
 
@@ -804,12 +804,60 @@ function accionesLider() {
   return `<div class="opciones">${lista.map((o, i) => `<button data-a="poder" data-v="${i}">${texto(o)}${contra(o.rival)}</button>`).join('')}</div>`;
 }
 
-let porEscoger = null; // { id, cuales }: lo que quedó por decidir al soltar una carta
+let porEscoger = null; // { id, cuales, vueltas, carta }: lo que quedó por decidir al soltar una carta
+
+// Médico: las cartas del cementerio en fila. 'vueltas' son las ya escogidas ("id:fila"), porque un médico puede revivir a otro.
+const cadena = o => (o.revivir ? [`${o.revivir}:${o.filaRevivida}`, ...(o.luego?.split('|') ?? [])] : []);
+function estadoMedico(c) {
+  const lista = opciones(p, viendo, c), k = porEscoger.vueltas.length;
+  const siguen = porEscoger.cuales.filter(i => porEscoger.vueltas.every((x, n) => cadena(lista[i])[n] === x));
+  const porRevivir = siguen.filter(i => cadena(lista[i]).length > k).map(i => cadena(lista[i])[k].split(':'));
+  return { lista, siguen, porRevivir };
+}
+const filasDe = (porRevivir, id) => [...new Set(porRevivir.filter(x => x[0] === id).map(x => x[1]))];
+function selectorMedico(c) {
+  const { lista, siguen, porRevivir } = estadoMedico(c);
+  const jug = p.jugadores[viendo], de = id => jug.descarte.find(x => x.id === id);
+  const ultimo = porEscoger.vueltas.at(-1)?.split(':')[0];
+  let titulo, cuerpo;
+  if (porEscoger.carta) {
+    titulo = `¿En qué fila revive ${de(porEscoger.carta).nombre}?`;
+    cuerpo = `<div class="elecciones">${filasDe(porRevivir, porEscoger.carta).map(f => `<button data-a="reviveFila" data-v="${f}">${icono(f)} ${NOMBRE_FILA[f]}</button>`).join('')}</div>`;
+  } else if (porRevivir.length) {
+    titulo = ultimo ? `${de(ultimo).nombre} también es médico: ¿a quién revive?` : '¿A quién revive tu médico?';
+    cuerpo = `<div class="cementerio-fila">${[...new Set(porRevivir.map(x => x[0]))].map(id => carta(de(id), 'revive')).join('')}</div>`;
+  } else {
+    // Ya no queda a quién revivir: falta la fila del médico o a qué rival va, o solo jugar.
+    titulo = siguen.length > 1 ? '¿Cómo la juegas?' : 'Listo';
+    cuerpo = `<div class="elecciones">${siguen.map(i => `<button data-a="jugar" data-v="${i}">${c.filas.length > 1 ? NOMBRE_FILA[lista[i].fila] : 'Jugar'}${contra(lista[i].rival)}</button>`).join('')}</div>`;
+  }
+  return `<div class="escoge" role="dialog" aria-label="${titulo}"><h3>${titulo}</h3>${cuerpo}<button class="ajustes" data-a="noRevivir">${porEscoger.vueltas.length || porEscoger.carta ? '← Atrás' : 'Cancelar'}</button></div>`;
+}
+// Anota lo escogido y, si ya no queda nada por decidir, juega la carta.
+function escogerRevivida(a, v) {
+  const c = p.jugadores[viendo].mano.find(x => x.id === elegida);
+  if (!c || porEscoger?.id !== c.id) return;
+  if (a === 'noRevivir') {
+    if (porEscoger.carta) porEscoger.carta = null;
+    else if (porEscoger.vueltas.length) porEscoger.vueltas.pop();
+    else porEscoger = elegida = null;
+    return pintar();
+  }
+  const { porRevivir } = estadoMedico(c);
+  const id = a === 'revive' ? v : porEscoger.carta;
+  const filas = a === 'revive' ? filasDe(porRevivir, id) : [v];
+  porEscoger.carta = filas.length > 1 ? id : null;
+  if (filas.length === 1) porEscoger.vueltas.push(`${id}:${filas[0]}`);
+  pintar();
+  const despues = estadoMedico(c);
+  if (!porEscoger.carta && !despues.porRevivir.length && despues.siguen.length === 1) app.querySelector('[data-a="jugar"]')?.click();
+}
 
 function acciones(c) {
   if (elegida === 'lider') return accionesLider();
   if (!c || porEscoger?.id !== c.id || p.turno !== viendo) return '';
   const lista = opciones(p, viendo, c);
+  if (porEscoger.cuales.length > 1 && lista[porEscoger.cuales[0]]?.revivir) return selectorMedico(c); // con una sola forma se juega de una
   return `<div class="opciones">${porEscoger.cuales.map(i => `<button data-a="jugar" data-v="${i}">${etiqueta(c, lista[i])}</button>`).join('')}</div>`;
 }
 
@@ -821,7 +869,7 @@ function informe(c) {
   const miTurno = p.turno === viendo && !yo.paso;
   if (c) {
     const pista = !miTurno ? 'Espera tu turno.' : !opciones(p, viendo, c).length ? 'Ahora no se puede jugar.'
-      : porEscoger?.id === c.id ? 'Escoge abajo.' : 'Arrástrala al tablero.';
+      : porEscoger?.id === c.id ? (opciones(p, viendo, c)[porEscoger.cuales[0]]?.revivir ? 'Escoge del cementerio.' : 'Escoge abajo.') : 'Arrástrala al tablero.';
     return caja(c.nombre, (c.heroe && c.habilidad !== 'Héroe' ? 'Héroe. ' : '') + (AYUDA[c.efecto || c.habilidad] ?? 'Sin habilidad.'), pista);
   }
   const titulo = miTurno ? 'Tu turno' : yo.paso ? 'Ya pasaste' : p.modo ? `Turno de ${p.jugadores[p.turno].nombre}…` : contraIA ? 'La IA está pensando…' : 'Turno de tu amigo…';
@@ -1099,6 +1147,7 @@ app.addEventListener('click', e => {
   if (a === 'bandoGrupo') { bandos = []; return bandoGrupo(); }
   if (a === 'grupoAtras') { bandos.pop(); return bandoGrupo(); }
   if (a === 'guardarGrupo') { bandos.push(v); return bandos.length < gente ? bandoGrupo() : nuevaGrupo(); }
+  if (['revive', 'reviveFila', 'noRevivir'].includes(a)) return escogerRevivida(a, v);
   if (a === 'mira') { mira = Number(v); porEscoger = null; return pintar(); }
   if (a === 'dosRapida') return elegirBando('dos');
   if (a === 'torneoLocal') { personas = 2; return configTorneo(); }
@@ -1266,7 +1315,7 @@ addEventListener('pointerup', e => {
   const todas = opciones(p, viendo, c).map(o => JSON.stringify(o));
   const cuales = jugadas.map(o => todas.indexOf(JSON.stringify(o)));
   elegida = id;
-  porEscoger = { id, cuales };
+  porEscoger = { id, cuales, vueltas: [], carta: null };
   pintar();
   // Si hay una sola forma, se juega; si hay varias (médico, máscara), se escoge con los botones.
   if (cuales.length === 1) app.querySelector(`[data-a="jugar"][data-v="${cuales[0]}"]`)?.click();
