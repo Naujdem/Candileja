@@ -1,5 +1,5 @@
 // Textos de las estampitas: nombre: [etiqueta, quién o qué es, por qué importa].
-const M = 'Mito', T = 'Tradición', C = 'Comida', H = 'Historia';
+const M = 'Mito', T = 'Tradición', C = 'Comida', H = 'Historia', A = 'Animal', N = 'Naturaleza';
 export const TEXTOS = {
   'El Mohán': [M, 'Ser de los ríos, peludo y de ojos brillantes, que enreda atarrayas y persigue lavanderas. En el Tolima también lo llaman Poira.', 'Es el gran personaje de las historias de pescadores del Magdalena.'],
   'La Madremonte': [M, 'Mujer cubierta de hojas y musgo que cuida la selva y desorienta a quien la daña.', 'Enseña que el monte se respeta.'],
@@ -85,4 +85,30 @@ export const TEXTOS = {
   'Cañón de Guadua': [T, 'Cañón improvisado con un tronco de guadua reforzado.', 'Representa el ingenio de quien pelea con lo que tiene a mano.'],
   'Tamborero del Palenque': [T, 'El que toca los tambores en las fiestas y los velorios de Palenque.', 'La cultura palenquera es Patrimonio de la Humanidad.'],
   'Mercedes Ábrego': [H, 'Costurera de Cúcuta que bordó un uniforme para Bolívar. Los realistas la ejecutaron en 1813.', 'Recuerda que apoyar la causa también costaba la vida.'],
+  // Naturaleza
+  'El Jaguar': [A, 'El felino más grande de América, de piel manchada y mordida muy potente.', 'Para muchos pueblos indígenas es un ser sagrado; necesita grandes selvas para vivir.'],
+  'El Cóndor de los Andes': [A, 'Ave carroñera enorme que planea sobre la cordillera casi sin aletear.', 'Es el ave nacional y corona el escudo de Colombia.'],
+  'La Anaconda': [A, 'Serpiente de agua, de las más pesadas del mundo, que vive en la Amazonia y los Llanos.', 'En relatos amazónicos, una gran anaconda trajo a los primeros humanos.'],
+  'Chigüiros': [A, 'El roedor más grande del mundo, que vive en manada junto al agua.', 'Es un habitante típico de las sabanas inundables del Llano.'],
+  'Guacamayas': [A, 'Loros grandes, de colores vivos y cola larga, que suelen volar en pareja.', 'Dispersan semillas, y el tráfico ilegal las amenaza.'],
+  'Titíes': [A, 'Monos muy pequeños que se comunican con chillidos y silbidos.', 'El tití cabeciblanco solo vive en Colombia y está en peligro.'],
+  'Oso de Anteojos': [A, 'El único oso de Suramérica, con manchas claras alrededor de los ojos.', 'Al regar semillas ayuda a renovar los bosques de niebla.'],
+  'Rana Dorada': [A, 'Ranita amarilla del Pacífico, una de las criaturas más venenosas que existen.', 'Los emberá usaban su veneno en los dardos de cerbatana.'],
+  'Frailejón': [N, 'Planta de páramo, de hojas peludas, que crece muy despacio.', 'Ayuda a guardar el agua que luego llega a ríos y ciudades.'],
+  'El Colibrí': [A, 'Pájaro diminuto que se sostiene en el aire batiendo las alas a gran velocidad.', 'Colombia es uno de los países con más especies de colibríes.'],
+  'La Zarigüeya': [A, 'Marsupial nocturno que carga sus crías; también le dicen chucha o fara.', 'No es una rata: come insectos y alacranes, y conviene protegerla.'],
+  'El Búho Currucutú': [A, 'Búho pequeño que debe su nombre a su canto en la noche.', 'Controla insectos y roedores, incluso en las ciudades.'],
+  'El Caimán Llanero': [A, 'Cocodrilo del Orinoco, uno de los más grandes de América.', 'La caza por su piel casi lo extingue; hoy hay programas para salvarlo.'],
+  'La Danta': [A, 'El tapir: el mamífero terrestre más grande de Colombia, con una pequeña trompa.', 'Siembra el bosque al dispersar semillas a grandes distancias.'],
+  'El Delfín Rosado': [A, 'Delfín de río de la Amazonia y la Orinoquia, de tono rosado.', 'Los relatos cuentan que se vuelve un hombre elegante en las fiestas.'],
+  'El Puma': [A, 'Felino grande y sigiloso, de pelaje de un solo color. No ruge.', 'Vive desde las selvas hasta los páramos y mantiene el equilibrio.'],
+  'La Palma de Cera': [N, 'Palma altísima de los Andes, con el tronco cubierto de cera.', 'Es el árbol nacional; el valle de Cocora es famoso por ella.'],
+  'El Volcán Galeras': [N, 'Volcán activo de Nariño, al lado de la ciudad de Pasto.', 'Es uno de los más activos del país y parte de la identidad pastusa.'],
+  'Venado de Páramo': [A, 'Venado de pelaje denso que aguanta el frío de las montañas altas.', 'Fue muy cazado; su regreso indica un páramo sano.'],
+  'Lagartija Paramuna': [A, 'Pequeño reptil que se asolea sobre las rocas para calentarse en el páramo.', 'Muestra cómo la vida se adapta al frío.'],
+  'El Manatí': [A, 'Mamífero acuático grande y manso que come plantas en ríos y ciénagas.', 'Está en peligro por la caza y las redes de pesca.'],
+  'El Oso Hormiguero': [A, 'Animal sin dientes, de hocico largo y lengua pegajosa para atrapar hormigas.', 'Controla hormigueros y termiteros; el fuego y las carreteras lo amenazan.'],
+  'El Guadual': [N, 'Bosque de guadua, un bambú grueso que crece muy rápido.', 'Protege las orillas y es clave en la arquitectura del Eje Cafetero.'],
+  'El Turpial': [A, 'Pájaro naranja o amarillo y negro, de canto fuerte y melodioso.', 'Su canto es parte del amanecer en tierra caliente.'],
+  'El Ocelote': [A, 'Felino manchado de tamaño mediano, cazador nocturno. También le dicen tigrillo.', 'Sufrió por el comercio de pieles y todavía se captura como mascota.'],
 };
