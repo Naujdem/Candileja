@@ -432,3 +432,20 @@ body:not(.tablero-clasico) .juego[data-tablero="naturaleza"] { --oro: #8ed16f; -
 body:not(.tablero-clasico) .juego[data-tablero="legado"] { --oro: #f2c14e; --borde: #f2c14e55; --fila: #33270fcc; --panel: linear-gradient(180deg, #33270f, #181207); background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2748%27%20height%3D%2748%27%3E%3Cpath%20d%3D%27M4%2044V4h40v32H12V12h24v16H20v-8h8%27%20fill%3D%27none%27%20stroke%3D%27%23f2c14e%27%20stroke-width%3D%273%27%20opacity%3D%27.17%27/%3E%3C/svg%3E"), linear-gradient(180deg, #5a4312, #181207 75%); }
 body:not(.tablero-clasico) .juego[data-tablero] .fila:not(.clima) { background: var(--fila); }
 body:not(.tablero-clasico) .juego[data-tablero] .tablero { border: 1px solid var(--borde); border-radius: 12px; padding: 3px; }
+
+/* ---------- Entrada de pantallas y ventanas ---------- */
+.entra > :not(.volver) { animation: subir .32s ease-out backwards; }
+.entra > :nth-child(3) { animation-delay: .05s; }
+.entra > :nth-child(4) { animation-delay: .1s; }
+.entra > :nth-child(5) { animation-delay: .15s; }
+.entra > :nth-child(n+6) { animation-delay: .2s; }
+@keyframes subir { from { opacity: 0; transform: translateY(12px); } }
+#modal:not([hidden]) { animation: aparecer .2s ease-out; }
+@keyframes aparecer { from { opacity: 0; } }
+
+/* Aviso de invitación, con los colores del juego */
+.invitacion { top: calc(8px + env(safe-area-inset-top, 0px)); left: 8px; right: 8px; max-width: 420px; margin: 0 auto; background: var(--panel); border: 2px solid var(--oro); border-radius: 14px; box-shadow: 0 12px 30px #000c; color: #f3e9d8; animation: bajar .35s cubic-bezier(.2, .9, .3, 1.3); }
+@keyframes bajar { from { opacity: 0; transform: translateY(-30px); } }
+
+/* Código de la sala, fácil de leer y de dictar */
+p.codigo { padding: 8px 18px 8px 26px; font: bold 32px var(--titulo); letter-spacing: 8px; color: #ffd58f; border: 2px dashed var(--oro); border-radius: 12px; }
