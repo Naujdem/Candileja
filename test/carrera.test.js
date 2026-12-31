@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert';
 import { crearMazo } from '../js/cartas.js';
-import { ORDEN, mazoCarrera, cartasGanadas } from '../js/carrera.js';
+import { ORDEN, mazoCarrera, cartasGanadas, estampaDe, paginaAlbum } from '../js/carrera.js';
 
 test('mazo inicial de carrera: tamaño justo y sin héroes', () => {
   for (const f of ORDEN) {
@@ -22,4 +22,14 @@ test('los premios del territorio entran al mazo', () => {
     assert.equal(despues.length, antes.length + 4);
     assert.equal(despues.filter(c => c.heroe).length, 1);
   }
+});
+
+test('estampitas: cada ruta da 5 distintas y están en el álbum rival', () => {
+  for (const [i, f] of ORDEN.entries()) {
+    const nombres = [0, 1, 2, 3, 4].map(d => estampaDe(f, d));
+    assert.equal(new Set(nombres).size, 5);
+    const pagina = paginaAlbum(ORDEN[(i + 1) % 5]).map(c => c.nombre);
+    assert.ok(nombres.every(n => pagina.includes(n)));
+  }
+  assert.equal(paginaAlbum('comunes').length, 8);
 });
