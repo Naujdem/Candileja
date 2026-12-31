@@ -37,6 +37,27 @@ function anunciar(numero, empieza) {
   setTimeout(() => aviso.remove(), 2200);
 }
 
+// Destello al usar un líder: su dibujo, quién lo usó y qué hace. No tapa los toques.
+let usados = null; // puestos cuyo líder ya estaba gastado
+export function destelloLider(p, texto) {
+  // Un líder anulado también cuenta como usado, pero ese no lo usó nadie.
+  const ahora = p.fase === 'cambio' ? [] : p.jugadores.flatMap((x, j) => (x.liderUsado && !x.anulado ? [j] : []));
+  const nuevo = p.fase === 'cambio' ? undefined : ahora.find(j => usados && !usados.has(j));
+  usados = new Set(ahora);
+  if (nuevo === undefined) return;
+  const aviso = Object.assign(document.createElement('div'), { className: 'destello-lider', role: 'status' });
+  const { titulo, nombre, ayuda, dibujo } = texto(nuevo);
+  aviso.innerHTML = `${dibujo ? '<img alt="">' : ''}<p></p><h1></h1><small></small>`;
+  if (dibujo) aviso.querySelector('img').src = dibujo;
+  aviso.querySelector('p').textContent = titulo;
+  aviso.querySelector('h1').textContent = nombre;
+  aviso.querySelector('small').textContent = ayuda;
+  document.querySelector('.destello-lider')?.remove();
+  document.body.append(aviso);
+  navigator.vibrate?.(60);
+  setTimeout(() => aviso.remove(), 2600);
+}
+
 // Letrero corto y vibración cuando vuelve a tocarte. El de la ronda ya dice quién empieza.
 let eraTurno = false;
 export function avisarTurno(mio) {

@@ -550,7 +550,7 @@ function turnoIA() {
   clearTimeout(reloj);
   if (resultado || p.fase !== 'juego' || !leToca()) return;
   reloj = setTimeout(() => {
-    if (enPausa() || document.querySelector('.cartel-ronda')) return turnoIA(); // la IA espera al letrero
+    if (enPausa() || document.querySelector('.cartel-ronda, .destello-lider')) return turnoIA(); // la IA espera al letrero
     const antes = p.historial.length, cartasAntes = enTablero();
     const quien = p.turno;
     const jugada = p.modo ? jugarIAGrupo(p, quien, nivel === 'dificil') : nivel === 'dificil' ? jugarDificil(p, IA) : jugarIA(p, IA);
@@ -700,10 +700,19 @@ function resumen() {
   return p.historial.map(r => `<p>Ronda ${r.ronda}: ${r.puntos[0]} a ${r.puntos[1]} — ${r.ganador === null ? 'empate' : rival() !== null ? (r.ganador === rival() ? 'gana ' + nombreRival() : 'ganas tú') : 'gana ' + p.jugadores[r.ganador].nombre}</p>`).join('');
 }
 
+// Lo que dice el destello cuando el jugador j usa su líder.
+function textoDestello(j) {
+  const nombre = p.jugadores[j].lider;
+  const soyYo = j === viendo && (contraIA || sesion || mesa || (p.modo && personasEnJuego() === 1));
+  const quien = !p.modo && (contraIA || sesion) ? conArticulo() : p.jugadores[j].nombre;
+  return { titulo: soyYo ? 'Usaste tu líder' : `${quien} usó su líder`, nombre, ayuda: LIDERES[nombre].ayuda, dibujo: dibujo(nombre) };
+}
+
 function pintar() {
   efectos.guardar();
   soltarArrastre(); // si la pantalla cambia, se cancela lo que se esté arrastrando
   if (enlazando) return;
+  efectos.destelloLider(p, textoDestello);
   if (aviso) {
     app.innerHTML = `<div class="centro">${aviso.mensaje ? emblema(tonoDe(p.historial.at(-1).ganador)) : ''}${aviso.mensaje}<h2>Pasa el celular a ${p.jugadores[aviso.j].nombre}</h2>
       <button data-a="listo">Ver mis cartas</button></div>`;
