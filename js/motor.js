@@ -281,7 +281,10 @@ function colocar(p, j, c, fila, extra) {
     if (puntosFila(p, otro, fila) >= 10) quemar(p, enMesa(p, otro).filter(x => x.fila === fila));
   }
   // Ñapa: ya con la carta en la mesa, si algún rival sigue arriba se roba 1.
-  if (c.habilidad === 'Ñapa' && rivalesDe(p, j).some(i => puntos(p, ladoDe(p, i)) > puntos(p, l))) jug.mano.push(...jug.mazo.splice(0, 1));
+  if (c.habilidad === 'Ñapa' && rivalesDe(p, j).some(i => puntos(p, ladoDe(p, i)) > puntos(p, l)) && jug.mazo.length) {
+    jug.mano.push(...jug.mazo.splice(0, 1));
+    p.marca = { napa: c.id };
+  }
   if (c.habilidad === 'Médico' && extra.revivir) {
     const [r] = sacar(jug.descarte, x => x.id === extra.revivir);
     const [siguienteCarta, ...resto] = extra.luego?.split('|') ?? [];
@@ -294,6 +297,7 @@ function colocar(p, j, c, fila, extra) {
 export function aplicar(p, j, id, jugada) {
   const jug = p.jugadores[j];
   const [c] = jug.mano.splice(jug.mano.findIndex(x => x.id === id), 1);
+  p.marca = null; // aviso para las animaciones: Ñapa que robó o carta que recogió la Máscara
   if (!c.efecto) return colocar(p, j, c, jugada.fila, jugada);
   const l = ladoDe(p, j);
   if (CLIMAS[c.efecto]) ponerClima(p, CLIMAS[c.efecto], jugada.rival);
@@ -304,6 +308,7 @@ export function aplicar(p, j, id, jugada) {
   if (c.efecto === 'chiva') mesaDe(p, l).dobles[jugada.fila] = true;
   if (c.efecto === 'candelazo') quemar(p, (p.lados ? alcance(p, jugada.rival) : [0, 1]).flatMap(x => enMesa(p, x)));
   if (c.efecto === 'mascara') {
+    p.marca = { mascara: jugada.objetivo };
     for (const f of FILAS) jug.mano.push(...sacar(mesaDe(p, l).filas[f], x => x.id === jugada.objetivo));
   }
   jug.descarte.push(c);

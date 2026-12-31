@@ -24,6 +24,7 @@ export function guardar() {
     ...puesto,
     puntos: new Map(marcadores().map(([k, b]) => [k, b?.textContent])),
     velas: new Map(velas().map(([k, v]) => [k, prendidas(v)])),
+    climas: new Set([...app.querySelectorAll('.fila.clima')].map(claveFila)),
     filas: new Set([...app.querySelectorAll('.fila')].map(claveFila)),
     dobles: new Set([...app.querySelectorAll('.fila[data-doble]')].map(claveFila)),
     fuerzas: new Map(enMesa(app).map(c => [c.dataset.c, fuerza(c)])),
@@ -35,11 +36,12 @@ export function guardar() {
 }
 
 // Capa que se pone encima de una carta o una fila y se quita sola.
-function capa(donde, clase, texto = '') {
+function capa(donde, clase, texto = '', espera = 0) {
   const el = Object.assign(document.createElement('i'), { className: `fx ${clase}`, textContent: texto });
   el.setAttribute('aria-hidden', 'true');
+  el.style.animationDelay = `${espera}ms`;
   donde.append(el);
-  setTimeout(() => el.remove(), 1200);
+  setTimeout(() => el.remove(), 1500 + espera);
 }
 
 // Habilidades que cambian la fuerza de una fila: Moral, Cuerno, Vínculo y el doble de la Chiva o del líder.
@@ -98,6 +100,38 @@ function llamadas() {
   }
 }
 
+// Espía, Ñapa, Héroe, Posteridad, Emboscada, Aclimatada, Veranillo y Aparición.
+function especiales(ronda, marca) {
+  const otraRonda = foto.ronda !== ronda;
+  const filas = [...app.querySelectorAll('.fila')];
+  for (const fila of filas) {
+    const clave = claveFila(fila);
+    if (!foto.filas.has(clave)) continue;
+    const cartas = enMesa(fila);
+    // El Espanto espera a que se vaya el letrero de ronda.
+    for (const c of cartas) {
+      if (foto.fuerzas.has(c.dataset.c) || c.querySelector('span').textContent !== 'Espanto') continue;
+      const espera = otraRonda ? 2000 : 500;
+      c.classList.add('surge');
+      c.style.animationDelay = `${espera}ms`;
+      capa(c, 'sello aparicion', '👻', espera);
+    }
+    if (otraRonda) continue;
+    const clima = fila.classList.contains('clima');
+    if (foto.climas.has(clave) && !clima) capa(fila, 'sol', '☀');
+    const masEnfrente = filas.some(o => o.dataset.f === fila.dataset.f && o.dataset.j !== fila.dataset.j && enMesa(o).length > cartas.length);
+    for (const c of cartas) {
+      const nueva = !foto.fuerzas.has(c.dataset.c), h = c.dataset.h;
+      if (nueva && c.classList.contains('heroe')) capa(c, 'heroico', '★');
+      if (nueva && h === 'Espía') capa(c, 'sello espia', '👁');
+      if (nueva && marca?.napa === c.dataset.c) capa(c, 'sello napa', '🎁', 150);
+      if (nueva && h === 'Posteridad' && ronda > 0) capa(c, 'sello posteridad', '⏳');
+      if (h === 'Aclimatada' && clima && (nueva || !foto.climas.has(clave))) capa(c, 'sello aclimatada', '🛡', 200);
+      if (h === 'Emboscada' && (nueva ? masEnfrente : fuerza(c) - foto.fuerzas.get(c.dataset.c) >= 4)) capa(c, 'sello emboscada', '⚔', 200);
+    }
+  }
+}
+
 // Letrero al empezar: quién empieza. En la ronda 1 la vela se enciende; después se apaga.
 function anunciar(numero, empieza) {
   const aviso = Object.assign(document.createElement('div'), { className: `cartel-ronda${numero === 1 ? ' inicio' : ''}`, role: 'status' });
@@ -141,7 +175,7 @@ export function avisarTurno(mio) {
   eraTurno = mio;
 }
 
-export function animar(ronda, viendo, empieza) {
+export function animar(ronda, viendo, empieza, marca) {
   puesto = { ronda, viendo };
   if (ronda > anunciada) anunciar(ronda + 1, empieza);
   anunciada = ronda; // una partida nueva vuelve a 0
@@ -156,6 +190,7 @@ export function animar(ronda, viendo, empieza) {
     habilidades();
     llamadas();
   }
+  if (!sinMovimiento()) especiales(ronda, marca);
   // Si cambió quien mira, las filas cambian de sitio y la copia saldría en otro lado.
   if (foto.viendo === viendo && !sinMovimiento()) {
     const barrida = foto.ronda !== ronda;
@@ -166,7 +201,7 @@ export function animar(ronda, viendo, empieza) {
       copia.removeAttribute('data-a');
       copia.removeAttribute('data-c');
       copia.classList.remove('nueva', 'elegida');
-      copia.classList.add('fantasma', barrida || enMano ? 'sale' : 'quemada');
+      copia.classList.add('fantasma', marca?.mascara === id ? 'enmascarada' : barrida || enMano ? 'sale' : 'quemada');
       Object.assign(copia.style, { left: `${caja.left}px`, top: `${caja.top}px`, width: `${caja.width}px`, height: `${caja.height}px` });
       copia.style.margin = '0';
       fila.querySelector('.mesa').append(copia);
