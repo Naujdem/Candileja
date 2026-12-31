@@ -109,7 +109,7 @@ function portada() {
       ${tarjeta('multijugador', 'Multijugador', 'Con otras personas', 'personas')}
       ${tarjeta('reglas', 'Cómo jugar', 'Aprende en una partida de práctica', 'vela')}
       <div class="pie"><button class="ajustes" data-a="mazo">${dibujoMenu('cartas')} Armar mazo</button><button class="ajustes" data-a="ajustes">${dibujoMenu('ajustes')} Ajustes</button></div>
-      <small>Versión 52</small>
+      <small>Versión 53</small>
     </div>`;
 }
 
@@ -641,7 +641,7 @@ function turnoGuion() {
   reloj = setTimeout(() => {
     const g = tutorial.actual();
     if (g?.en !== 'rival') return;
-    if (enPausa() || document.querySelector('.cartel-ronda, .destello-lider, .fx')) return turnoIA();
+    if (enPausa() || document.querySelector('.cartel-ronda, .destello-lider, .fx, .grande.vuelo')) return turnoIA();
     const antes = p.historial.length, cartasAntes = enTablero();
     const c = p.jugadores[IA].mano.find(x => x.nombre === g.carta);
     tutorial.avanzar();
@@ -658,7 +658,7 @@ function turnoIA() {
   if (resultado || p.fase !== 'juego' || !leToca()) return;
   if (tutorial.activo()) return turnoGuion();
   reloj = setTimeout(() => {
-    if (enPausa() || document.querySelector('.cartel-ronda, .destello-lider, .fx')) return turnoIA(); // la IA espera a los letreros y animaciones
+    if (enPausa() || document.querySelector('.cartel-ronda, .destello-lider, .fx, .grande.vuelo')) return turnoIA(); // la IA espera a los letreros y animaciones
     const antes = p.historial.length, cartasAntes = enTablero();
     const quien = p.turno;
     const jugada = p.modo ? jugarIAGrupo(p, quien, nivel === 'dificil') : (carrera?.nivel ?? nivel) === 'dificil' ? jugarDificil(p, IA) : jugarIA(p, IA);
@@ -760,9 +760,9 @@ const pilas = j => {
   const x = p.jugadores[j], arriba = x.descarte.at(-1);
   return `<div class="pilas">
     <button class="pila cementerio" data-a="cementerio" data-v="${j}" aria-label="Cementerio: ${x.descarte.length} cartas">${arriba ? imagen({ nombre: arriba.nombre }) : ''}<b>${x.descarte.length}</b></button>
-    <div class="pila mazo" role="img" aria-label="Mazo: ${x.mazo.length} cartas">${reverso(x.faccion)}<b>${x.mazo.length}</b></div></div>`;
+    <div class="pila mazo" data-mazo="${j}" role="img" aria-label="Mazo: ${x.mazo.length} cartas">${reverso(x.faccion)}<b>${x.mazo.length}</b></div></div>`;
 };
-const mazoMini = j => `<span class="mazo-mini" role="img" aria-label="Mazo: ${p.jugadores[j].mazo.length} cartas">${reverso(p.jugadores[j].faccion)}${p.jugadores[j].mazo.length}</span>`;
+const mazoMini = j => `<span class="mazo-mini" data-mazo="${j}" role="img" aria-label="Mazo: ${p.jugadores[j].mazo.length} cartas">${reverso(p.jugadores[j].faccion)}${p.jugadores[j].mazo.length}</span>`;
 const verCementerio = j => {
   const cartas = p.jugadores[j].descarte;
   mostrar(`<h2>Cementerio</h2>${cartas.length ? `<div class="rejilla">${cartas.map(c => carta(c)).join('')}</div>` : '<p>Todavía está vacío.</p>'}`);
@@ -924,7 +924,8 @@ function dibujarPartida() {
     vistas.add(el.dataset.c);
   }
   const propio = p.turno === viendo && (contraIA || sesion || mesa || (p.modo && personasEnJuego() === 1));
-  efectos.animar(p.historial.length, viendo, propio ? 'Empiezas tú' : `Empieza ${!p.modo && (contraIA || sesion) ? nombreRival() : p.jugadores[p.turno].nombre}`, p.marca);
+  efectos.animar(p, viendo, propio ? 'Empiezas tú' : `Empieza ${!p.modo && (contraIA || sesion) ? nombreRival() : p.jugadores[p.turno].nombre}`, p.marca);
+  efectos.desdeElMazo(p, viendo, dibujo);
   efectos.avisos(p);
   efectos.cartaRival(p, viendo, dibujo);
   efectos.avisarTurno(!!(contraIA || sesion || mesa || (p.modo && personasEnJuego() === 1)) && p.turno === viendo && !yo.paso);

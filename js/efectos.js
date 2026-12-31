@@ -17,7 +17,7 @@ const fuerza = c => Number(c.querySelector('b').textContent);
 const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let mostrada = null, fogueado = null, pasados = null; // lo que ya se anunció
-export function olvidar() { mostrada = fogueado = pasados = null; foto = null; anunciada = -1; eraTurno = false; } // se llama antes de empezar la partida
+export function olvidar() { mostrada = fogueado = pasados = null; foto = null; anunciada = -1; eraTurno = false; mazos = null; } // se llama antes de empezar la partida
 
 export function guardar() {
   if (!app.querySelector('.juego')) return; // en otra pantalla se conserva la última foto
@@ -216,7 +216,8 @@ export function avisarTurno(mio) {
   eraTurno = mio;
 }
 
-export function animar(ronda, viendo, empieza, marca) {
+export function animar(p, viendo, empieza, marca) {
+  const ronda = p.historial.length;
   puesto = { ronda, viendo };
   if (ronda > anunciada) anunciar(ronda + 1, empieza);
   anunciada = ronda; // una partida nueva vuelve a 0
@@ -242,19 +243,74 @@ export function animar(ronda, viendo, empieza, marca) {
       copia.removeAttribute('data-a');
       copia.removeAttribute('data-c');
       copia.classList.remove('nueva', 'elegida');
-      copia.classList.add('fantasma', marca?.mascara === id ? 'enmascarada' : barrida || enMano ? 'sale' : 'quemada');
+      const dueno = p.jugadores.findIndex(x => x.descarte.some(c => c.id === id));
+      // La pila propia es el cementerio; del rival, que no se ve, van hacia su mazo.
+      const pila = dueno < 0 || marca?.mascara === id ? null
+        : app.querySelector(dueno === viendo ? '.pila.cementerio' : `.mazo-mini[data-mazo="${dueno}"]`);
+      copia.classList.add('fantasma', marca?.mascara === id ? 'enmascarada' : pila ? (barrida ? 'entierra' : 'arde') : barrida || enMano ? 'sale' : 'quemada');
       // La recogida baja hasta tu mano; la del rival sube hacia la suya.
       const mano = app.querySelector('.mano')?.getBoundingClientRect();
-      const destino = enMano?.getBoundingClientRect() ?? (j === String(viendo) ? mano : null);
+      const destino = pila?.getBoundingClientRect() ?? enMano?.getBoundingClientRect() ?? (j === String(viendo) ? mano : null);
       copia.style.setProperty('--dx', `${destino ? destino.left + destino.width / 2 - caja.left - caja.width / 2 : 0}px`);
       copia.style.setProperty('--dy', `${destino ? destino.top + destino.height / 2 - caja.top - caja.height / 2 : -caja.top - caja.height}px`);
       Object.assign(copia.style, { left: `${caja.left}px`, top: `${caja.top}px`, width: `${caja.width}px`, height: `${caja.height}px` });
       copia.style.margin = '0';
+      const espera = pila && barrida ? trasElLetrero() : 0; // si hay letrero de ronda, esperan a que se vaya
+      copia.style.animationDelay = `${espera}ms`;
       fila.querySelector('.mesa').append(copia);
-      setTimeout(() => copia.remove(), 800);
+      setTimeout(() => copia.remove(), espera + (pila ? 1100 : 800));
     }
   }
   foto = null;
+}
+
+// Cuánto falta para que se quiten los letreros que tapan la mesa.
+const trasElLetrero = () => (document.querySelector('.destello-lider') ? 2400 : document.querySelector('.cartel-ronda') ? 1900 : 0);
+
+// Cartas que salen del mazo sin pasar por tu mano: Reunión, el clima del Diablo y lo que roba el rival.
+let mazos = null; // qué había en cada mazo la última vez que se vio la mesa
+export function desdeElMazo(p, viendo, dibujo) {
+  const antes = mazos;
+  mazos = p.jugadores.map(x => new Set(x.mazo.map(c => c.id)));
+  if (!antes || antes.length !== mazos.length || sinMovimiento()) return;
+  const base = trasElLetrero();
+  p.jugadores.forEach((x, j) => {
+    const pila = app.querySelector(`[data-mazo="${j}"]`);
+    const reverso = pila?.querySelector('.reverso');
+    if (!reverso) return; // en grupo, ese rival no está a la vista
+    const desde = reverso.getBoundingClientRect();
+    const salio = c => antes[j].has(c.id);
+
+    // A la mesa (Reunión): sale boca arriba del mazo hasta su fila.
+    enMesa(app).filter(el => antes[j].has(el.dataset.c)).forEach((el, i) => {
+      const espera = base + 250 + i * 180;
+      const caja = Object.assign(document.createElement('div'), { className: 'mesa' });
+      const copia = el.cloneNode(true);
+      copia.querySelectorAll('.fx').forEach(f => f.remove());
+      copia.removeAttribute('data-c');
+      copia.classList.remove('nueva', 'llamada');
+      copia.style.cssText = '';
+      caja.append(copia);
+      volar(caja, desde, el.getBoundingClientRect(), espera, 650);
+      el.classList.remove('nueva', 'llamada');
+      el.style.animation = `aparece .1s ${espera + 620}ms backwards`;
+    });
+
+    // Del mazo al descarte sin tocar la mesa (un líder que juega un clima): se muestra en grande.
+    x.descarte.filter(salio).forEach(c => {
+      const grande = document.createElement('div');
+      grande.innerHTML = '<img alt=""><b></b>';
+      grande.querySelector('img').src = dibujo(c.nombre);
+      grande.querySelector('b').textContent = c.nombre;
+      const ancho = Math.min(innerWidth * .42, innerHeight * .34);
+      volar(grande, desde, { left: (innerWidth - ancho) / 2, top: (innerHeight - ancho * 1.25) / 2, width: ancho, height: ancho * 1.25 }, base, 1700, 'grande');
+    });
+
+    // El rival roba: los reversos van hasta su líder.
+    if (j === viendo) return;
+    const lider = pila.closest('.marcador, .jugador')?.querySelector('.lider');
+    if (lider) x.mano.filter(salio).forEach((_, i) => volar(reverso.cloneNode(true), desde, lider.getBoundingClientRect(), base + i * 250, 650));
+  });
 }
 
 // Reparto y robo: las cartas nuevas vuelan desde el mazo, una tras otra.
@@ -262,15 +318,16 @@ const manos = new Map(); // por jugador: dónde estaba cada carta de la mano, y 
 export function olvidarMano() { manos.clear(); }
 
 // Copia que cruza la pantalla de un sitio a otro y se quita sola. Va en el body para que la mano no la recorte.
-function volar(el, desde, hasta, espera) {
-  el.classList.add('vuelo');
+function volar(el, desde, hasta, espera, dura = 420, tipo = '') {
+  el.classList.add('vuelo', ...(tipo ? [tipo] : []));
+  el.style.animationDuration = `${dura}ms`;
   el.setAttribute('aria-hidden', 'true');
   Object.assign(el.style, { left: `${hasta.left}px`, top: `${hasta.top}px`, width: `${hasta.width}px`, height: `${hasta.height}px`, animationDelay: `${espera}ms` });
   el.style.setProperty('--dx', `${desde.left + desde.width / 2 - hasta.left - hasta.width / 2}px`);
   el.style.setProperty('--dy', `${desde.top + desde.height / 2 - hasta.top - hasta.height / 2}px`);
   el.style.setProperty('--escala', desde.width / hasta.width);
   document.body.append(el);
-  setTimeout(() => el.remove(), 500 + espera);
+  setTimeout(() => el.remove(), dura + 80 + espera);
 }
 
 // Las cartas fuera de la vista (la mano se desliza) llegan hasta el borde de la mano.
@@ -290,6 +347,7 @@ export function repartir(viendo, jugador) {
   const dorso = () => mazo.querySelector('.reverso').cloneNode(true);
   const quieto = sinMovimiento() || !mazo;
   let k = 0;
+  const base = trasElLetrero();
   // Las que se devolvieron al mazo (cambio del principio) vuelven volando.
   if (antes && !quieto) {
     for (const [id, caja] of antes.cajas) {
@@ -302,7 +360,7 @@ export function repartir(viendo, jugador) {
     // Si no salió del mazo (Máscara o un líder que recupera), solo brilla al llegar.
     if (antes && !antes.mazo.has(id)) { c.classList.add('robada'); continue; }
     if (quieto) continue;
-    const espera = k++ * 110;
+    const espera = base + k++ * 110;
     volar(dorso(), cajaMazo, visible(c), espera);
     c.style.animationDelay = `${espera + 380}ms`;
     c.classList.add('repartida');
