@@ -25,6 +25,24 @@ const ICONO_FILA = {
 export const icono = f => `<svg class="icono" viewBox="0 0 24 24" role="img" aria-label="${NOMBRE_FILA[f]}">${ICONO_FILA[f]}</svg>`;
 export const iconos = filas => filas.map(icono).join('');
 
+// Iconos de los menús, dibujados con trazo.
+const ICONO_MENU = {
+  persona: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  personas: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14c3 .5 4 3 4 6"/>',
+  cartas: '<rect x="3" y="6" width="11" height="15" rx="2"/><path d="M9 3h9a2 2 0 0 1 2 2v12"/>',
+  ajustes: '<path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="14" cy="18" r="2"/>',
+  rayo: '<path d="M13 2 4 14h7l-1 8 10-13h-7Z"/>',
+  copa: '<path d="M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3c0 4 2 5 4 5M17 5h4c0 4-2 5-4 5M12 14v5M8 21h8"/>',
+  celular: '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
+  globo: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-6 6-6 12 0 18M12 3c6 6 6 12 0 18"/>',
+  wifi: '<path d="M3 9a13 13 0 0 1 18 0M6 13a9 9 0 0 1 12 0M9 17a4 4 0 0 1 6 0M12 20v.5"/>',
+  vela: '<path d="M12 2c4 4 2 8 0 8s-4-4 0-8ZM9 13h6v8H9Z"/>',
+  fuego: '<path d="M12 2c1 5 7 7 7 13a7 7 0 0 1-14 0c0-3 2-5 3-6 0 2 1 3 2 3 1-3 0-6 2-10Z"/>',
+  diana: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  escudo: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6Z"/>',
+};
+export const dibujoMenu = n => `<svg class="trazo" viewBox="0 0 24 24" aria-hidden="true">${ICONO_MENU[n]}</svg>`;
+
 // Escudo de cada facción: [color del campo, figura].
 const ESCUDOS = {
   // luna y ojos en la noche

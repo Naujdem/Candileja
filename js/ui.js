@@ -5,7 +5,7 @@ import { FILAS, crearPartida, cambiarCarta, confirmarCambio, jugarCarta, pasar, 
 import { jugarIAGrupo } from './ia-grupo.js';
 import { cambiarIA, jugarIA } from './ia.js';
 import { jugarDificil } from './ia-dificil.js';
-import { dibujo, icono, iconos, escudo, NOMBRE_FILA } from './arte.js';
+import { dibujo, icono, iconos, escudo, NOMBRE_FILA, dibujoMenu } from './arte.js';
 import { sonar } from './sonido.js';
 import { conectar, cerrar } from './conexion.js';
 import { crearSesion } from './red.js';
@@ -72,10 +72,10 @@ function portada() {
     <div class="centro menu">
       <img src="${dibujo('La Candileja')}" alt="">
       <h1>Candileja</h1>
-      <button class="principal" data-a="rapida">Un solo jugador<small>Partida rápida y modos de juego</small></button>
-      <button data-a="multijugador">Multijugador<small>Con otras personas</small></button>
-      <div class="pie"><button class="ajustes" data-a="mazo">🂠 Armar mazo</button><button class="ajustes" data-a="ajustes">⚙ Ajustes</button></div>
-      <small>Versión 20</small>
+      ${tarjeta('rapida', 'Un solo jugador', 'Partida rápida y modos de juego', 'persona', 'principal')}
+      ${tarjeta('multijugador', 'Multijugador', 'Con otras personas', 'personas')}
+      <div class="pie"><button class="ajustes" data-a="mazo">${dibujoMenu('cartas')} Armar mazo</button><button class="ajustes" data-a="ajustes">${dibujoMenu('ajustes')} Ajustes</button></div>
+      <small>Versión 21</small>
     </div>`;
 }
 
@@ -83,8 +83,8 @@ function menuMultijugador() {
   app.innerHTML = `
     <div class="centro menu">
       <h2>Multijugador</h2>
-      <button data-a="local">Local<small>Un solo dispositivo</small></button>
-      <button data-a="online">Online<small>Cada uno en su celular</small></button>
+      ${tarjeta('local', 'Local', 'Un solo dispositivo', 'celular')}
+      ${tarjeta('online', 'Online', 'Cada uno en su celular', 'globo')}
       <button class="volver" data-a="portada">← Volver</button>
     </div>`;
 }
@@ -93,9 +93,9 @@ function menuOnline() {
   app.innerHTML = `
     <div class="centro menu">
       <h2>Online</h2>
-      <button data-a="red">Cerca<small>Sin internet (zona WiFi)</small></button>
-      <button data-a="internet">Distancia<small>Con internet (código)</small></button>
-      <button data-a="amigos">👥 Amigos<small>Invitar a jugar</small></button>
+      ${tarjeta('red', 'Cerca', 'Sin internet (zona WiFi)', 'wifi')}
+      ${tarjeta('internet', 'Distancia', 'Con internet (código)', 'globo')}
+      ${tarjeta('amigos', 'Amigos', 'Invitar a jugar', 'personas')}
       <button class="volver" data-a="multijugador">← Volver</button>
     </div>`;
 }
@@ -104,31 +104,32 @@ function elegirDificultad() {
   app.innerHTML = `
     <div class="centro menu">
       <h2>Elige la dificultad</h2>
-      ${Object.entries(NIVELES).map(([v, t]) => `<button class="${v === nivel ? 'marcada' : ''}" data-a="nivel" data-v="${v}">${t}</button>`).join('')}
+      ${Object.entries(NIVELES).map(([v, t]) => `<button class="tarjeta ${v === nivel ? 'marcada' : ''}" data-a="nivel" data-v="${v}">${dibujoMenu(v === 'dificil' ? 'fuego' : 'vela')}<span>${t}<small>${v === 'dificil' ? 'Piensa cada jugada antes de hacerla' : 'Para jugar tranquilo'}</small></span></button>`).join('')}
       <button class="volver" data-a="portada">← Volver</button>
     </div>`;
 }
 
 const boton = (a, texto, sub = '', clase = '') => `<button class="${clase}" data-a="${a}">${texto}${sub ? `<small>${sub}</small>` : ''}</button>`;
+const tarjeta = (a, texto, sub, dib, clase = '') => `<button class="tarjeta ${clase}" data-a="${a}">${dibujoMenu(dib)}<span>${texto}<small>${sub}</small></span></button>`;
 const pantalla = (titulo, cuerpo, atras) => { app.innerHTML = `<div class="centro menu"><h2>${titulo}</h2>${cuerpo}${atras ? `<button class="volver" data-a="${atras}">← Volver</button>` : ''}</div>`; };
 
 function menuSolo() {
   torneo = null;
-  pantalla('Un solo jugador', boton('rapidaIA', 'Partida rápida', 'Jugador vs IA', 'principal') + boton('modos', 'Modos de juego'), 'rapida');
+  pantalla('Un solo jugador', tarjeta('rapidaIA', 'Partida rápida', 'Jugador vs IA', 'rayo', 'principal') + tarjeta('modos', 'Modos de juego', 'Torneo y partidas en grupo', 'copa'), 'rapida');
 }
 
 function menuLocal() {
   torneo = null;
-  pantalla('Local', boton('dosRapida', 'Partida rápida', 'Dos jugadores', 'principal') + boton('torneoLocal', 'Torneo', 'De 2 a 8 personas') + botonesGrupo('local'), 'multijugador');
+  pantalla('Local', tarjeta('dosRapida', 'Partida rápida', 'Dos jugadores', 'rayo', 'principal') + tarjeta('torneoLocal', 'Torneo', 'De 2 a 8 personas', 'copa') + botonesGrupo('local'), 'multijugador');
 }
 
 function menuModos() {
   torneo = null;
-  pantalla('Modos de juego', boton('torneo', 'Torneo', 'Eliminación directa') + botonesGrupo('modos'), 'solo');
+  pantalla('Modos de juego', tarjeta('torneo', 'Torneo', 'Eliminación directa', 'copa') + botonesGrupo('modos'), 'solo');
 }
 
 const botonesGrupo = desde => Object.entries(MODOS).map(([v, t]) =>
-  `<button data-a="grupo" data-v="${desde}:${v}">${t}<small>${RESUMEN_MODO[v]}</small></button>`).join('');
+  `<button class="tarjeta" data-a="grupo" data-v="${desde}:${v}">${dibujoMenu({ todos: 'personas', uno: 'diana', equipos: 'escudo' }[v])}<span>${t}<small>${RESUMEN_MODO[v]}</small></span></button>`).join('');
 
 function configGrupo() {
   const fila = (a, lista, actual) => `<div class="nivel">${lista.map(([v, t]) => `<button class="${v === actual ? 'marcada' : ''}" data-a="${a}" data-v="${v}">${t}</button>`).join('')}</div>`;
@@ -412,7 +413,7 @@ const fichaJugador = j => {
   const propio = j === viendo;
   return `<div class="jugador ${p.turno === j && p.fase === 'juego' ? 'activo' : ''}">
     <button class="lider ${x.liderUsado ? 'usado' : ''} ${propio && elegida === 'lider' ? 'elegida' : ''}" data-c="lider:${x.lider}" ${propio ? 'data-a="elegir" data-v="lider"' : ''} aria-label="Líder de ${x.nombre}: ${x.lider}${x.liderUsado ? ', usado' : ''}">${imagen({ nombre: x.lider })}</button>
-    <span>${x.nombre}<small>🂠 ${x.mano.length}${x.paso ? ' · pasó' : ''}</small></span></div>`;
+    <span>${x.nombre}<small>${dibujoMenu('cartas')} ${x.mano.length}${x.paso ? ' · pasó' : ''}</small></span></div>`;
 };
 
 // Una pareja: sus dos jugadores y lo que comparten (vidas y puntos).
@@ -426,7 +427,7 @@ const marcador = j => {
   return `<div class="marcador ${p.turno === j && p.fase === 'juego' ? 'activo' : ''}">
     <button class="lider ${x.liderUsado ? 'usado' : ''} ${propio && elegida === 'lider' ? 'elegida' : ''}" data-c="lider:${x.lider}" ${propio ? 'data-a="elegir" data-v="lider"' : ''} aria-label="Líder: ${x.lider}${x.liderUsado ? ', usado' : ''}">${imagen({ nombre: x.lider })}</button>
     <span>${sesion ? (propio ? 'Tú' : 'Tu amigo') : x.nombre} · ${FACCIONES[x.faccion].nombre}${x.paso ? ' · <em>pasó</em>' : ''}</span>
-    <span class="datos">${p.modo ? rondas(j) : velas(x.vidas)} · 🂠 ${x.mano.length} · <b>${puntos(p, j)}</b></span></div>`;
+    <span class="datos">${p.modo ? rondas(j) : velas(x.vidas)} · ${dibujoMenu('cartas')} ${x.mano.length} · <b>${puntos(p, j)}</b></span></div>`;
 };
 
 // Texto del botón para cada forma de jugar la carta elegida.
@@ -540,7 +541,7 @@ function pintar() {
       <div class="mano">${tapada ? '<p>Cartas tapadas</p>' : yo.mano.map(x => carta(x, 'elegir')).join('') || '<p>Sin cartas</p>'}</div>
       <div class="aviso ${elegida ? 'detalle' : ''}" role="status">${informe(c)}</div>
       <div class="botones">
-        <button class="ajustes" data-a="ajustes" aria-label="Ajustes">⚙</button>
+        <button class="ajustes" data-a="ajustes" aria-label="Ajustes">${dibujoMenu('ajustes')}</button>
         ${acciones(c)}
         <button class="pasar" data-a="pasar" ${p.turno === viendo && !yo.paso ? '' : 'disabled'}>Pasar</button>
       </div>
