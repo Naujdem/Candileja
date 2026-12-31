@@ -40,6 +40,7 @@ export function crearMesaWifi({ anfitrion, id, datos, cupo = 4, avisos }) {
       const m = JSON.parse(e.data);
       if (!anfitrion) {
         if (m.tipo === 'llena') return avisos.alLlena?.();
+        if (m.tipo === 'duelo') return avisos.alDuelo?.(m.d);
         if (m.tipo === 'gente') return avisos.alGente?.(m.nombres);
         if (m.tipo === 'estado' && m.rev > rev) { rev = m.rev; avisos.alEstado(m.estado, m.tu, m.evento); }
         return;
@@ -71,6 +72,11 @@ export function crearMesaWifi({ anfitrion, id, datos, cupo = 4, avisos }) {
     gente: () => [...gente.values()],
     // Los que ya estaban jugando y ahora no tienen enlace.
     caidos: () => [...gente.values()].filter(g => !canales.has(g.id)).map(g => g.nombre),
+    // Mensaje solo para un puesto (duelos del torneo).
+    a(puesto, d) {
+      const g = [...gente.values()].find(x => x.puesto === puesto);
+      if (g) mandar(canales.get(g.id)?.canal, { tipo: 'duelo', d });
+    },
     difundir(p, evento) {
       const { azar, ...copia } = p;
       rev++;

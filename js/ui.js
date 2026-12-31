@@ -18,7 +18,7 @@ import { iniciarLobby, invitar, conectado } from './lobby.js';
 import { nuevoCodigo, limpiarCodigo, LARGO } from './sala.js';
 import { crearMesa } from './grupo-red.js';
 import { aplicarAccion } from './red.js';
-import { enTorneo, salirTorneo, menuTorneoRed, accionTorneo, terminarDuelo, volverDuelo } from './torneo-red.js';
+import { enTorneo, salirTorneo, menuTorneoRed, accionTorneo, terminarDuelo, volverDuelo, torneoEnCurso, refrescarTorneo, reenlazado } from './torneo-red.js';
 import { CUPOS, crearTorneo, anotarDuelo, miCruce, nombreRonda } from './torneo.js';
 import { iniciarVista, abrirAjustes, enPausa, mostrar } from './vista.js';
 
@@ -43,6 +43,7 @@ const tonoDe = ganador => (ganador === null ? 'empate' : (mesa ? ganador !== miL
 // Modos de grupo.
 const MODOS = { todos: 'Todos contra todos', uno: 'Todos contra uno', equipos: 'Duelo en equipo' };
 const RESUMEN_MODO = { todos: 'Las especiales caen a todos', uno: 'Escoges a quién atacar', equipos: '2 contra 2, mesa compartida' };
+let redTorneo = null; // mesa WiFi del torneo cercano
 let mesa = null, lobby = null; // grupo a distancia o por zona WiFi
 let enlazando = false, franja = null; // mientras se ven los QR no se repinta la mesa
 const variosAqui = () => !mesa && personasEnJuego() > 1;
@@ -86,6 +87,7 @@ function inicio() {
   quitarFranja();
   enlazando = false;
   salirTorneo();
+  redTorneo = null;
   sesion = canal = torneo = mesa = lobby = null;
   enAmigos = ocupado = false;
   invitar(null);
@@ -102,7 +104,7 @@ function portada() {
       ${tarjeta('multijugador', 'Multijugador', 'Con otras personas', 'personas')}
       ${tarjeta('reglas', 'Cómo jugar', 'Las reglas en un minuto', 'vela')}
       <div class="pie"><button class="ajustes" data-a="mazo">${dibujoMenu('cartas')} Armar mazo</button><button class="ajustes" data-a="ajustes">${dibujoMenu('ajustes')} Ajustes</button></div>
-      <small>Versión 40</small>
+      <small>Versión 41</small>
     </div>`;
 }
 
@@ -132,6 +134,7 @@ function menuOnline() {
       </div>
       <h3>Torneo y amigos</h3>
       <div class="grupo">
+        ${tarjeta('trWifi', 'Torneo cerca', '4 u 8, zona WiFi', 'wifi')}
         ${tarjeta('trMenu', 'Torneo', '4 u 8 con código', 'copa')}
         ${tarjeta('amigos', 'Amigos', 'Invitar a jugar', 'personas')}
       </div>
@@ -251,23 +254,25 @@ function abrirMesa(codigo, jefe) {
 function enlazar() {
   enlazando = true;
   quitarFranja();
+  const red = mesa ?? redTorneo;
   const volver = () => {
     enlazando = false;
-    if (p) pintar(); else salaEspera();
-    if (mesa.invitado) ponerFranja('Sin conexión. Toca para volver a enlazar.');
+    if (p) pintar(); else if (redTorneo) refrescarTorneo(); else salaEspera();
+    if (red.invitado) ponerFranja('Sin conexión. Toca para volver a enlazar.');
     else revisarCaidos();
   };
   conectar({
-    rol: mesa.invitado ? 'unirse' : 'crear',
-    textoSalir: !mesa.invitado || p ? 'Cancelar' : 'Salir',
+    rol: red.invitado ? 'unirse' : 'crear',
+    textoSalir: !red.invitado || p || torneoEnCurso() ? 'Cancelar' : 'Salir',
     alConectar(c, _, pc) {
       entregar();
       enlazando = false;
-      mesa.agregar(c, pc);
-      if (p) pintar(); else salaEspera();
+      red.agregar(c, pc);
+      if (p) pintar(); else if (redTorneo) refrescarTorneo(); else salaEspera();
+      reenlazado();
       revisarCaidos();
     },
-    alSalir: () => (mesa.invitado && !p ? inicio() : volver()),
+    alSalir: () => (red.invitado && !p && !torneoEnCurso() ? inicio() : volver()),
   });
 }
 
@@ -284,8 +289,9 @@ function ponerFranja(texto) {
 }
 
 function revisarCaidos() {
-  if (!mesa?.wifi || mesa.invitado || !p) return;
-  const caidos = mesa.caidos();
+  const red = mesa ?? redTorneo;
+  if (!red?.wifi || red.invitado || (!p && !torneoEnCurso())) return;
+  const caidos = red.caidos();
   if (caidos.length && !franja) sonar('caido');
   if (caidos.length) ponerFranja(`Se cortó ${caidos.join(', ')}. Toca para volver a enlazar.`);
   else quitarFranja();
@@ -457,6 +463,15 @@ function nueva(v, duelistas) {
 
 let miBando = null;
 const apiTorneo = {
+  cerca(red, jefe) { redTorneo = red; if (!jefe) enlazar(); },
+  enCanal(faccion, abrir) { miBando = faccion; enRed(o => abrir(o)); },
+  enlazando: () => enlazando,
+  corte() {
+    if (enlazando) return;
+    if (!redTorneo.invitado) return revisarCaidos();
+    if (!franja) sonar('caido');
+    ponerFranja('Se cortó la conexión. Toca para volver a enlazar.');
+  },
   pedirFaccion: () => pantallaBandos('<h2>Elige tu facción</h2>', 'tr', '<button class="ajustes" data-a="inicio">Salir</button>', 'faccion:'),
   contraIA(faccion, duelistas) { personas = 1; nueva(`ia:${faccion}`, duelistas); },
   enRed(codigo, anfitrion, faccion) {
@@ -882,6 +897,7 @@ app.addEventListener('click', e => {
   if (a === 'crearTorneo') return guardarBando(v);
   if (a === 'duelo') return duelo();
   if (a === 'trMenu') return menuTorneoRed(apiTorneo);
+  if (a === 'trWifi') return menuTorneoRed(apiTorneo, true);
   if (a === 'tr') return accionTorneo(v);
   if (a === 'seguirTR') return terminarDuelo(p.ganador, contraIA);
   if (a === 'seguirTorneo') {
