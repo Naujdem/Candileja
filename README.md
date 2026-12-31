@@ -9,25 +9,24 @@ Juego de cartas para celular, con mitos, leyendas y cultura de Colombia. Sus reg
 - Tres filas: cuerpo a cuerpo, distancia y asedio.
 - Gana la ronda quien sume más puntos. Gana la partida quien se lleve 2 de 3 rondas.
 
-## Facciones (primera propuesta)
+## Facciones
 
-| Facción | Cartas |
-|---|---|
-| Mitos y leyendas | Mohán, Madremonte, Patasola, Llorona, el Sombrerón |
-| Fiesta y cocina | El Cacique, la chiva, el sancocho, las arepas |
+| Facción | Ventaja | Líderes |
+|---|---|---|
+| Mitos y leyendas | Noche de espantos: tras cada ronda, una unidad tuya se queda en la mesa | El Diablo, La Abuela Cuentera, La Bruja Mayor |
+| Fiesta y cocina | Remate de fiesta: al ganar una ronda robas 1 carta | La Reina del Carnaval, El Culebrero, El Polvorero |
+| Resistencia | Primer golpe: decides quién empieza | La Cacica Gaitana, Pedro Romero, Antonia Santos |
+| Naturaleza | Retoño: en la tercera ronda vuelve 1 unidad de tu descarte | La Guardabosques, La Gran Ceiba, El Baquiano |
+| Legado | Memoria: ganas las rondas empatadas | El Cronista, La Maestra, El Ingeniero |
 
-## Ideas de habilidades
+Todas las cartas, habilidades y reglas de detalle están en [CARTAS.md](CARTAS.md).
 
-| Carta | Habilidad |
-|---|---|
-| Sancocho | Médico: revive una carta |
-| Arepas | Vínculo: juntas valen más |
-| Hormigas culonas | Reunión: salen todas |
-| Chiva con papayera | Duplica una fila |
-| Aguacero y neblina | Clima |
-| Mohán, Madremonte y Patasola | Héroes |
-| Tambora | Moral |
-| El Cacique | Dinastía: al jugarlo llegan sus hijos desde el mazo. Cada uno vale poco, pero juntos pesan |
+## Modos de juego
+
+- **Un solo jugador:** partida rápida contra la IA (con selector de nivel), torneo y partidas en grupo.
+- **En el mismo celular:** dos jugadores, torneo de 2 a 8 personas y partidas en grupo.
+- **En grupo (3 o 4):** todos contra todos, todos contra uno y duelo en equipo.
+- **Entre celulares:** por zona WiFi sin datos o a distancia con código, con torneo a distancia y lista de amigos.
 
 ## Ruta
 
@@ -46,7 +45,7 @@ Juego de cartas para celular, con mitos, leyendas y cultura de Colombia. Sus reg
 - [ ] 7. **Online**, en este orden:
   - [ ] Partida entre dos celulares con QR por zona WiFi, sin gastar datos (hecha; falta probarla en celulares).
   - [ ] Online a distancia con código (Supabase): hecho; falta probarlo en celulares.
-  - [ ] Lista de amigos.
+  - [ ] Lista de amigos: hecha; falta probarla en celulares.
   - [ ] APK para conectarse sin QR: por definir, en varias etapas.
 
 ## Forma de trabajo
@@ -56,7 +55,7 @@ Juego de cartas para celular, con mitos, leyendas y cultura de Colombia. Sus reg
 
 ## Para después
 
-- Plantas y animales representativos, como cartas neutrales o una tercera facción, cuando el juego esté armado.
+- Modo carrera, con un tutorial que también sirva de primera partida.
 
 ## Instalar y jugar sin datos
 
@@ -74,4 +73,4 @@ En el inicio, **A distancia (con código)**: uno crea la sala y le manda el cód
 
 Sirve cualquier servidor de archivos, sin instalar nada: `python3 -m http.server` y abrir `http://localhost:8000`. Mantén presionada una carta para verla en grande. En ⚙ Ajustes se elige la orientación y se apaga el sonido. Pruebas del motor: `node --test`.
 
-Se puede jugar contra la IA o entre dos en el mismo celular. Antes de empezar se elige líder; en la partida se toca su retrato para usarlo.
+Antes de empezar se elige líder; en la partida se toca su retrato para usarlo.
