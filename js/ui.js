@@ -53,7 +53,7 @@ function portada() {
       <button class="principal" data-a="rapida">Un solo jugador<small>Partida rápida y modos de juego</small></button>
       <button data-a="multijugador">Multijugador<small>Con otras personas</small></button>
       <div class="pie"><button class="ajustes" data-a="mazo">🂠 Armar mazo</button><button class="ajustes" data-a="ajustes">⚙ Ajustes</button></div>
-      <small>Versión 16</small>
+      <small>Versión 17</small>
     </div>`;
 }
 

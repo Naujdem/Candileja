@@ -15,7 +15,25 @@ function barajar(lista, azar) {
 
 const filasVacias = () => ({ C: [], D: [], A: [] });
 
-export function crearPartida(facciones = ['mitos', 'fiesta'], azar = Math.random, quitadas = []) {
+// JUGADOR = mano, mazo, descarte y líder. LADO = mesa (filas y dobles) y vidas.
+// En 1 contra 1 el jugador es su propio lado. En grupo (modo 'todos', 'uno' o 'equipos') los lados van en p.lados.
+export const ladoDe = (p, j) => p.lados ? p.jugadores[j].lado : j;
+export const mesaDe = (p, l) => p.lados ? p.lados[l] : p.jugadores[l];
+export const climasDe = (p, l) => p.lados ? p.lados[l].climas : p.climas;
+const todosLosLados = p => (p.lados ?? p.jugadores).map((_, l) => l);
+const miembros = (p, l) => p.jugadores.map((_, j) => j).filter(j => ladoDe(p, j) === l);
+export const rivalesDe = (p, j) => p.jugadores.map((_, i) => i).filter(i => ladoDe(p, i) !== ladoDe(p, j));
+// Lados a los que les cae un ataque: el elegido ('uno' y equipos) o todos los rivales ('todos').
+const atacados = (p, j, rival) => !p.lados ? [1 - j]
+  : p.modo === 'todos' ? todosLosLados(p).filter(l => l !== ladoDe(p, j))
+  : [ladoDe(p, rival ?? rivalesDe(p, j)[0])];
+// Lados que reciben una especial: en 'uno' solo el elegido; en los demás, toda la mesa.
+const alcance = (p, rival) => p.modo === 'uno' ? [ladoDe(p, rival)] : todosLosLados(p);
+// Un representante (jugador) de cada lado rival, para elegir en 'uno'.
+const aQuien = (p, j) => [...new Map(rivalesDe(p, j).map(i => [ladoDe(p, i), i])).values()];
+const conRival = (lista, rivales) => lista.flatMap(o => rivales.map(rival => ({ ...o, rival })));
+
+export function crearPartida(facciones = ['mitos', 'fiesta'], azar = Math.random, quitadas = [], modo = null) {
   const jugadores = facciones.map((faccion, i) => {
     const mazo = barajar(crearMazo(faccion, `j${i}`, quitadas[i]), azar);
     return {
@@ -23,8 +41,19 @@ export function crearPartida(facciones = ['mitos', 'fiesta'], azar = Math.random
       descarte: [], filas: filasVacias(), dobles: {}, vidas: 2, paso: false, lider: lideresDe(faccion)[0], liderUsado: false, cambios: CAMBIOS, listo: false,
     };
   });
-  const inicia = azar() < 0.5 ? 0 : 1;
-  return { jugadores, fase: 'cambio', ronda: 1, inicia, turno: inicia, historial: [], climas: [], ganador: null, azar };
+  const inicia = Math.floor(azar() * jugadores.length);
+  const p = { jugadores, fase: 'cambio', ronda: 1, inicia, turno: inicia, historial: [], climas: [], ganador: null, azar };
+  if (!modo) return p;
+  if (!['todos', 'uno', 'equipos'].includes(modo) || jugadores.length < (modo === 'equipos' ? 4 : 3) || jugadores.length > 4) throw new Error('Partida de grupo no válida');
+  const equipos = modo === 'equipos';
+  jugadores.forEach((jug, i) => {
+    jug.lado = equipos ? i % 2 : i; // en equipos los compañeros se sientan alternados
+    delete jug.filas; delete jug.dobles; delete jug.vidas;
+  });
+  p.modo = modo;
+  p.lados = Array.from({ length: equipos ? 2 : jugadores.length }, () => ({ filas: filasVacias(), dobles: {}, climas: [], vidas: 2, ganadas: 0, total: 0 }));
+  p.de = {}; // de quién es cada carta que está en la mesa
+  return p;
 }
 
 export function cambiarCarta(p, j, id) {
@@ -55,7 +84,7 @@ export function elegirLider(p, j, nombre) {
 // Primer golpe: la Resistencia decide quién empieza (salvo que ambos lo sean).
 export function elegirInicio(p, j, quien) {
   const jug = p.jugadores[j];
-  if (p.fase !== 'cambio' || jug.listo || jug.faccion !== 'resistencia' || p.jugadores[1 - j].faccion === 'resistencia' || ![0, 1].includes(quien)) return false;
+  if (p.fase !== 'cambio' || jug.listo || jug.faccion !== 'resistencia' || p.jugadores.filter(x => x.faccion === 'resistencia').length > 1 || !p.jugadores[quien]) return false;
   p.inicia = p.turno = quien;
   return true;
 }
@@ -66,86 +95,123 @@ const comun = c => esUnidad(c) && !esHeroe(c);
 const mejor = lista => [...lista].sort((a, b) => b.fuerza - a.fuerza)[0];
 
 // Fuerza real de una carta en la mesa: clima, luego vínculo, moral y chiva.
-export function fuerzaDe(p, j, fila, c) {
+export function fuerzaDe(p, l, fila, c) {
   if (esHeroe(c)) return c.fuerza;
-  const enFila = p.jugadores[j].filas[fila];
-  let f = p.climas.includes(fila) ? Math.min(c.fuerza, 1) : c.fuerza;
+  const enFila = mesaDe(p, l).filas[fila];
+  let f = climasDe(p, l).includes(fila) ? Math.min(c.fuerza, 1) : c.fuerza;
   if (c.habilidad === 'Vínculo') f *= enFila.filter(x => x.nombre === c.nombre).length;
   f += enFila.filter(x => x.habilidad === 'Moral' && x.id !== c.id).length;
-  if (p.jugadores[j].dobles[fila]) f *= 2;
+  if (mesaDe(p, l).dobles[fila]) f *= 2;
   return f;
 }
-export const puntosFila = (p, j, fila) => p.jugadores[j].filas[fila].reduce((s, c) => s + fuerzaDe(p, j, fila, c), 0);
-export const puntos = (p, j) => FILAS.reduce((s, f) => s + puntosFila(p, j, f), 0);
+export const puntosFila = (p, l, fila) => mesaDe(p, l).filas[fila].reduce((s, c) => s + fuerzaDe(p, l, fila, c), 0);
+export const puntos = (p, l) => FILAS.reduce((s, f) => s + puntosFila(p, l, f), 0);
 
-const enMesa = (p, j) => FILAS.flatMap(fila => p.jugadores[j].filas[fila].map(c => ({ c, fila, j, f: fuerzaDe(p, j, fila, c) })));
+const enMesa = (p, l) => FILAS.flatMap(fila => mesaDe(p, l).filas[fila].map(c => ({ c, fila, l, f: fuerzaDe(p, l, fila, c) })));
+const duenoDe = (p, l, c) => p.lados ? p.jugadores[p.de[c.id]] : p.jugadores[l];
 
 // Aparición: la carta que sale deja un espanto, que no va al descarte cuando se va.
 const espanto = (c, fila) => ({ id: `${c.id}-e`, nombre: 'Espanto', fuerza: 6, filas: [fila], habilidad: '', ficha: true });
 const descartar = (jug, c) => { if (!c.ficha) jug.descarte.push(c); };
+// Toda carta que entra a la mesa pasa por aquí, para recordar de quién es.
+function poner(p, l, fila, c, j) {
+  mesaDe(p, l).filas[fila].push(c);
+  if (p.lados) p.de[c.id] = j;
+}
 
 // Destruye las unidades más fuertes (nunca héroes) entre las candidatas.
 function quemar(p, candidatas) {
   const vivas = candidatas.filter(x => !esHeroe(x.c));
   const max = Math.max(...vivas.map(x => x.f));
-  for (const { c, fila, j } of vivas.filter(x => x.f === max)) {
-    const jug = p.jugadores[j];
-    jug.filas[fila] = jug.filas[fila].filter(x => x !== c);
-    descartar(jug, c);
-    if (c.habilidad === 'Aparición') jug.filas[fila].push(espanto(c, fila));
+  for (const { c, fila, l } of vivas.filter(x => x.f === max)) {
+    const mesa = mesaDe(p, l), dueno = duenoDe(p, l, c);
+    mesa.filas[fila] = mesa.filas[fila].filter(x => x !== c);
+    descartar(dueno, c);
+    if (c.habilidad === 'Aparición') poner(p, l, fila, espanto(c, fila), p.de?.[c.id]);
   }
 }
 
 // Todas las formas válidas de jugar una carta. La usan la pantalla, la IA y la validación.
 export function opciones(p, j, c) {
-  const jug = p.jugadores[j];
-  if (c.efecto === 'chiva') return FILAS.filter(fila => !jug.dobles[fila]).map(fila => ({ fila }));
-  if (c.efecto === 'mascara') return enMesa(p, j).filter(x => comun(x.c) && !x.c.ficha).map(x => ({ objetivo: x.c.id }));
-  if (c.efecto) return [{}];
+  const jug = p.jugadores[j], l = ladoDe(p, j), mesa = mesaDe(p, l);
+  const uno = p.modo === 'uno';
+  if (c.efecto === 'chiva') return FILAS.filter(fila => !mesa.dobles[fila]).map(fila => ({ fila }));
+  if (c.efecto === 'mascara') return enMesa(p, l).filter(x => comun(x.c) && !x.c.ficha && duenoDe(p, l, x.c) === jug).map(x => ({ objetivo: x.c.id }));
+  if (c.efecto) {
+    if (!uno) return [{}];
+    // El veranillo también sirve para limpiar tu propia mesa.
+    return conRival([{}], c.efecto === 'veranillo' ? [j, ...aQuien(p, j)] : aQuien(p, j));
+  }
   const revivibles = c.habilidad === 'Médico' ? jug.descarte.filter(comun) : [];
-  return c.filas.flatMap(fila => revivibles.length
+  const lista = c.filas.flatMap(fila => revivibles.length
     ? revivibles.flatMap(r => r.filas.map(filaRevivida => ({ fila, revivir: r.id, filaRevivida })))
     : [{ fila }]);
+  if (!p.lados) return lista;
+  return lista.flatMap(o => {
+    const usadas = [c, ...revivibles.filter(r => r.id === o.revivir)];
+    if (usadas.some(x => x.habilidad === 'Espía')) return conRival([o], rivalesDe(p, j));
+    if (uno && usadas.some(x => x.habilidad === 'Quema')) return conRival([o], aQuien(p, j));
+    return [o];
+  });
 }
 
 // Formas válidas de usar el líder (ninguna si ya se usó o no serviría de nada).
 export function opcionesLider(p, j) {
-  const jug = p.jugadores[j];
+  const jug = p.jugadores[j], l = ladoDe(p, j), mesa = mesaDe(p, l);
   if (jug.liderUsado) return [];
   const { poder } = LIDERES[jug.lider];
-  if (poder === 'diablo') return jug.mazo.filter(c => CLIMAS[c.efecto] && !p.climas.includes(CLIMAS[c.efecto])).map(c => ({ carta: c.id }));
+  const uno = p.modo === 'uno';
+  if (poder === 'diablo') return jug.mazo.filter(c => CLIMAS[c.efecto]).flatMap(c => {
+    const falta = rival => alcance(p, rival).some(x => !climasDe(p, x).includes(CLIMAS[c.efecto]));
+    if (uno) return aQuien(p, j).filter(falta).map(rival => ({ carta: c.id, rival }));
+    return falta() ? [{ carta: c.id }] : [];
+  });
   if (poder === 'abuela') return jug.descarte.filter(c => !esHeroe(c)).map(c => ({ carta: c.id }));
-  if (poder === 'carnaval') return jug.dobles.D ? [] : [{}];
-  if (poder === 'gaitana') return puntosFila(p, 1 - j, 'C') >= 10 && p.jugadores[1 - j].filas.C.some(comun) ? [{}] : [];
-  if (poder === 'ceiba') return jug.dobles.A ? [] : [{}];
-  if (poder === 'romero') return jug.dobles.C ? [] : [{}];
-  return p.jugadores[1 - j].mano.length ? [{}] : [];
+  if (poder === 'carnaval') return mesa.dobles.D ? [] : [{}];
+  if (poder === 'gaitana') {
+    const sirve = x => puntosFila(p, x, 'C') >= 10 && mesaDe(p, x).filas.C.some(comun);
+    if (uno) return aQuien(p, j).filter(i => sirve(ladoDe(p, i))).map(rival => ({ rival }));
+    return atacados(p, j).some(sirve) ? [{}] : [];
+  }
+  if (poder === 'ceiba') return mesa.dobles.A ? [] : [{}];
+  if (poder === 'romero') return mesa.dobles.C ? [] : [{}];
+  if (!p.lados) return p.jugadores[1 - j].mano.length ? [{}] : [];
+  return rivalesDe(p, j).filter(i => p.jugadores[i].mano.length).map(rival => ({ rival }));
+}
+
+function ponerClima(p, fila, rival) {
+  for (const l of p.lados ? alcance(p, rival) : [0]) {
+    const climas = climasDe(p, l);
+    if (!climas.includes(fila)) climas.push(fila);
+  }
 }
 
 // Aplica el poder sin pasar el turno (la IA lo usa para probar).
 export function aplicarLider(p, j, jugada) {
-  const jug = p.jugadores[j];
+  const jug = p.jugadores[j], mesa = mesaDe(p, ladoDe(p, j));
   const { poder } = LIDERES[jug.lider];
   jug.liderUsado = true;
   if (poder === 'diablo') {
     const [c] = sacar(jug.mazo, x => x.id === jugada.carta);
-    p.climas.push(CLIMAS[c.efecto]);
+    ponerClima(p, CLIMAS[c.efecto], jugada.rival);
     jug.descarte.push(c);
   }
   if (poder === 'abuela') jug.mano.push(...sacar(jug.descarte, x => x.id === jugada.carta));
-  if (poder === 'carnaval') jug.dobles.D = true;
-  if (poder === 'gaitana') quemar(p, enMesa(p, 1 - j).filter(x => x.fila === 'C'));
-  if (poder === 'ceiba') jug.dobles.A = true;
-  if (poder === 'romero') jug.dobles.C = true;
+  if (poder === 'carnaval') mesa.dobles.D = true;
+  if (poder === 'gaitana') for (const l of atacados(p, j, jugada.rival)) {
+    if (!p.lados || puntosFila(p, l, 'C') >= 10) quemar(p, enMesa(p, l).filter(x => x.fila === 'C'));
+  }
+  if (poder === 'ceiba') mesa.dobles.A = true;
+  if (poder === 'romero') mesa.dobles.C = true;
   if (poder === 'culebrero') {
-    p.visto = barajar([...p.jugadores[1 - j].mano], p.azar).slice(0, 3);
+    p.visto = barajar([...p.jugadores[jugada.rival ?? 1 - j].mano], p.azar).slice(0, 3);
   }
 }
 
 export function usarLider(p, j, jugada = {}) {
   const jug = p.jugadores[j];
   if (p.fase !== 'juego' || p.turno !== j || jug.paso) return false;
-  if (!opcionesLider(p, j).some(o => o.carta === jugada.carta)) return false;
+  if (!opcionesLider(p, j).some(o => o.carta === jugada.carta && o.rival === jugada.rival)) return false;
   aplicarLider(p, j, jugada);
   if (sinJugadas(p, j)) jug.paso = true;
   avanzar(p);
@@ -162,24 +228,25 @@ const sacar = (lista, cumple) => {
 };
 
 function colocar(p, j, c, fila, extra) {
-  const jug = p.jugadores[j];
+  const jug = p.jugadores[j], l = ladoDe(p, j);
   if (c.habilidad === 'Espía') {
-    p.jugadores[1 - j].filas[fila].push(c);
+    const rival = p.lados ? extra.rival : 1 - j;
+    poner(p, ladoDe(p, rival), fila, c, rival); // en grupo, al salir va al descarte de ese rival
     jug.mano.push(...jug.mazo.splice(0, 2));
     return;
   }
-  jug.filas[fila].push(c);
+  poner(p, l, fila, c, j);
   if (c.habilidad === 'Reunión' || c.habilidad === 'Dinastía') {
     const llamada = c.habilidad === 'Reunión' ? c.nombre : 'Hijo del Cacique';
     const es = x => x.nombre === llamada || (c.habilidad === 'Reunión' && GRUPOS[c.nombre] !== undefined && GRUPOS[x.nombre] === GRUPOS[c.nombre]);
-    for (const x of [...sacar(jug.mano, es), ...sacar(jug.mazo, es)]) jug.filas[x.filas.includes(fila) ? fila : x.filas[0]].push(x);
+    for (const x of [...sacar(jug.mano, es), ...sacar(jug.mazo, es)]) poner(p, l, x.filas.includes(fila) ? fila : x.filas[0], x, j);
   }
-  if (c.habilidad === 'Quema' && puntosFila(p, 1 - j, fila) >= 10) {
-    quemar(p, enMesa(p, 1 - j).filter(x => x.fila === fila));
+  if (c.habilidad === 'Quema') for (const otro of atacados(p, j, extra.rival)) {
+    if (puntosFila(p, otro, fila) >= 10) quemar(p, enMesa(p, otro).filter(x => x.fila === fila));
   }
   if (c.habilidad === 'Médico' && extra.revivir) {
     const [r] = sacar(jug.descarte, x => x.id === extra.revivir);
-    if (r) colocar(p, j, r, extra.filaRevivida, {});
+    if (r) colocar(p, j, r, extra.filaRevivida, { rival: extra.rival });
   }
 }
 
@@ -188,17 +255,21 @@ export function aplicar(p, j, id, jugada) {
   const jug = p.jugadores[j];
   const [c] = jug.mano.splice(jug.mano.findIndex(x => x.id === id), 1);
   if (!c.efecto) return colocar(p, j, c, jugada.fila, jugada);
-  if (CLIMAS[c.efecto] && !p.climas.includes(CLIMAS[c.efecto])) p.climas.push(CLIMAS[c.efecto]);
-  if (c.efecto === 'veranillo') p.climas = [];
-  if (c.efecto === 'chiva') jug.dobles[jugada.fila] = true;
-  if (c.efecto === 'candelazo') quemar(p, [...enMesa(p, 0), ...enMesa(p, 1)]);
+  const l = ladoDe(p, j);
+  if (CLIMAS[c.efecto]) ponerClima(p, CLIMAS[c.efecto], jugada.rival);
+  if (c.efecto === 'veranillo') {
+    if (p.lados) for (const x of alcance(p, jugada.rival)) p.lados[x].climas = [];
+    else p.climas = [];
+  }
+  if (c.efecto === 'chiva') mesaDe(p, l).dobles[jugada.fila] = true;
+  if (c.efecto === 'candelazo') quemar(p, (p.lados ? alcance(p, jugada.rival) : [0, 1]).flatMap(x => enMesa(p, x)));
   if (c.efecto === 'mascara') {
-    for (const f of FILAS) jug.mano.push(...sacar(jug.filas[f], x => x.id === jugada.objetivo));
+    for (const f of FILAS) jug.mano.push(...sacar(mesaDe(p, l).filas[f], x => x.id === jugada.objetivo));
   }
   jug.descarte.push(c);
 }
 
-const CLAVES = ['fila', 'revivir', 'filaRevivida', 'objetivo'];
+const CLAVES = ['fila', 'revivir', 'filaRevivida', 'objetivo', 'rival'];
 
 export function jugarCarta(p, j, id, jugada = {}) {
   const jug = p.jugadores[j];
@@ -220,69 +291,99 @@ export function pasar(p, j) {
 
 function avanzar(p) {
   if (p.jugadores.every(x => x.paso)) return cerrarRonda(p);
-  const otro = 1 - p.turno;
-  if (!p.jugadores[otro].paso) p.turno = otro;
+  p.turno = siguiente(p, p.turno + 1);
+}
+
+// El primero desde 'desde', en orden de puestos, que no ha pasado.
+function siguiente(p, desde) {
+  const n = p.jugadores.length;
+  for (let k = 0; k < n; k++) if (!p.jugadores[(desde + k) % n].paso) return (desde + k) % n;
+  return desde % n;
 }
 
 function cerrarRonda(p) {
-  const total = [puntos(p, 0), puntos(p, 1)];
-  // Memoria: el Legado gana los empates (si solo un jugador es del Legado).
-  const conMemoria = [0, 1].filter(i => p.jugadores[i].faccion === 'legado');
-  const empate = total[0] === total[1];
-  const ganador = !empate ? (total[0] > total[1] ? 0 : 1) : conMemoria.length === 1 ? conMemoria[0] : null;
+  const lados = todosLosLados(p);
+  const total = lados.map(l => puntos(p, l));
+  const max = Math.max(...total);
+  const arriba = lados.filter(l => total[l] === max);
+  // Memoria: el Legado gana los empates (si solo uno de los empatados es del Legado).
+  const conMemoria = arriba.filter(l => miembros(p, l).some(j => p.jugadores[j].faccion === 'legado'));
+  const empate = arriba.length > 1;
+  const ganador = !empate ? arriba[0] : conMemoria.length === 1 ? conMemoria[0] : null;
   const registro = { ronda: p.ronda, puntos: total, ganador, notas: [] };
   if (empate && ganador !== null) registro.notas.push('Memoria: el Legado gana el empate.');
   p.historial.push(registro);
 
-  // Empate: los dos pierden una vida.
-  p.jugadores.forEach((jug, i) => {
-    if (ganador !== i) jug.vidas--;
+  // 'todos' y 'uno' cuentan rondas ganadas; 1 contra 1 y equipos, vidas (en empate, los dos pierden una).
+  const porRondas = p.modo === 'todos' || p.modo === 'uno';
+  lados.forEach(l => {
+    const mesa = mesaDe(p, l);
+    if (porRondas) {
+      mesa.total += total[l];
+      if (ganador === l) mesa.ganadas++;
+    } else if (ganador !== l) mesa.vidas--;
   });
+  const termina = porRondas
+    ? p.ronda === 3 || lados.some(l => p.lados[l].ganadas === 2)
+    : lados.some(l => mesaDe(p, l).vidas === 0);
+  const sigue = !termina;
 
-  const [v0, v1] = p.jugadores.map(x => x.vidas);
-  const sigue = v0 > 0 && v1 > 0;
   p.climas = [];
-  p.jugadores.forEach((jug, i) => {
-    const unidades = FILAS.flatMap(f => jug.filas[f].map(c => ({ c, f })));
+  const quedan = [];
+  lados.forEach(l => {
+    const mesa = mesaDe(p, l);
+    const unidades = FILAS.flatMap(f => mesa.filas[f].map(c => ({ c, f })));
     // Noche de espantos: solo tras la primera ronda, una unidad al azar se queda en la mesa.
-    const queda = sigue && p.ronda === 1 && jug.faccion === 'mitos' && unidades.length
-      ? unidades[Math.floor(p.azar() * unidades.length)] : null;
-    const salen = unidades.filter(x => x !== queda);
-    for (const { c } of salen) descartar(jug, c);
-    jug.filas = filasVacias();
-    jug.dobles = {};
+    const guardadas = [];
+    if (sigue && p.ronda === 1) for (const j of miembros(p, l)) {
+      if (p.jugadores[j].faccion !== 'mitos') continue;
+      const suyas = unidades.filter(x => duenoDe(p, l, x.c) === p.jugadores[j]);
+      if (suyas.length) guardadas.push(suyas[Math.floor(p.azar() * suyas.length)]);
+    }
+    const salen = unidades.filter(x => !guardadas.includes(x));
+    for (const { c } of salen) descartar(duenoDe(p, l, c), c);
+    mesa.filas = filasVacias();
+    mesa.dobles = {};
+    if (p.lados) mesa.climas = [];
     if (sigue) for (const { c, f } of salen.filter(x => x.c.habilidad === 'Aparición')) {
-      jug.filas[f].push(espanto(c, f));
+      poner(p, l, f, espanto(c, f), p.de?.[c.id]);
       registro.notas.push(`Aparición: ${c.nombre} deja un Espanto.`);
     }
-    if (queda) {
-      jug.filas[queda.f].push(queda.c);
-      registro.notas.push(`Noche de espantos: ${queda.c.nombre} se queda en la mesa.`);
-    }
-    // Remate de fiesta: quien gana la ronda roba una carta.
-    if (sigue && jug.faccion === 'fiesta' && ganador === i && jug.mazo.length) {
+    for (const { c, f } of guardadas) quedan.push({ l, c, f });
+  });
+  for (const { l, c, f } of quedan) {
+    mesaDe(p, l).filas[f].push(c);
+    registro.notas.push(`Noche de espantos: ${c.nombre} se queda en la mesa.`);
+  }
+  // Remate de fiesta: quien gana la ronda roba una carta.
+  p.jugadores.forEach((jug, j) => {
+    if (sigue && jug.faccion === 'fiesta' && ganador === ladoDe(p, j) && jug.mazo.length) {
       jug.mano.push(jug.mazo.shift());
       registro.notas.push('Remate de fiesta: se roba 1 carta.');
     }
   });
-  p.jugadores.forEach((jug, i) => { jug.paso = sinJugadas(p, i); }); // con las dos mesas ya limpias
+  p.jugadores.forEach((jug, i) => { jug.paso = sinJugadas(p, i); }); // con las mesas ya limpias
 
-  const [a, b] = p.jugadores.map(x => x.vidas);
-  if (a === 0 || b === 0) {
+  if (termina) {
     p.fase = 'fin';
-    p.ganador = a === b ? null : a > b ? 0 : 1;
+    // En 'todos' y 'uno': 2 rondas ganadas y, si nadie llega, más puntos en total.
+    const nota = l => porRondas ? (p.lados[l].ganadas >= 2 ? Infinity : p.lados[l].total) : mesaDe(p, l).vidas;
+    const mayor = Math.max(...lados.map(nota));
+    const primeros = lados.filter(l => nota(l) === mayor);
+    p.ganador = primeros.length === 1 ? primeros[0] : null; // en grupo es el número del lado
     return;
   }
   p.ronda++;
   // Retoño: al empezar la tercera ronda, la Naturaleza recupera 1 unidad al azar (sin activar habilidades).
-  if (p.ronda === 3) p.jugadores.forEach(jug => {
+  if (p.ronda === 3) p.jugadores.forEach((jug, j) => {
     if (jug.faccion !== 'naturaleza') return;
     const vuelven = barajar(jug.descarte.filter(c => comun(c) && c.habilidad !== 'Espía'), p.azar).slice(0, 1);
-    for (const c of sacar(jug.descarte, x => vuelven.includes(x))) jug.filas[c.filas[0]].push(c);
+    for (const c of sacar(jug.descarte, x => vuelven.includes(x))) poner(p, ladoDe(p, j), c.filas[0], c, j);
     if (vuelven.length) registro.notas.push(`Retoño: vuelven ${vuelven.map(c => c.nombre).join(' y ')}.`);
   });
-  p.inicia = ganador ?? 1 - p.inicia; // empieza quien ganó; si hubo empate, se alterna
-  p.turno = p.jugadores[p.inicia].paso ? 1 - p.inicia : p.inicia;
+  // Empieza quien ganó (en equipos, el primero de la pareja); si hubo empate, el siguiente puesto.
+  p.inicia = ganador === null ? (p.inicia + 1) % p.jugadores.length : miembros(p, ganador)[0];
+  p.turno = siguiente(p, p.inicia);
   // Si ninguno tiene cartas, la ronda se resuelve sola.
   if (p.jugadores.every(x => x.paso)) cerrarRonda(p);
 }
