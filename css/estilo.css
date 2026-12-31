@@ -491,3 +491,7 @@ p.codigo { padding: 8px 18px 8px 26px; font: bold 32px var(--titulo); letter-spa
 .cartel-ronda.inicio i::before { animation: encender .7s cubic-bezier(.2, .9, .3, 1.6) backwards; }
 .cartel-ronda.inicio b { display: none; }
 @keyframes encender { from { transform: scale(0); opacity: 0; } }
+
+/* Letrero de "Tu turno": no tapa los toques */
+.cartel-turno { position: fixed; top: 40%; left: 50%; z-index: 24; translate: -50% -50%; padding: 12px 28px; white-space: nowrap; font: bold 28px var(--titulo); color: #ffd58f; background: #1b1410f2; border: 2px solid var(--oro); border-radius: 14px; box-shadow: 0 0 28px #ff9a2f99; pointer-events: none; animation: turno 1.3s forwards; }
+@keyframes turno { 0% { opacity: 0; scale: .6; } 15% { opacity: 1; scale: 1.08; } 25%, 80% { opacity: 1; scale: 1; } 100% { opacity: 0; } }

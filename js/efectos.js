@@ -12,7 +12,7 @@ const marcadores = () => [
 const velas = () => [...app.querySelectorAll('.velas')].map(v => [`velas ${quien(v)}`, v]);
 const prendidas = v => v.querySelectorAll('i:not(.apagada)').length;
 
-export function olvidar() { foto = null; anunciada = -1; } // se llama antes de empezar la partida
+export function olvidar() { foto = null; anunciada = -1; eraTurno = false; } // se llama antes de empezar la partida
 
 export function guardar() {
   if (!app.querySelector('.juego')) return; // en otra pantalla se conserva la última foto
@@ -35,6 +35,18 @@ function anunciar(numero, empieza) {
   aviso.querySelector('p').textContent = numero === 1 ? 'Ronda 1' : empieza;
   document.body.append(aviso);
   setTimeout(() => aviso.remove(), 2200);
+}
+
+// Letrero corto y vibración cuando vuelve a tocarte. El de la ronda ya dice quién empieza.
+let eraTurno = false;
+export function avisarTurno(mio) {
+  if (mio && !eraTurno && !document.querySelector('.cartel-ronda')) {
+    const aviso = Object.assign(document.createElement('div'), { className: 'cartel-turno', role: 'status', textContent: 'Tu turno' });
+    document.body.append(aviso);
+    setTimeout(() => aviso.remove(), 1300);
+    navigator.vibrate?.(80);
+  }
+  eraTurno = mio;
 }
 
 export function animar(ronda, viendo, empieza) {

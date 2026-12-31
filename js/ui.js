@@ -100,7 +100,7 @@ function portada() {
       ${tarjeta('rapida', 'Un solo jugador', 'Partida rápida y modos de juego', 'persona', 'principal')}
       ${tarjeta('multijugador', 'Multijugador', 'Con otras personas', 'personas')}
       <div class="pie"><button class="ajustes" data-a="mazo">${dibujoMenu('cartas')} Armar mazo</button><button class="ajustes" data-a="ajustes">${dibujoMenu('ajustes')} Ajustes</button></div>
-      <small>Versión 36</small>
+      <small>Versión 37</small>
     </div>`;
 }
 
@@ -769,6 +769,7 @@ function pintar() {
   }
   const propio = p.turno === viendo && (contraIA || sesion || mesa || (p.modo && personasEnJuego() === 1));
   efectos.animar(p.historial.length, viendo, propio ? 'Empiezas tú' : `Empieza ${!p.modo && (contraIA || sesion) ? nombreRival() : p.jugadores[p.turno].nombre}`);
+  efectos.avisarTurno(!!(contraIA || sesion || mesa || (p.modo && personasEnJuego() === 1)) && p.turno === viendo && !yo.paso);
   efectos.repartir(viendo);
   avisarCambios();
   turnoIA();
