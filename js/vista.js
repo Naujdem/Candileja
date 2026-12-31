@@ -56,7 +56,7 @@ function entrada() {
 
 function solapar() {
   for (const fila of app.querySelectorAll('.mesa')) {
-    const cartas = [...fila.children];
+    const cartas = [...fila.children].filter(c => !c.classList.contains('fantasma'));
     cartas.forEach(c => { c.style.marginLeft = ''; });
     const sobra = fila.scrollWidth - fila.clientWidth;
     if (sobra <= 0 || cartas.length < 2) continue;

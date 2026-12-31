@@ -7,6 +7,7 @@ import { cambiarIA, jugarIA } from './ia.js';
 import { jugarDificil } from './ia-dificil.js';
 import { dibujo, icono, iconos, escudo, NOMBRE_FILA, dibujoMenu } from './arte.js';
 import { sonar } from './sonido.js';
+import * as efectos from './efectos.js';
 import { conectar, cerrar, entregar } from './conexion.js';
 import { crearMesaWifi } from './grupo-wifi.js';
 import { crearSesion } from './red.js';
@@ -689,6 +690,7 @@ function resumen() {
 }
 
 function pintar() {
+  efectos.guardar();
   soltarArrastre(); // si la pantalla cambia, se cancela lo que se esté arrastrando
   if (enlazando) return;
   if (aviso) {
@@ -708,12 +710,14 @@ function pintar() {
   const yo = p.jugadores[viendo];
   if (p.fase === 'cambio') {
     vistas.clear(); // partida nueva
+    efectos.olvidar();
     manos.clear();
     eraMiTurno = false;
     if ((sesion || mesa) && yo.listo) {
       app.innerHTML = '<div class="centro"><h2>Esperando a los demás…</h2></div>';
       return;
     }
+    if (!app.querySelector('[data-a="confirmar"]')) efectos.olvidarMano();
     app.innerHTML = `<div class="centro"><h2>${(p.modo ? !variosAqui() : rival() !== null) ? 'Cambia' : yo.nombre + ': cambia'} hasta 2 cartas</h2>
       <p>Toca una carta para cambiarla. Te quedan ${yo.cambios}.</p>
       <p>${FACCIONES[yo.faccion].ventaja}: ${FACCIONES[yo.faccion].explica}</p>
@@ -723,6 +727,7 @@ function pintar() {
       <p>${LIDERES[yo.lider].ayuda}</p>
       <div class="rejilla">${yo.mano.map(c => carta(c, yo.cambios ? 'cambiar' : '')).join('')}</div>
       <div class="par">${!sesion && !mesa && (p.modo ? !p.jugadores.some(x => !x.ia && x.listo) : contraIA || !p.jugadores[1 - viendo].listo) ? '<button class="volver" data-a="volverBando">← Volver</button>' : ''}<button data-a="confirmar">Listo</button></div></div>`;
+    efectos.repartir(viendo);
     return;
   }
   const c = yo.mano.find(x => x.id === elegida);
@@ -753,6 +758,8 @@ function pintar() {
     if (!vistas.has(el.dataset.c)) el.classList.add('nueva');
     vistas.add(el.dataset.c);
   }
+  efectos.animar(p.historial.length, viendo);
+  efectos.repartir(viendo);
   avisarCambios();
   turnoIA();
 }

@@ -1,0 +1,71 @@
+// Animaciones de la partida: cartas que salen de la mesa, puntajes que saltan y velas que se apagan.
+// Se guarda cómo estaba el tablero antes de repintar y se compara con el nuevo.
+const app = document.getElementById('app');
+let foto = null, puesto = {}; // puesto: ronda y jugador del tablero que se ve
+
+const quien = el => el.closest('.marcador')?.querySelector('.lider')?.getAttribute('aria-label')?.replace(', usado', '')
+  ?? el.closest('.jugador')?.querySelector('.lider')?.getAttribute('aria-label') ?? '';
+const marcadores = () => [
+  ...[...app.querySelectorAll('.fila')].map(f => [`fila ${f.dataset.j} ${f.dataset.f}`, f.querySelector('.marca b')]),
+  ...[...app.querySelectorAll('.datos > b')].map(b => [`total ${quien(b)}`, b]),
+];
+const velas = () => [...app.querySelectorAll('.velas')].map(v => [`velas ${quien(v)}`, v]);
+const prendidas = v => v.querySelectorAll('i:not(.apagada)').length;
+
+export function olvidar() { foto = null; }
+
+export function guardar() {
+  if (!app.querySelector('.juego')) return; // en otra pantalla se conserva la última foto
+  foto = {
+    ...puesto,
+    puntos: new Map(marcadores().map(([k, b]) => [k, b?.textContent])),
+    velas: new Map(velas().map(([k, v]) => [k, prendidas(v)])),
+    cartas: [...app.querySelectorAll('.fila .mesa .carta')].map(c => {
+      const fila = c.closest('.fila');
+      return { id: c.dataset.c, j: fila.dataset.j, f: fila.dataset.f, caja: c.getBoundingClientRect(), copia: c.cloneNode(true) };
+    }),
+  };
+}
+
+export function animar(ronda, viendo) {
+  puesto = { ronda, viendo };
+  if (!foto) return;
+  for (const [k, b] of marcadores()) {
+    if (b && foto.puntos.has(k) && foto.puntos.get(k) !== b.textContent) b.classList.add('salta');
+  }
+  for (const [k, v] of velas()) {
+    [...v.children].slice(prendidas(v), foto.velas.get(k) ?? 0).forEach(i => i.classList.add('apagandose'));
+  }
+  // Si cambió quien mira, las filas cambian de sitio y la copia saldría en otro lado.
+  if (foto.viendo === viendo && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const barrida = foto.ronda !== ronda;
+    for (const { id, j, f, caja, copia } of foto.cartas) {
+      const fila = app.querySelector(`.fila[data-j="${j}"][data-f="${f}"]`);
+      if (!fila || fila.querySelector(`[data-c="${id}"]`)) continue;
+      const enMano = app.querySelector(`.mano [data-c="${id}"]`);
+      copia.removeAttribute('data-a');
+      copia.removeAttribute('data-c');
+      copia.classList.remove('nueva', 'elegida');
+      copia.classList.add('fantasma', barrida || enMano ? 'sale' : 'quemada');
+      Object.assign(copia.style, { left: `${caja.left}px`, top: `${caja.top}px`, width: `${caja.width}px`, height: `${caja.height}px` });
+      copia.style.margin = '0';
+      fila.querySelector('.mesa').append(copia);
+      setTimeout(() => copia.remove(), 800);
+    }
+  }
+  foto = null;
+}
+
+// Reparto y robo: entran una tras otra las cartas que este jugador no tenía.
+const manos = new Map();
+export function olvidarMano() { manos.clear(); }
+export function repartir(viendo) {
+  const cartas = [...app.querySelectorAll('.mano .carta, [data-a="cambiar"]')];
+  if (!cartas.length) return; // mano tapada
+  const antes = manos.get(viendo);
+  cartas.filter(c => !antes?.has(c.dataset.c)).forEach((c, i) => {
+    c.style.animationDelay = `${i * 70}ms`;
+    c.classList.add(antes ? 'robada' : 'repartida');
+  });
+  manos.set(viendo, new Set(cartas.map(c => c.dataset.c)));
+}
