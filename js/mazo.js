@@ -1,22 +1,28 @@
-// Pantalla "Armar mazo": se toca una carta para quitarla o devolverla. Se guarda en el celular.
-import { FACCIONES, MIN_UNIDADES, catalogo, contarMazo, copiasEnMazo } from './cartas.js';
-import { dibujo, icono, iconos, escudo } from './arte.js';
+// Pantalla "Armar mazo": la colección y el mazo; al tocar una carta pasa de un lado al otro. Se guarda en el celular.
+import { FACCIONES, LIDERES, MIN_UNIDADES, lideresDe, catalogo, contarMazo, copiasEnMazo } from './cartas.js';
+import { dibujo, icono, iconos, escudo, dibujoMenu } from './arte.js';
 
 const clave = faccion => `mazo-${faccion}`;
-let faccion = 'mitos', filtro = 'todas', aviso = '';
+let faccion = 'mitos', filtro = 'todas', aviso = '', pestana = 'mazo';
 
-// [texto del botón, qué cartas muestra]
+// [nombre del filtro, lo que se ve en el botón, qué cartas muestra]
 export const FILTROS = {
-  todas: ['Todas', () => true],
-  C: ['Cuerpo', c => c.filas.includes('C')],
-  D: ['Distancia', c => c.filas.includes('D')],
-  A: ['Asedio', c => c.filas.includes('A')],
-  heroes: ['Héroes', c => c.habilidad === 'Héroe'],
-  habilidad: ['Con habilidad', c => c.habilidad && c.habilidad !== 'Héroe'],
-  especiales: ['Especiales', c => c.efecto],
-  reserva: ['Reserva', c => c.reserva],
-  quitadas: ['Fuera del mazo', (c, n) => n < c.copias],
+  todas: ['Todas', () => dibujoMenu('cartas'), () => true],
+  C: ['Cuerpo a cuerpo', () => icono('C'), c => c.filas.includes('C')],
+  D: ['Distancia', () => icono('D'), c => c.filas.includes('D')],
+  A: ['Asedio', () => icono('A'), c => c.filas.includes('A')],
+  heroes: ['Héroes', () => '★', c => c.habilidad === 'Héroe'],
+  habilidad: ['Con habilidad', () => dibujoMenu('rayo'), c => c.habilidad && c.habilidad !== 'Héroe'],
+  especiales: ['Especiales', () => '✦', c => c.efecto],
 };
+
+export function liderGuardado(f) {
+  let n;
+  try { n = localStorage.getItem(`lider-${f}`); } catch {}
+  n = lideres[f] ?? n;
+  return lideresDe(f).includes(n) ? n : lideresDe(f)[0];
+}
+const lideres = {}; // por si el navegador no deja guardar
 
 // Unidades del mazo por fila (las de C/D cuentan en las dos) y héroes.
 export function resumenMazo(f, quitadas = {}) {
@@ -40,33 +46,51 @@ function guardar(f, quitadas) {
   try { localStorage.setItem(clave(f), JSON.stringify(quitadas)); } catch {}
 }
 
-const carta = (c, n) => `
-  <button class="carta ${dibujo(c.nombre) ? 'con-arte' : ''} ${c.habilidad === 'Héroe' ? 'heroe' : ''} ${c.efecto ? 'especial' : ''} ${n ? '' : 'fuera'}"
-    data-c="mazo:${c.nombre}" data-a="copias" data-v="${c.nombre}" aria-label="${c.nombre}: ${n} de ${c.copias} en el mazo">
+const carta = (c, n, accion) => `
+  <button class="carta ${dibujo(c.nombre) ? 'con-arte' : ''} ${c.habilidad === 'Héroe' ? 'heroe' : ''} ${c.efecto ? 'especial' : ''}"
+    data-c="mazo:${c.nombre}" data-a="${accion}" data-v="${c.nombre}" aria-label="${accion === 'quitar' ? 'Quitar' : 'Poner'} ${c.nombre}, hay ${n}">
     <b>${c.efecto ? '✦' : c.fuerza}</b>${dibujo(c.nombre) ? `<img src="${dibujo(c.nombre)}" alt="">` : ''}<span>${c.nombre}</span>
     <small>${c.efecto ? 'Especial' : iconos(c.filas) + (c.habilidad ? ' ' + c.habilidad : '')}</small>
-    <i>${n}/${c.copias}</i>
+    <i>x${n}</i>
   </button>`;
 
 export function pantallaMazo() {
   const quitadas = mazoGuardado(faccion);
   const t = contarMazo(faccion, quitadas);
   const r = resumenMazo(faccion, quitadas);
-  const vistas = catalogo(faccion).filter(c => FILTROS[filtro][1](c, copiasEnMazo(c, quitadas)));
+  const todas = catalogo(faccion).map(c => [c, copiasEnMazo(c, quitadas)]);
+  const lider = liderGuardado(faccion);
+  const fuera = todas.reduce((s, [c, n]) => s + c.copias - n, 0);
+  const rejilla = (clase, titulo, cuantas, accion, vacio) => {
+    const vistas = todas.filter(([c]) => FILTROS[filtro][2](c)).map(([c, n]) => [c, cuantas(c, n)]).filter(([, n]) => n > 0);
+    return `<div class="rejilla ${clase}"><h4>${titulo}</h4>${vistas.map(([c, n]) => carta(c, n, accion)).join('') || `<p class="vacio">${vacio}</p>`}</div>`;
+  };
+  const claves = Object.keys(FACCIONES), i = claves.indexOf(faccion);
+  const flecha = (paso, signo) => {
+    const v = claves[(i + paso + claves.length) % claves.length];
+    return `<button class="flecha" data-a="faccion" data-v="${v}" aria-label="Ver ${FACCIONES[v].nombre}">${signo}</button>`;
+  };
   return `
-    <div class="centro armar">
+    <div class="centro armar ver-${pestana}">
       <div class="cabeza">
-        <h2>Armar mazo</h2>
-        <div class="escudos">${Object.entries(FACCIONES).map(([v, x]) => `<button class="${v === faccion ? 'marcada' : ''}" data-a="faccion" data-v="${v}" aria-pressed="${v === faccion}" aria-label="${x.nombre}">${escudo(v)}</button>`).join('')}</div>
-        <h3>${FACCIONES[faccion].nombre}</h3>
-        <div class="barra">
-          <p><b>${t.total}</b> cartas · ${t.unidades} unidades (mín. ${MIN_UNIDADES}) · ${t.especiales} especiales</p>
-          <p class="resumen">Fuerza ${t.fuerza} · ${r.heroes} héroes · ${['C', 'D', 'A'].map(f => `${icono(f)} ${r[f]}`).join(' · ')}</p>
+        <div class="encabezado">${flecha(-1, '‹')}${escudo(faccion)}<h2>${FACCIONES[faccion].nombre}</h2>${flecha(1, '›')}</div>
+        <div class="resumen">
+          <button class="jefe" data-a="lidermazo" data-c="lider:${lider}" aria-label="Líder: ${lider}. Toca para cambiarlo">
+            ${dibujo(lider) ? `<img src="${dibujo(lider)}" alt="">` : ''}<span>${lider}</span></button>
+          <dl>
+            <dt>Cartas</dt><dd>${t.total}</dd>
+            <dt>Unidades (mín. ${MIN_UNIDADES})</dt><dd>${t.unidades}</dd>
+            <dt>Especiales</dt><dd>${t.especiales}</dd>
+            <dt>Fuerza</dt><dd>${t.fuerza}</dd>
+            <dt>Héroes</dt><dd>${r.heroes}</dd>
+          </dl>
         </div>
-        <div class="filtros">${Object.entries(FILTROS).map(([v, [texto]]) => `<button class="${v === filtro ? 'marcada' : ''}" data-a="filtro" data-v="${v}" aria-pressed="${v === filtro}">${texto}</button>`).join('')}</div>
-        <p class="nota" role="status">${aviso || 'Toca: quitar o devolver · Mantén: ver en grande'}</p>
+        <p class="nota" role="status">${aviso || LIDERES[lider].ayuda}</p>
+        <div class="pestanas-mazo">${[['coleccion', 'Colección', fuera], ['mazo', 'Mazo', t.total]].map(([v, texto, n]) => `<button class="${v === pestana ? 'marcada' : ''}" data-a="pestana" data-v="${v}" aria-pressed="${v === pestana}">${texto} <b>${n}</b></button>`).join('')}</div>
+        <div class="filtros">${Object.entries(FILTROS).map(([v, [texto, dib]]) => `<button class="${v === filtro ? 'marcada' : ''}" data-a="filtro" data-v="${v}" aria-pressed="${v === filtro}" aria-label="${texto}">${dib()}</button>`).join('')}</div>
       </div>
-      <div class="rejilla">${vistas.map(c => carta(c, copiasEnMazo(c, quitadas))).join('') || '<p class="vacio">No hay cartas en este filtro.</p>'}</div>
+      ${rejilla('coleccion', 'Colección', (c, n) => c.copias - n, 'poner', 'Aquí aparecen las cartas que saques del mazo.')}
+      ${rejilla('deck', 'Mazo', (c, n) => n, 'quitar', 'No hay cartas en este filtro.')}
       <div class="pie">
         <button class="ajustes" data-a="completo">Mazo base</button>
         <button data-a="inicio">Listo</button>
@@ -77,20 +101,38 @@ export function pantallaMazo() {
 // Devuelve true si el toque era de esta pantalla.
 export function accionMazo(a, v) {
   aviso = '';
-  if (a === 'mazo') filtro = 'todas';
+  if (a === 'mazo') { filtro = 'todas'; pestana = 'mazo'; }
   else if (a === 'faccion') faccion = v;
   else if (a === 'filtro') filtro = v;
+  else if (a === 'pestana') pestana = v;
   else if (a === 'completo') guardar(faccion, {}); // el mazo base, sin la reserva
-  else if (a === 'copias') {
-    // Cada toque quita una copia; cuando no se puede quitar más, vuelven todas.
+  else if (a === 'lidermazo') {
+    const lista = lideresDe(faccion);
+    lideres[faccion] = lista[(lista.indexOf(liderGuardado(faccion)) + 1) % lista.length];
+    try { localStorage.setItem(`lider-${faccion}`, lideres[faccion]); } catch {}
+  } else if (a === 'quitar' || a === 'poner') {
+    // Cada toque mueve una copia.
     const quitadas = { ...mazoGuardado(faccion) };
     const c = catalogo(faccion).find(x => x.nombre === v);
     const n = copiasEnMazo(c, quitadas);
-    const enElMinimo = !c.efecto && contarMazo(faccion, quitadas).unidades <= MIN_UNIDADES;
-    if (n > 0 && !enElMinimo) quitadas[v] = c.copias - n + 1;
-    else if (n < c.copias) { if (c.reserva) quitadas[v] = 0; else delete quitadas[v]; }
-    else aviso = `No se puede: el mazo necesita al menos ${MIN_UNIDADES} unidades.`;
-    guardar(faccion, quitadas);
+    const nuevas = a === 'quitar' ? n - 1 : n + 1;
+    if (nuevas < 0 || nuevas > c.copias) return true;
+    if (a === 'quitar' && !c.efecto && contarMazo(faccion, quitadas).unidades <= MIN_UNIDADES) {
+      aviso = `No se puede: el mazo necesita al menos ${MIN_UNIDADES} unidades.`;
+    } else {
+      quitadas[v] = c.copias - nuevas;
+      guardar(faccion, quitadas);
+    }
   } else return false;
   return true;
+}
+
+// Deslizar el encabezado hacia los lados cambia de facción.
+if (typeof document !== 'undefined') {
+  let x = null;
+  addEventListener('pointerdown', e => { x = e.target.closest('.encabezado') ? e.clientX : null; });
+  addEventListener('pointerup', e => {
+    if (x !== null && Math.abs(e.clientX - x) > 50) document.querySelectorAll('.encabezado .flecha')[e.clientX < x ? 1 : 0]?.click();
+    x = null;
+  });
 }

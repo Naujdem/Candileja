@@ -1,6 +1,6 @@
 // Pantalla. Contra la IA, dos jugadores en el mismo celular o cada uno en el suyo.
 import { FACCIONES, AYUDA, CLIMAS, LIDERES, lideresDe, catalogo } from './cartas.js';
-import { pantallaMazo, accionMazo, mazoGuardado } from './mazo.js';
+import { pantallaMazo, accionMazo, mazoGuardado, liderGuardado } from './mazo.js';
 import { FILAS, crearPartida, cambiarCarta, confirmarCambio, jugarCarta, pasar, puntos, puntosFila, fuerzaDe, opciones, elegirLider, elegirInicio, opcionesLider, usarLider, mesaDe, climasDe, ladoDe } from './motor.js';
 import { jugarIAGrupo } from './ia-grupo.js';
 import { cambiarIA, jugarIA } from './ia.js';
@@ -75,7 +75,7 @@ function portada() {
       ${tarjeta('rapida', 'Un solo jugador', 'Partida rápida y modos de juego', 'persona', 'principal')}
       ${tarjeta('multijugador', 'Multijugador', 'Con otras personas', 'personas')}
       <div class="pie"><button class="ajustes" data-a="mazo">${dibujoMenu('cartas')} Armar mazo</button><button class="ajustes" data-a="ajustes">${dibujoMenu('ajustes')} Ajustes</button></div>
-      <small>Versión 23</small>
+      <small>Versión 24</small>
     </div>`;
 }
 
@@ -159,6 +159,7 @@ function nuevaGrupo() {
   const puestos = modoGrupo === 'equipos' && gente === 2 && juntos ? [0, 2] : Array.from({ length: gente }, (_, i) => i);
   const facciones = Array.from({ length: total }, (_, i) => bandos[puestos.indexOf(i)] ?? todas[Math.floor(Math.random() * todas.length)]);
   p = crearPartida(facciones, Math.random, facciones.map((f, i) => (puestos.includes(i) ? mazoGuardado(f) : {})), modoGrupo);
+  for (const i of puestos) elegirLider(p, i, liderGuardado(facciones[i]));
   let ia = 0;
   p.jugadores.forEach((x, i) => {
     x.ia = !puestos.includes(i);
@@ -252,6 +253,7 @@ function nueva(v, duelistas) {
   // La IA juega con el mazo completo; las personas, con el que armaron.
   const mazos = facciones.map((f, i) => (contraIA && i === IA ? {} : mazoGuardado(f)));
   p = crearPartida(facciones, Math.random, mazos);
+  facciones.forEach((f, i) => { if (!(contraIA && i === IA)) elegirLider(p, i, liderGuardado(f)); });
   duelistas?.forEach((x, i) => { p.jugadores[i].nombre = x.nombre; });
   if (!contraIA) return relevo(0);
   if (!duelistas) [p.jugadores[0].nombre, p.jugadores[IA].nombre] = ['Tú', 'La IA'];
@@ -586,9 +588,9 @@ app.addEventListener('click', e => {
   if (a === 'ajustes') return abrirAjustes();
   if (accionMazo(a, v)) {
     // Al quitar o devolver se conserva el desplazamiento; al cambiar de vista se vuelve arriba.
-    const antesY = app.querySelector('.armar .rejilla')?.scrollTop ?? 0;
+    const antes = [...app.querySelectorAll('.armar .rejilla')].map(r => r.scrollTop);
     app.innerHTML = pantallaMazo();
-    if (a === 'copias' || a === 'completo') app.querySelector('.rejilla').scrollTop = antesY;
+    if (['quitar', 'poner', 'completo', 'lidermazo'].includes(a)) app.querySelectorAll('.rejilla').forEach((r, i) => { r.scrollTop = antes[i] ?? 0; });
     else scrollTo(0, 0);
     return;
   }
