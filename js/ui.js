@@ -628,7 +628,7 @@ function etiquetaBase(c, o) {
 
 function accionesLider() {
   const jug = p.jugadores[viendo];
-  if (jug.liderUsado) return '<span>Ya usaste tu líder</span>';
+  if (jug.liderUsado) return `<span>${jug.anulado ? 'Anularon tu líder' : 'Ya usaste tu líder'}</span>`;
   if (p.turno !== viendo || jug.paso) return '<span>Espera tu turno</span>';
   const lista = opcionesLider(p, viendo);
   if (!lista.length) return '<span>Ahora no se puede usar</span>';
@@ -636,7 +636,7 @@ function accionesLider() {
   const texto = o => {
     if (poder === 'diablo') return jug.mazo.find(c => c.id === o.carta).nombre;
     if (poder === 'abuela') return `Recuperar ${jug.descarte.find(c => c.id === o.carta).nombre}`;
-    return { carnaval: 'Duplicar Distancia', romero: 'Duplicar Cuerpo', ceiba: 'Duplicar Asedio', abuela: 'Recuperar', gaitana: 'Atacar' }[poder] ?? 'Mirar 3 cartas';
+    return { carnaval: 'Duplicar Distancia', romero: 'Duplicar Cuerpo', ceiba: 'Duplicar Asedio', abuela: 'Recuperar', gaitana: 'Atacar', despejar: 'Despejar el clima', anular: 'Anular líder' }[poder] ?? 'Mirar 3 cartas';
   };
   return `<div class="opciones">${lista.map((o, i) => `<button data-a="poder" data-v="${i}">${texto(o)}${contra(o.rival)}</button>`).join('')}</div>`;
 }

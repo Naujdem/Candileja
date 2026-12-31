@@ -106,7 +106,7 @@ No están en el mazo base: se agregan en **Armar mazo**. Aún sin dibujos.
 
 ## Resistencia
 
-Ventaja **Primer golpe:** decides quién empieza. Líderes: La Cacica Gaitana (quema el cuerpo a cuerpo rival si suma 10) y Pedro Romero (duplica tu fila C) y Antonia Santos (duplica tu fila D). Aún sin dibujos.
+Ventaja **Primer golpe:** decides quién empieza. Líderes: La Cacica Gaitana (quema el cuerpo a cuerpo rival si suma 10) y Pedro Romero (duplica tu fila C) y Antonia Santos (anula el líder rival). Aún sin dibujos.
 
 | Carta | Copias | Fuerza | Fila | Habilidad |
 |---|---|---|---|---|
@@ -184,7 +184,7 @@ No están en el mazo base: se agregan en **Armar mazo**. Aún sin dibujos.
 
 ## Legado
 
-Ventaja **Memoria:** ganas las rondas empatadas. Líderes: El Cronista (mira 3 cartas rivales) y La Maestra (duplica tu fila D) y El Ingeniero (duplica tu fila A). Aún sin dibujos.
+Ventaja **Memoria:** ganas las rondas empatadas. Líderes: El Cronista (quita todos los climas) y La Maestra (duplica tu fila D) y El Ingeniero (duplica tu fila A). Aún sin dibujos.
 
 | Carta | Copias | Fuerza | Fila | Habilidad |
 |---|---|---|---|---|

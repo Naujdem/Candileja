@@ -194,6 +194,11 @@ export function opcionesLider(p, j) {
     return atacados(p, j).some(sirve) ? [{}] : [];
   }
   if (poder === 'ceiba') return mesa.dobles.A ? [] : [{}];
+  if (poder === 'despejar') return todosLosLados(p).some(x => climasDe(p, x).length) ? [{}] : [];
+  if (poder === 'anular') {
+    if (!p.lados) return p.jugadores[1 - j].liderUsado ? [] : [{}];
+    return rivalesDe(p, j).filter(i => !p.jugadores[i].liderUsado).map(rival => ({ rival }));
+  }
   if (poder === 'romero') return mesa.dobles.C ? [] : [{}];
   if (!p.lados) return p.jugadores[1 - j].mano.length ? [{}] : [];
   return rivalesDe(p, j).filter(i => p.jugadores[i].mano.length).map(rival => ({ rival }));
@@ -223,6 +228,15 @@ export function aplicarLider(p, j, jugada) {
   }
   if (poder === 'ceiba') mesa.dobles.A = true;
   if (poder === 'romero') mesa.dobles.C = true;
+  if (poder === 'despejar') {
+    if (p.lados) for (const x of p.lados) x.climas = [];
+    else p.climas = [];
+  }
+  if (poder === 'anular') {
+    // Se cambia el objeto, no se modifica: la IA prueba sobre copias de la lista.
+    const i = jugada.rival ?? 1 - j;
+    p.jugadores[i] = { ...p.jugadores[i], liderUsado: true, anulado: true };
+  }
   if (poder === 'culebrero') {
     p.visto = barajar([...p.jugadores[jugada.rival ?? 1 - j].mano], p.azar).slice(0, 3);
   }
@@ -233,7 +247,8 @@ export function usarLider(p, j, jugada = {}) {
   if (p.fase !== 'juego' || p.turno !== j || jug.paso) return false;
   if (!opcionesLider(p, j).some(o => o.carta === jugada.carta && o.rival === jugada.rival)) return false;
   aplicarLider(p, j, jugada);
-  if (sinJugadas(p, j)) jug.paso = true;
+  // Quien se quede sin cartas y sin líder (también el anulado) pasa solo.
+  p.jugadores.forEach((x, i) => { if (sinJugadas(p, i)) x.paso = true; });
   avanzar(p);
   return true;
 }

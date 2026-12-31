@@ -152,6 +152,23 @@ test('El Culebrero: muestra 3 cartas rivales sin quitarlas', () => {
   assert.equal(p.jugadores[1].mano.length, antes);
 });
 
+test('El Cronista: quita todos los climas y solo sirve si hay alguno', () => {
+  const p = conLider('El Cronista');
+  assert.equal(opcionesLider(p, 0).length, 0);
+  p.climas = ['C', 'D'];
+  assert.ok(usarLider(p, 0));
+  assert.deepEqual(p.climas, []);
+});
+
+test('Antonia Santos: anula el líder rival; si él no tiene cartas, pasa solo', () => {
+  const p = conLider('Antonia Santos');
+  p.jugadores[1].mano = [];
+  assert.ok(usarLider(p, 0));
+  assert.equal(p.jugadores[1].liderUsado, true);
+  assert.equal(p.jugadores[1].paso, true);
+  assert.equal(opcionesLider(p, 1).length, 0);
+});
+
 test('sin cartas, todavía se puede usar el líder', () => {
   const p = conLider('La Reina del Carnaval', 'La Muelona');
   p.jugadores[0].mano.pop();

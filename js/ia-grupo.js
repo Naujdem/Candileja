@@ -32,7 +32,7 @@ function evaluar(p, j) {
       const { poder } = LIDERES[yo.lider];
       const vuelve = yo.descarte.find(x => x.id === jugada.carta);
       if (poder === 'abuela') util = vuelve.fuerza >= 5 || vuelve.habilidad === 'Espía' || vuelve.habilidad === 'Médico';
-      if (poder === 'culebrero') util = true;
+      if (poder === 'culebrero' || poder === 'anular') util = true;
     }
     return { carta, jugada, sube, queda, nota, util };
   };

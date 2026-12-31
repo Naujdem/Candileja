@@ -92,12 +92,12 @@ Object.assign(LIDERES, {
   'La Gran Ceiba': { faccion: 'naturaleza', poder: 'ceiba', ayuda: 'Duplica tu fila de asedio en esta ronda.' },
 });
 Object.assign(LIDERES, {
-  'El Cronista': { faccion: 'legado', poder: 'culebrero', ayuda: 'Mira 3 cartas al azar de la mano rival.' },
+  'El Cronista': { faccion: 'legado', poder: 'despejar', ayuda: 'Quita todos los climas.' },
   'La Maestra': { faccion: 'legado', poder: 'carnaval', ayuda: 'Duplica tu fila de distancia en esta ronda.' },
 });
 LIDERES['La Bruja Mayor'] = { faccion: 'mitos', poder: 'romero', ayuda: 'Duplica tu fila de cuerpo a cuerpo en esta ronda.' };
 LIDERES['El Polvorero'] = { faccion: 'fiesta', poder: 'ceiba', ayuda: 'Duplica tu fila de asedio en esta ronda.' };
-LIDERES['Antonia Santos'] = { faccion: 'resistencia', poder: 'carnaval', ayuda: 'Duplica tu fila de distancia en esta ronda.' };
+LIDERES['Antonia Santos'] = { faccion: 'resistencia', poder: 'anular', ayuda: 'Anula el líder rival, si aún no lo ha usado.' };
 LIDERES['El Baquiano'] = { faccion: 'naturaleza', poder: 'romero', ayuda: 'Duplica tu fila de cuerpo a cuerpo en esta ronda.' };
 LIDERES['El Ingeniero'] = { faccion: 'legado', poder: 'ceiba', ayuda: 'Duplica tu fila de asedio en esta ronda.' };
 export const lideresDe = faccion => Object.keys(LIDERES).filter(n => LIDERES[n].faccion === faccion);

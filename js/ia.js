@@ -41,7 +41,7 @@ export function evaluar(p, j) {
       // La abuela sirve si recupera algo bueno. El culebrero es un turno sin gastar cartas.
       const vuelve = yo.descarte.find(x => x.id === jugada.carta);
       if (poder === 'abuela') util = vuelve.fuerza >= 5 || vuelve.habilidad === 'Espía' || vuelve.habilidad === 'Médico';
-      if (poder === 'culebrero') util = true;
+      if (poder === 'culebrero' || poder === 'anular') util = true;
     }
     return { carta, jugada, sube, cartas, nota, util };
   };
