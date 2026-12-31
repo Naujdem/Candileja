@@ -17,7 +17,7 @@ async function desempacar(texto) {
 
 function vista(html) {
   apagarCamara();
-  app.innerHTML = `<div class="centro">${html}<div id="estado" role="status"></div><button id="salir" class="ajustes">Volver al inicio</button></div>`;
+  app.innerHTML = `<div class="centro">${html}<div id="estado" role="status"></div><button id="salir" class="ajustes">${avisos.textoSalir ?? 'Volver al inicio'}</button></div>`;
   document.getElementById('salir').onclick = () => { cerrar(); avisos.alSalir(); };
   pintarEstado();
 }
@@ -43,8 +43,22 @@ export function conectar(opciones) {
   inicio();
 }
 
+// En grupo el enlace hecho se entrega a la mesa, para que el siguiente no lo cierre.
+export function entregar() {
+  apagarCamara();
+  pc.onconnectionstatechange = pc.oniceconnectionstatechange = pc.onicegatheringstatechange = pc.onicecandidate = pc.ondatachannel = null;
+  pc = canal = null;
+}
+
 function inicio(aviso = '') {
   cerrar();
+  // En grupo ya se sabe quién crea y quién se une.
+  if (avisos.rol) {
+    if (!aviso) return intentar(avisos.rol === 'crear' ? crear : unirse);
+    vista(`<h2>Enlace</h2><p><b>${aviso}</b></p><button id="otra">Intentar de nuevo</button>`);
+    document.getElementById('otra').onclick = () => inicio();
+    return;
+  }
   vista(`<h1>Dos celulares</h1>
     <p>Un celular comparte zona WiFi y el otro se conecta a ella. Apaguen los datos en los dos.</p>
     ${aviso ? `<p><b>${aviso}</b></p>` : ''}
@@ -110,7 +124,7 @@ function usar(c) {
       if (pc.connectionState === 'failed') cortado();
     };
     canal.onclose = cortado;
-    avisos.alConectar(canal, anfitrion);
+    avisos.alConectar(canal, anfitrion, pc);
   };
 }
 

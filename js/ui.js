@@ -7,7 +7,8 @@ import { cambiarIA, jugarIA } from './ia.js';
 import { jugarDificil } from './ia-dificil.js';
 import { dibujo, icono, iconos, escudo, NOMBRE_FILA, dibujoMenu } from './arte.js';
 import { sonar } from './sonido.js';
-import { conectar, cerrar } from './conexion.js';
+import { conectar, cerrar, entregar } from './conexion.js';
+import { crearMesaWifi } from './grupo-wifi.js';
 import { crearSesion } from './red.js';
 import { conectarInternet, cerrarInternet, jugarCon } from './internet.js';
 import { perfil, ponerNombre, amigos, agregar, anotar, borrar, pantallaAmigos } from './amigos.js';
@@ -27,7 +28,8 @@ const tonoDe = ganador => (ganador === null ? 'empate' : (mesa ? ganador !== miL
 // Modos de grupo.
 const MODOS = { todos: 'Todos contra todos', uno: 'Todos contra uno', equipos: 'Duelo en equipo' };
 const RESUMEN_MODO = { todos: 'Las especiales caen a todos', uno: 'Escoges a quién atacar', equipos: '2 contra 2, mesa compartida' };
-let mesa = null, lobby = null; // grupo a distancia
+let mesa = null, lobby = null; // grupo a distancia o por zona WiFi
+let enlazando = false, franja = null; // mientras se ven los QR no se repinta la mesa
 const variosAqui = () => !mesa && personasEnJuego() > 1;
 let juntos = true; // con dos personas en equipos: ¿van en la misma pareja?
 const miLado = () => ladoDe(p, viendo);
@@ -66,6 +68,8 @@ function inicio() {
   cerrar();
   cerrarInternet();
   mesa?.cerrar();
+  quitarFranja();
+  enlazando = false;
   salirTorneo();
   sesion = canal = torneo = mesa = lobby = null;
   enAmigos = ocupado = false;
@@ -82,7 +86,7 @@ function portada() {
       ${tarjeta('rapida', 'Un solo jugador', 'Partida rápida y modos de juego', 'persona', 'principal')}
       ${tarjeta('multijugador', 'Multijugador', 'Con otras personas', 'personas')}
       <div class="pie"><button class="ajustes" data-a="mazo">${dibujoMenu('cartas')} Armar mazo</button><button class="ajustes" data-a="ajustes">${dibujoMenu('ajustes')} Ajustes</button></div>
-      <small>Versión 31</small>
+      <small>Versión 32</small>
     </div>`;
 }
 
@@ -102,6 +106,7 @@ function menuOnline() {
       <h2>Online</h2>
       ${tarjeta('red', 'Cerca', 'Sin internet (zona WiFi)', 'wifi')}
       ${tarjeta('internet', 'Distancia', 'Con internet (código)', 'globo')}
+      ${tarjeta('gWifi', 'Cerca en grupo', '3 o 4 por zona WiFi', 'wifi')}
       ${tarjeta('gMenu', 'Distancia en grupo', '3 o 4 con código', 'diana')}
       ${tarjeta('trMenu', 'Torneo a distancia', '4 u 8 con código', 'copa')}
       ${tarjeta('amigos', 'Amigos', 'Invitar a jugar', 'personas')}
@@ -181,20 +186,22 @@ function nuevaGrupo() {
 }
 
 // Grupo a distancia.
-function menuGrupoRed() {
-  pantalla('Grupo a distancia', Object.entries(MODOS).map(([v, t]) => boton('gModo', `Crear: ${t}`).replace('data-a', `data-v="${v}" data-a`)).join('')
-    + `<label for="codigo">Código de tu amigo</label><input id="codigo" class="codigo" maxlength="${LARGO}" autocapitalize="characters" autocomplete="off">${boton('gUnirse', 'Unirme', '', 'principal')}`, 'online');
+function menuGrupoRed(wifi) {
+  lobby = { wifi };
+  pantalla(wifi ? 'Cerca en grupo' : 'Grupo a distancia', Object.entries(MODOS).map(([v, t]) => boton('gModo', `Crear: ${t}`).replace('data-a', `data-v="${v}" data-a`)).join('')
+    + (wifi ? `<p>Quien crea comparte la zona WiFi y los demás se conectan a ella.</p>${boton('gUnirse', 'Unirme', '', 'principal')}`
+      : `<label for="codigo">Código de tu amigo</label><input id="codigo" class="codigo" maxlength="${LARGO}" autocapitalize="characters" autocomplete="off">${boton('gUnirse', 'Unirme', '', 'principal')}`), 'online');
 }
 
 const faccionGrupo = () => pantallaBandos('<h2>Elige tu facción</h2>', 'gFaccion', '<button class="ajustes" data-a="inicio">Salir</button>', '');
 
 function salaEspera() {
-  if (p) return;
+  if (p || enlazando) return;
   const jefe = !mesa.invitado, nombres = jefe ? mesa.gente().map(g => g.nombre) : lobby.nombres;
   const limpio = n => String(n).replace(/[<>&]/g, '');
-  app.innerHTML = `<div class="centro"><h2>Sala</h2><p class="codigo">${mesa.codigo}</p>
+  app.innerHTML = `<div class="centro"><h2>Sala</h2>${mesa.wifi ? '' : `<p class="codigo">${mesa.codigo}</p>`}
     <p>${jefe ? `Conectados: ${['Tú', ...nombres].map(limpio).join(', ')}. Los puestos vacíos los juega la IA.` : nombres ? `Conectados: ${nombres.map(limpio).join(', ')} y quien creó. Espera a que empiece.` : 'Buscando la sala…'}</p>
-    ${jefe ? `${lobby.modo === 'equipos' ? '<p>El primero en entrar es tu pareja.</p>' : `<div class="nivel">${[3, 4].map(n => `<button class="${lobby.total === n ? 'marcada' : ''}" data-a="gTotal" data-v="${n}">${n} jugadores</button>`).join('')}</div>`}${boton('gEmpezar', 'Empezar', '', 'principal')}` : ''}
+    ${jefe ? `${lobby.modo === 'equipos' ? '<p>El primero en entrar es tu pareja.</p>' : `<div class="nivel">${[3, 4].map(n => `<button class="${lobby.total === n ? 'marcada' : ''}" data-a="gTotal" data-v="${n}">${n} jugadores</button>`).join('')}</div>`}${mesa.wifi && nombres.length < 3 ? boton('gAgregar', 'Agregar un celular') : ''}${boton('gEmpezar', 'Empezar', '', 'principal')}` : ''}
     <button class="ajustes" data-a="inicio">Salir</button></div>`;
 }
 
@@ -211,6 +218,69 @@ function abrirMesa(codigo, jefe) {
   });
   p = null; contraIA = false; torneo = null;
   salaEspera();
+}
+
+// Zona WiFi: muestra los QR para sumar (o recuperar) un celular.
+function enlazar() {
+  enlazando = true;
+  quitarFranja();
+  const volver = () => {
+    enlazando = false;
+    if (p) pintar(); else salaEspera();
+    if (mesa.invitado) ponerFranja('Sin conexión. Toca para volver a enlazar.');
+    else revisarCaidos();
+  };
+  conectar({
+    rol: mesa.invitado ? 'unirse' : 'crear',
+    textoSalir: !mesa.invitado || p ? 'Cancelar' : 'Salir',
+    alConectar(c, _, pc) {
+      entregar();
+      enlazando = false;
+      mesa.agregar(c, pc);
+      if (p) pintar(); else salaEspera();
+      revisarCaidos();
+    },
+    alSalir: () => (mesa.invitado && !p ? inicio() : volver()),
+  });
+}
+
+function quitarFranja() {
+  franja?.remove();
+  franja = null;
+}
+
+function ponerFranja(texto) {
+  quitarFranja();
+  franja = Object.assign(document.createElement('button'), { className: 'banda', textContent: texto });
+  franja.onclick = enlazar;
+  document.body.append(franja);
+}
+
+function revisarCaidos() {
+  if (!mesa?.wifi || mesa.invitado || !p) return;
+  const caidos = mesa.caidos();
+  if (caidos.length) ponerFranja(`Se cortó ${caidos.join(', ')}. Toca para volver a enlazar.`);
+  else quitarFranja();
+}
+
+function abrirMesaWifi(jefe) {
+  mesa = crearMesaWifi({
+    anfitrion: jefe, id: perfil().id,
+    datos: () => ({ nombre: perfil().nombre, faccion: lobby.faccion, quitadas: mazoGuardado(lobby.faccion) }),
+    avisos: {
+      alGente: n => { if (!jefe) lobby.nombres = n; salaEspera(); },
+      alLlena: () => { if (!p) app.innerHTML = '<div class="centro"><p>La sala está llena o la partida ya empezó.</p><button data-a="inicio">Salir</button></div>'; },
+      alAccion: (j, accion) => jugarGrupo(j, accion),
+      alEstado: (estado, yo, ev) => { p = estado; viendo = yo; reaccionar(ev); },
+      alCorte: () => {
+        if (enlazando) return;
+        if (!jefe) return ponerFranja('Se cortó la conexión. Toca para volver a enlazar.');
+        revisarCaidos();
+      },
+    },
+  });
+  p = null; contraIA = false; torneo = null;
+  if (jefe) salaEspera(); else enlazar();
 }
 
 function empezarGrupo() {
@@ -597,6 +667,7 @@ function resumen() {
 
 function pintar() {
   soltarArrastre(); // si la pantalla cambia, se cancela lo que se esté arrastrando
+  if (enlazando) return;
   if (aviso) {
     app.innerHTML = `<div class="centro">${aviso.mensaje ? emblema(tonoDe(p.historial.at(-1).ganador)) : ''}${aviso.mensaje}<h2>Pasa el celular a ${p.jugadores[aviso.j].nombre}</h2>
       <button data-a="listo">Ver mis cartas</button></div>`;
@@ -784,15 +855,17 @@ app.addEventListener('click', e => {
     return sesion.elegir(v, mazoGuardado(v));
   }
   // En red, las jugadas van a la sesión y la pantalla se actualiza cuando vuelve el estado.
-  if (a === 'gMenu') return menuGrupoRed();
-  if (a === 'gModo') { lobby = { modo: v, total: v === 'equipos' ? 4 : 3, jefe: true }; return faccionGrupo(); }
+  if (a === 'gMenu') return menuGrupoRed(false);
+  if (a === 'gWifi') return menuGrupoRed(true);
+  if (a === 'gAgregar') return enlazar();
+  if (a === 'gModo') { lobby = { wifi: lobby.wifi, modo: v, total: v === 'equipos' ? 4 : 3, jefe: true }; return faccionGrupo(); }
   if (a === 'gUnirse') {
-    const codigo = limpiarCodigo(document.getElementById('codigo').value);
-    if (codigo.length !== LARGO) return;
-    lobby = { codigo, jefe: false };
+    const codigo = lobby.wifi ? '' : limpiarCodigo(document.getElementById('codigo').value);
+    if (!lobby.wifi && codigo.length !== LARGO) return;
+    lobby = { wifi: lobby.wifi, codigo, jefe: false };
     return faccionGrupo();
   }
-  if (a === 'gFaccion') { lobby.faccion = v; return abrirMesa(lobby.jefe ? nuevoCodigo() : lobby.codigo, lobby.jefe); }
+  if (a === 'gFaccion') { lobby.faccion = v; if (lobby.wifi) return abrirMesaWifi(lobby.jefe); return abrirMesa(lobby.jefe ? nuevoCodigo() : lobby.codigo, lobby.jefe); }
   if (a === 'gTotal') { lobby.total = Number(v); return salaEspera(); }
   if (a === 'gEmpezar') return empezarGrupo();
   const hacer = x => (sesion ? sesion.hacer(x) : mesa.invitado ? mesa.enviar(x) : jugarGrupo(viendo, x));
