@@ -64,6 +64,10 @@ const LEGADO = [
   ['José Celestino Mutis', 1, 6, 'D'], ['Francisco José de Caldas', 1, 6, 'A'], ['Julio Garavito', 1, 7, 'A'],
   ['Rafael Pombo', 1, 5, 'D'], ['Soledad Acosta de Samper', 1, 5, 'D'], ['María Cano', 1, 5, 'C'],
   ['Rufino José Cuervo', 1, 5, 'CD'], ['La Imprenta', 1, 6, 'A'], ['El Ferrocarril', 1, 8, 'A'],
+  // Reserva
+  ['José Asunción Silva', 1, 3, 'D', 'Posteridad', true], ['Manuel Quintín Lame', 1, 3, 'C', 'Posteridad', true],
+  ['Virginia Gutiérrez de Pineda', 1, 7, 'D', '', true], ['Orlando Fals Borda', 1, 7, 'C', '', true], ['El Observatorio', 1, 6, 'A', '', true],
+  ['La Cartilla', 1, 2, 'D', 'Moral', true], ['La Comisión Corográfica', 1, 4, 'CD', '', true],
 ];
 
 // [nombre, copias, efecto]. Van en los dos mazos.
@@ -95,6 +99,7 @@ LIDERES['La Bruja Mayor'] = { faccion: 'mitos', poder: 'romero', ayuda: 'Duplica
 LIDERES['El Polvorero'] = { faccion: 'fiesta', poder: 'ceiba', ayuda: 'Duplica tu fila de asedio en esta ronda.' };
 LIDERES['Antonia Santos'] = { faccion: 'resistencia', poder: 'carnaval', ayuda: 'Duplica tu fila de distancia en esta ronda.' };
 LIDERES['El Baquiano'] = { faccion: 'naturaleza', poder: 'romero', ayuda: 'Duplica tu fila de cuerpo a cuerpo en esta ronda.' };
+LIDERES['El Ingeniero'] = { faccion: 'legado', poder: 'ceiba', ayuda: 'Duplica tu fila de asedio en esta ronda.' };
 export const lideresDe = faccion => Object.keys(LIDERES).filter(n => LIDERES[n].faccion === faccion);
 
 // Reunión por grupo: estas cartas se llaman entre sí aunque tengan distinto nombre.
@@ -111,6 +116,7 @@ export const AYUDA = {
   'Ñapa': 'Si al jugarla vas perdiendo la ronda, robas 1 carta.',
   'Emboscada': '+4 mientras la fila rival de enfrente tenga más cartas que la tuya.',
   'Aclimatada': 'El clima no la afecta.',
+  'Posteridad': '+3 por cada ronda ya jugada.',
   'Espía': 'Va al lado rival y robas 2 cartas.',
   'Médico': 'Revive una unidad de tu descarte.',
   'Vínculo': 'Las iguales en la fila multiplican su fuerza.',

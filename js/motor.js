@@ -107,6 +107,8 @@ export function fuerzaDe(p, l, fila, c) {
   f += enFila.filter(x => x.habilidad === 'Moral' && x.id !== c.id).length;
   // Emboscada: pocos contra muchos; se revisa cada vez que cambia la mesa.
   if (c.habilidad === 'Emboscada' && todosLosLados(p).some(x => x !== l && mesaDe(p, x).filas[fila].length > enFila.length)) f += 4;
+  // Posteridad: pesa más con cada ronda que queda atrás.
+  if (c.habilidad === 'Posteridad') f += 3 * p.historial.length;
   if (mesaDe(p, l).dobles[fila]) f *= 2;
   return f;
 }
