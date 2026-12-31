@@ -10,6 +10,9 @@ const girar = document.getElementById('girar');
 let orientacion = 'auto';
 try { orientacion = OPCIONES[localStorage.getItem('orientacion')] ? localStorage.getItem('orientacion') : 'auto'; } catch {}
 
+let temas = true;
+try { temas = localStorage.getItem('tableros') !== 'no'; } catch {}
+
 export const enPausa = () => !modal.hidden || !girar.hidden;
 
 function aplicar() {
@@ -18,6 +21,7 @@ function aplicar() {
   document.body.classList.toggle('horizontal', quiere === 'horizontal');
   girar.hidden = quiere === real;
   girar.querySelector('p').textContent = quiere === 'horizontal' ? 'Gira el celular para jugar en horizontal.' : 'Pon el celular derecho para jugar en vertical.';
+  document.body.classList.toggle('tablero-clasico', !temas);
   solapar();
 }
 
@@ -35,6 +39,7 @@ export function abrirAjustes() {
   modal.innerHTML = `<div class="ficha ajustes-ventana"><h2>Ajustes</h2><p>Orientación</p>
     <div class="segmentos">${Object.entries(OPCIONES).map(([v, t]) => `<button class="${v === orientacion ? 'marcada' : ''}" aria-pressed="${v === orientacion}" data-o="${v}">${v === 'auto' ? 'Auto' : t}</button>`).join('')}</div>
     <button class="interruptor" role="switch" aria-checked="${suena}" data-s="${suena ? 'no' : 'si'}">Sonido<i></i></button>
+    <button class="interruptor" role="switch" aria-checked="${temas}" data-t>Tableros por facción<i></i></button>
     <button data-cerrar>Cerrar</button></div>`;
   modal.hidden = false;
 }
@@ -83,6 +88,12 @@ export function iniciarVista(ficha) {
     if (s) {
       ponerSonido(s.dataset.s === 'si');
       sonar('especial'); // muestra cómo suena (no hace nada si se apagó)
+      return abrirAjustes();
+    }
+    if (e.target.closest('[data-t]')) {
+      temas = !temas;
+      try { localStorage.setItem('tableros', temas ? 'si' : 'no'); } catch {}
+      aplicar();
       return abrirAjustes();
     }
     const o = e.target.closest('[data-o]');

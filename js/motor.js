@@ -70,7 +70,11 @@ export function cambiarCarta(p, j, id) {
 export function confirmarCambio(p, j) {
   if (p.fase !== 'cambio') return false;
   p.jugadores[j].listo = true;
-  if (p.jugadores.every(x => x.listo)) p.fase = 'juego';
+  if (p.jugadores.every(x => x.listo)) {
+    p.fase = 'juego';
+    // El tablero es el de la facción que empieza, y no cambia en toda la partida.
+    p.tablero = p.jugadores[p.inicia].faccion;
+  }
   return true;
 }
 

@@ -536,7 +536,7 @@ function pintar() {
   // Varias personas y ya no le toca a ninguna: la mano se tapa mientras terminan las IA.
   const tapada = p.modo && personasEnJuego() > 1 && siguientePersona() === null;
   app.innerHTML = `
-    <div class="juego">
+    <div class="juego" data-tablero="${p.tablero ?? p.jugadores[p.inicia].faccion}">
       ${parejas ? marcadorEquipo(otro) : p.modo ? `<div class="rivales">${pestanas()}${marcador(otro)}</div>` : marcador(otro)}
       <div class="tablero">${lado(otro, [...FILAS].reverse())}<hr>${lado(mio, FILAS)}</div>
       ${parejas ? marcadorEquipo(mio) : marcador(viendo)}
