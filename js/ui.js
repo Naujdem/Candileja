@@ -9,6 +9,7 @@ import { dibujo, icono, iconos, escudo, sello, iconoHabilidad, NOMBRE_FILA, dibu
 import { sonar } from './sonido.js';
 import * as efectos from './efectos.js';
 import { REGLAS } from './reglas.js';
+import * as tutorial from './tutorial.js';
 import { conectar, cerrar, entregar } from './conexion.js';
 import { crearMesaWifi } from './grupo-wifi.js';
 import { crearSesion } from './red.js';
@@ -85,6 +86,7 @@ function inicio() {
   mesa?.cerrar();
   quitarFranja();
   enlazando = false;
+  tutorial.terminar();
   salirTorneo();
   sesion = canal = torneo = mesa = lobby = null;
   enAmigos = ocupado = false;
@@ -100,9 +102,9 @@ function portada() {
       <h1>Candileja</h1>
       ${tarjeta('rapida', 'Un solo jugador', 'Partida rápida y modos de juego', 'persona', 'principal')}
       ${tarjeta('multijugador', 'Multijugador', 'Con otras personas', 'personas')}
-      ${tarjeta('reglas', 'Cómo jugar', 'Las reglas en un minuto', 'vela')}
+      ${tarjeta('reglas', 'Cómo jugar', 'Aprende en una partida de práctica', 'vela')}
       <div class="pie"><button class="ajustes" data-a="mazo">${dibujoMenu('cartas')} Armar mazo</button><button class="ajustes" data-a="ajustes">${dibujoMenu('ajustes')} Ajustes</button></div>
-      <small>Versión 40</small>
+      <small>Versión 41</small>
     </div>`;
 }
 
@@ -553,10 +555,39 @@ function sonarJugada(c, antes) {
   sonar(c.heroe ? 'heroe' : c.habilidad === 'Espía' ? 'espia' : 'carta');
 }
 
+// Partida de práctica: se juega sobre el tablero de verdad, con la IA siguiendo el guion.
+function empezarTutorial() {
+  inicio();
+  contraIA = true;
+  aviso = resultado = elegida = porEscoger = null;
+  ultima = '';
+  p = tutorial.partidaTutorial();
+  viendo = 0;
+  tutorial.empezar({ salir: inicio, repintar: pintar });
+  pintar();
+}
+
+function turnoGuion() {
+  // El paso se lee al vencer la espera: al repintar, el tutorial avanza después de esta llamada.
+  reloj = setTimeout(() => {
+    const g = tutorial.actual();
+    if (g?.en !== 'rival') return;
+    if (enPausa() || document.querySelector('.cartel-ronda, .destello-lider')) return turnoIA();
+    const antes = p.historial.length, cartasAntes = enTablero();
+    const c = p.jugadores[IA].mano.find(x => x.nombre === g.carta);
+    tutorial.avanzar();
+    if (g.pasa) { pasar(p, IA); sonar('pasar'); }
+    else { jugarCarta(p, IA, c.id, g.fila ? { fila: g.fila } : {}); sonarJugada(c, cartasAntes); }
+    ultima = textoRival(g.pasa ? null : c);
+    despuesDeJugada(antes);
+  }, 1300);
+}
+
 // Si le toca a la IA, espera un momento para que se vea la jugada.
 function turnoIA() {
   clearTimeout(reloj);
   if (resultado || p.fase !== 'juego' || !leToca()) return;
+  if (tutorial.activo()) return turnoGuion();
   reloj = setTimeout(() => {
     if (enPausa() || document.querySelector('.cartel-ronda, .destello-lider')) return turnoIA(); // la IA espera al letrero
     const antes = p.historial.length, cartasAntes = enTablero();
@@ -717,6 +748,11 @@ function textoDestello(j) {
 }
 
 function pintar() {
+  dibujarPartida();
+  tutorial.pintar({ p, resultado });
+}
+
+function dibujarPartida() {
   efectos.guardar();
   soltarArrastre(); // si la pantalla cambia, se cancela lo que se esté arrastrando
   if (enlazando) return;
@@ -728,6 +764,11 @@ function pintar() {
   }
   if (resultado) {
     app.innerHTML = `<div class="centro resultado">${emblema(tonoDe(p.historial.at(-1).ganador))}${resultado}<p>${ultima}</p><button data-a="seguir">Siguiente ronda</button></div>`;
+    return;
+  }
+  if (p.fase === 'fin' && tutorial.activo()) {
+    tutorial.terminar();
+    app.innerHTML = tutorial.final();
     return;
   }
   if (p.fase === 'fin') {
@@ -839,6 +880,7 @@ app.addEventListener('click', e => {
   if (!b) return;
   const { a, v } = b.dataset;
   const antes = p?.historial.length;
+  if (tutorial.activo() && !tutorial.permite(a, v)) return;
   sonarBoton(b);
   if (a === 'ajustes') return abrirAjustes();
   if (accionMazo(a, v)) {
@@ -867,7 +909,11 @@ app.addEventListener('click', e => {
     return menuSolo();
   }
   if (a === 'portada') return portada();
-  if (a === 'reglas') return pantalla('Cómo jugar', REGLAS, 'portada');
+  if (a === 'reglas') {
+    // Desde el menú se entra al tutorial; las reglas escritas quedan al final de él.
+    if (app.querySelector('.tuto-final')) return pantalla('Cómo jugar', REGLAS, 'portada');
+    return empezarTutorial();
+  }
   if (a === 'rapida') return elegirDificultad();
   if (a === 'solo') return menuSolo();
   if (a === 'rapidaIA') return elegirBando('ia');
@@ -1019,8 +1065,10 @@ const filaEn = e => arrastre.filas.find(({ el }) => {
   return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
 });
 
+// Un toque nuevo, donde sea, ya no es el final del arrastre anterior.
+addEventListener('pointerdown', () => { recienArrastrada = false; }, true);
+
 app.addEventListener('pointerdown', e => {
-  recienArrastrada = false;
   const origen = e.target.closest('.mano .carta.elegida'); // solo se arrastra la carta ya elegida
   if (!origen || arrastre || !e.isPrimary || e.button > 0 || p?.fase !== 'juego') return;
   arrastre = { origen, id: origen.dataset.c, x: e.clientX, y: e.clientY, puntero: e.pointerId };
@@ -1105,4 +1153,9 @@ iniciarLobby({
   },
 });
 iniciarVista(ficha);
+// La ficha en grande se abre en #modal: el tutorial espera a que se cierre.
+new MutationObserver(() => {
+  const m = document.getElementById('modal');
+  if (m.hidden) tutorial.cerroFicha(); else tutorial.abrioFicha();
+}).observe(document.getElementById('modal'), { attributes: true, attributeFilter: ['hidden'] });
 inicio();
