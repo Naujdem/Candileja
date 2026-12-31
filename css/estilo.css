@@ -70,11 +70,6 @@ button:disabled { opacity: .4; }
 
 /* Horizontal: mesa a la izquierda; marcadores, mano y botones a la derecha. */
 .horizontal #app { max-width: 1100px; }
-.horizontal .juego { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 34%); grid-template-rows: auto auto minmax(0, 1fr) auto auto; column-gap: 8px; }
-.horizontal .tablero { grid-column: 1; grid-row: 1 / -1; }
-.horizontal .juego > :not(.tablero) { grid-column: 2; }
-.horizontal .mano { flex-wrap: wrap; align-content: flex-start; min-height: 0; overflow-y: auto; }
-.horizontal .mano .carta { flex: 0 0 62px; min-height: 88px; }
 .horizontal .mesa .carta { flex-basis: 48px; }
 .horizontal .marcador { font-size: 11px; }
 .horizontal .centro { padding: 10px; gap: 8px; }
@@ -252,9 +247,8 @@ hr { width: 100%; height: 2px; border: 0; background: linear-gradient(90deg, tra
 .horizontal .emblema { width: 72px; height: 72px; }
 .horizontal .emblema i { display: none; }
 
-/* Arrastrar cartas. La mano se sigue desplazando de lado (en horizontal, arriba y abajo). */
+/* Arrastrar cartas. La mano se sigue desplazando de lado (también en horizontal). */
 .mano .carta { touch-action: pan-x; }
-.horizontal .mano .carta { touch-action: pan-y; }
 .carta.arrastrando { opacity: .3; }
 .carta.volando { position: fixed; z-index: 20; width: 72px; min-height: 100px; margin: 0; pointer-events: none; transform: translate(-50%, -80%) rotate(-4deg) scale(1.12); box-shadow: 0 16px 28px #000c; }
 .fila.destino { position: relative; }
@@ -509,3 +503,29 @@ details.regla { flex: 0 0 auto; width: min(100%, 360px); padding: 0 12px; text-a
 .regla summary { padding: 12px 0; font: bold 16px var(--titulo); color: #ffd58f; cursor: pointer; }
 .regla ul { padding: 0 0 12px 18px; line-height: 1.45; }
 .regla li { margin-bottom: 4px; }
+
+/* Partida en horizontal, como en el juego original: marcadores a la izquierda, filas al centro y la mano abajo.
+   Orden de .juego: marcador rival, tablero, marcador propio, mano, aviso y botones. */
+.horizontal .juego { --alto-mano: clamp(74px, 23dvh, 128px); display: grid; grid-template-columns: clamp(158px, 22%, 230px) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto minmax(0, 1fr) var(--alto-mano); grid-template-areas: "rival mesa" "libre mesa" "aviso mesa" "yo mesa" "botones mesa" "botones mano"; gap: 4px 8px; }
+.horizontal .juego > :nth-child(1) { grid-area: rival; }
+.horizontal .tablero { grid-area: mesa; }
+.horizontal .juego > :nth-child(3) { grid-area: yo; }
+.horizontal .mano { grid-area: mano; min-height: 0; height: var(--alto-mano); justify-content: safe center; align-items: flex-end; padding: 6px 4px 2px; overflow: auto hidden; }
+.horizontal .mano .carta { flex: 0 0 calc(var(--alto-mano) * .68); height: calc(var(--alto-mano) - 10px); min-height: 0; font-size: 10px; }
+.horizontal .mano .carta small { display: none; }
+.horizontal .aviso { grid-area: libre / libre / aviso / aviso; flex-direction: column; justify-content: safe center; gap: 4px; height: auto; min-height: 0; text-align: center; }
+.horizontal .botones { grid-area: botones; align-self: end; min-height: 0; max-height: 100%; }
+.horizontal .botones .opciones { max-height: 26dvh; }
+.horizontal .marcador { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; padding: 4px 6px; line-height: 1.2; }
+.horizontal .marcador .lider { grid-row: span 2; width: 44px; height: 56px; }
+.horizontal .marcador .datos { font-size: 12px; }
+.horizontal .marcador.equipo { display: flex; flex-direction: column; align-items: stretch; }
+.horizontal .equipo .lider { width: 30px; height: 30px; }
+.horizontal .equipo > .datos { justify-content: center; }
+.horizontal .marca { flex: 0 0 44px; }
+.horizontal .mesa { justify-content: safe center; }
+.horizontal .mesa .carta { min-height: 0; }
+.horizontal .mano .carta img { height: 64%; aspect-ratio: auto; object-fit: cover; }
+.horizontal .mano .carta span { font-size: 9px; line-height: 1.05; min-height: 0; overflow: hidden; }
+.horizontal .mesa .carta img { height: 100%; aspect-ratio: auto; object-fit: cover; border: 0; }
+.horizontal .datos { gap: 3px; white-space: nowrap; }
