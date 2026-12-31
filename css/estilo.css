@@ -131,6 +131,7 @@ textarea { width: 100%; margin: 6px 0; font-size: 11px; }
 .codigo { font-size: 2rem; letter-spacing: .3em; text-align: center; text-transform: uppercase; font-weight: bold; margin: 0; }
 input.codigo { width: 100%; max-width: 14rem; padding: .4rem; box-sizing: border-box; }
 .banda { position: fixed; top: 0; left: 0; right: 0; z-index: 5; padding: calc(env(safe-area-inset-top) + .3rem) .5rem .3rem; background: #7a2e1d; color: #fff; text-align: center; pointer-events: none; }
+button.banda { width: 100%; border: 0; border-radius: 0; pointer-events: auto; }
 
 .invitacion { position: fixed; top: 0; left: 0; right: 0; z-index: 30; padding: 12px; background: #222; color: #fff; text-align: center; }
 .invitacion button { margin: 4px; }
