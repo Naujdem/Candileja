@@ -597,3 +597,10 @@ details.regla { flex: 0 0 auto; width: min(100%, 360px); padding: 0 12px; text-a
 .carta-rival b { font: bold 26px var(--titulo); color: #ffd36b; }
 .carta-rival span { font: bold 15px var(--titulo); }
 @media (prefers-reduced-motion: reduce) { .carta-rival { animation: none; } }
+
+/* Marcos ganados en Modo Leyenda */
+body[data-marco="mitos"] .mano .carta { border: 3px solid #8f6fe0; }
+body[data-marco="fiesta"] .mano .carta { border: 3px solid #ff8a1f; }
+body[data-marco="resistencia"] .mano .carta { border: 3px solid #d63a2f; }
+body[data-marco="naturaleza"] .mano .carta { border: 3px solid #3fa34d; }
+body[data-marco="legado"] .mano .carta { border: 3px solid #d4af37; }
