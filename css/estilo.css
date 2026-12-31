@@ -449,3 +449,23 @@ body:not(.tablero-clasico) .juego[data-tablero] .tablero { border: 1px solid var
 
 /* Código de la sala, fácil de leer y de dictar */
 p.codigo { padding: 8px 18px 8px 26px; font: bold 32px var(--titulo); letter-spacing: 8px; color: #ffd58f; border: 2px dashed var(--oro); border-radius: 12px; }
+
+/* ---------- Partida: cartas que salen, puntajes y velas ---------- */
+.carta.fantasma { position: fixed; z-index: 1; margin: 0; min-height: 0; overflow: hidden; pointer-events: none; }
+.fantasma.quemada { animation: quemar .75s ease-in forwards; }
+.fantasma.sale { animation: salir .5s ease-in forwards; }
+@keyframes quemar {
+  30% { filter: brightness(1.7) sepia(1) saturate(5) hue-rotate(-20deg); box-shadow: 0 0 22px 6px #ff7a1f; transform: scale(1.08); }
+  to { opacity: 0; filter: brightness(.2); transform: translateY(-18px) scale(.7) rotate(5deg); }
+}
+@keyframes salir { to { opacity: 0; transform: translateY(16px) scale(.85); } }
+.marca b.salta, .datos > b.salta { display: inline-block; animation: saltar .5s ease-out; }
+@keyframes saltar { 40% { transform: scale(1.6); color: #ffd36b; text-shadow: 0 0 10px #ff9a2f; } }
+.velas i.apagandose::after { content: ''; position: absolute; left: 1px; bottom: 100%; width: 5px; height: 12px; border-radius: 50%; background: #d8d0c4; filter: blur(2px); opacity: 0; animation: humo 1.4s ease-out 2; }
+@keyframes humo { 20% { opacity: .9; } to { opacity: 0; transform: translate(4px, -18px) scale(1.8); } }
+
+/* Reparto y cartas robadas */
+.carta.repartida { animation: repartir .35s ease-out backwards; }
+@keyframes repartir { from { opacity: 0; transform: translateY(-40px) rotate(-8deg) scale(.8); } }
+.carta.robada { animation: robada .7s cubic-bezier(.2, .9, .3, 1.3) backwards; }
+@keyframes robada { from { opacity: 0; transform: translateY(-50px) scale(1.25); } 60% { opacity: 1; box-shadow: 0 0 18px 4px #ffd36b; } }
