@@ -10,7 +10,7 @@ Filas: **C** cuerpo a cuerpo, **D** distancia, **A** asedio, **C/D** se elige al
 |---|---|
 | Héroe | No la afecta ninguna carta ni habilidad |
 | Espía | Va al lado rival y robas 2 cartas |
-| Médico | Revive una unidad (no héroe) de tu descarte y la juegas |
+| Médico | Revive una unidad (no héroe) de tu descarte y la juegas. Si es otro médico, también revive |
 | Vínculo | Las cartas iguales en la fila multiplican su fuerza por el número de copias |
 | Moral | +1 a las demás unidades de su fila |
 | Reunión | Trae todas sus copias de la mano y del mazo |
@@ -24,7 +24,7 @@ Filas: **C** cuerpo a cuerpo, **D** distancia, **A** asedio, **C/D** se elige al
 
 ## Mitos y leyendas
 
-Ventaja **Noche de espantos:** al terminar la primera ronda, una de tus unidades al azar se queda en la mesa.
+Ventaja **Noche de espantos:** al terminar cada ronda, una de tus unidades al azar se queda en la mesa.
 
 | Carta | Copias | Fuerza | Fila | Habilidad |
 |---|---|---|---|---|
