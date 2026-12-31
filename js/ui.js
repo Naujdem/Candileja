@@ -12,6 +12,7 @@ import { conectarInternet, cerrarInternet, jugarCon } from './internet.js';
 import { perfil, ponerNombre, amigos, agregar, anotar, borrar, pantallaAmigos } from './amigos.js';
 import { iniciarLobby, invitar, conectado } from './lobby.js';
 import { nuevoCodigo } from './sala.js';
+import { CUPOS, crearTorneo, anotarDuelo, miCruce, rivalDe, nombreRonda } from './torneo.js';
 import { iniciarVista, abrirAjustes, enPausa, mostrar } from './vista.js';
 
 const velas = n => `<span class="velas" role="img" aria-label="Vidas: ${n} de 2">${[0, 1].map(i => `<i class="${i < n ? '' : 'apagada'}"></i>`).join('')}</span>`;
@@ -25,6 +26,7 @@ const NIVELES = { normal: 'Normal', dificil: 'Difícil' };
 let nivel = 'normal';
 try { nivel = NIVELES[localStorage.getItem('nivel')] ? localStorage.getItem('nivel') : 'normal'; } catch {}
 let p, viendo, elegida, aviso, contraIA, resultado, ultima, reloj;
+let torneo = null, cupos = 4;
 let sesion = null, canal = null; // partida entre dos celulares
 let amigo = null, enAmigos = false, ocupado = false, porBorrar = null, invita = null;
 // Número del rival cuando hay un solo jugador por pantalla (IA u otro celular); null si comparten celular.
@@ -36,7 +38,7 @@ function inicio() {
   clearTimeout(reloj);
   cerrar();
   cerrarInternet();
-  sesion = canal = null;
+  sesion = canal = torneo = null;
   enAmigos = ocupado = false;
   invitar(null);
   portada();
@@ -48,10 +50,10 @@ function portada() {
     <div class="centro menu">
       <img src="${dibujo('La Candileja')}" alt="">
       <h1>Candileja</h1>
-      <button class="principal" data-a="rapida">Partida rápida<small>Un solo jugador</small></button>
+      <button class="principal" data-a="rapida">Un solo jugador<small>Partida rápida y modos de juego</small></button>
       <button data-a="multijugador">Multijugador<small>Dos jugadores</small></button>
       <div class="pie"><button class="ajustes" data-a="mazo">🂠 Armar mazo</button><button class="ajustes" data-a="ajustes">⚙ Ajustes</button></div>
-      <small>Versión 14</small>
+      <small>Versión 15</small>
     </div>`;
 }
 
@@ -85,6 +87,47 @@ function elegirDificultad() {
     </div>`;
 }
 
+const boton = (a, texto, sub = '', clase = '') => `<button class="${clase}" data-a="${a}">${texto}${sub ? `<small>${sub}</small>` : ''}</button>`;
+const pantalla = (titulo, cuerpo, atras) => { app.innerHTML = `<div class="centro menu"><h2>${titulo}</h2>${cuerpo}${atras ? `<button class="ajustes" data-a="${atras}">← Volver</button>` : ''}</div>`; };
+
+function menuSolo() {
+  torneo = null;
+  pantalla('Un solo jugador', boton('rapidaIA', 'Partida rápida', 'Jugador vs IA', 'principal') + boton('modos', 'Modos de juego'), 'rapida');
+}
+
+function menuModos() {
+  torneo = null;
+  const pronto = t => `<button disabled>${t}<small>Pronto</small></button>`;
+  pantalla('Modos de juego', boton('torneo', 'Torneo', 'Eliminación directa') + ['Todos contra todos', 'Todos contra uno', 'Duelo en equipo'].map(pronto).join(''), 'solo');
+}
+
+function configTorneo() {
+  const fila = (a, lista, actual) => `<div class="nivel">${lista.map(([v, t]) => `<button class="${v === actual ? 'marcada' : ''}" data-a="${a}" data-v="${v}">${t}</button>`).join('')}</div>`;
+  pantalla('Torneo', `<p>Participantes</p>${fila('cupos', CUPOS.map(n => [n, n]), cupos)}
+    <p>Dificultad de tus rivales</p>${fila('nivelTorneo', Object.entries(NIVELES), nivel)}
+    ${boton('bandoTorneo', 'Continuar', '', 'principal')}`, 'modos');
+}
+
+function cuadro() {
+  clearTimeout(reloj);
+  const nombre = (c, x) => `<span class="${c.ganador === x ? 'pasa' : c.ganador ? 'cae' : ''}">${x.nombre} <small>${FACCIONES[x.faccion].nombre}</small></span>`;
+  const rondas = torneo.rondas.map(r => `<h3>${nombreRonda(r.length)}</h3>${r.map(c => `<div class="cruce">${nombre(c, c.a)}<em>vs</em>${nombre(c, c.b)}</div>`).join('')}`).join('');
+  const cruce = miCruce(torneo);
+  const fin = torneo.campeon ? `<h1>${torneo.campeon.tuyo ? '¡Campeón!' : 'Campeona: ' + torneo.campeon.nombre}</h1>` : '';
+  pantalla('Torneo', fin + rondas + (cruce ? boton('duelo', 'Jugar', `contra ${rivalDe(cruce).nombre}`, 'principal') : '') + boton('inicio', 'Salir del torneo', '', 'ajustes'));
+}
+
+function guardarBando(v) {
+  torneo = crearTorneo(cupos, v);
+  cuadro();
+}
+
+function duelo() {
+  const cruce = miCruce(torneo);
+  const yo = cruce.a.tuyo ? cruce.a : cruce.b;
+  nueva(`ia:${yo.faccion}`, rivalDe(cruce));
+}
+
 // Un cuadro con escudo por cada facción. Tocar solo la marca; se elige con "Listo".
 let prefijo = ''; // lo que va antes de la facción en el botón "Listo"
 function pantallaBandos(titulo, accion, atras, antes, marcada) {
@@ -115,22 +158,22 @@ function marcar(faccion) {
 // modo: 'ia' (partida rápida) o 'dos' (dos en un celular).
 function elegirBando(modo, marcada) {
   pantallaBandos(`<h2>${modo === 'ia' ? 'Elige tu facción' : 'Facción del jugador 1'}</h2>`, 'nueva',
-    `<button class="ajustes" data-a="${modo === 'ia' ? 'rapida' : 'multijugador'}">← Volver</button>`, `${modo}:`, marcada);
+    `<button class="ajustes" data-a="${modo === 'ia' ? 'solo' : 'multijugador'}">← Volver</button>`, `${modo}:`, marcada);
 }
 
-function nueva(v) {
+function nueva(v, oponente) {
   const [modo, faccion] = v.split(':');
   clearTimeout(reloj);
   contraIA = modo === 'ia';
   aviso = resultado = elegida = null;
   ultima = '';
-  const facciones = [faccion, faccion === 'mitos' ? 'fiesta' : 'mitos'];
+  const facciones = [faccion, oponente?.faccion ?? (faccion === 'mitos' ? 'fiesta' : 'mitos')];
   // La IA juega con el mazo completo; las personas, con el que armaron.
   const mazos = facciones.map((f, i) => (contraIA && i === IA ? {} : mazoGuardado(f)));
   p = crearPartida(facciones, Math.random, mazos);
   if (!contraIA) return relevo(0);
   p.jugadores[0].nombre = 'Tú';
-  p.jugadores[IA].nombre = 'La IA';
+  p.jugadores[IA].nombre = oponente?.nombre ?? 'La IA';
   cambiarIA(p, IA);
   viendo = 0;
   pintar();
@@ -347,7 +390,7 @@ function pintar() {
   }
   if (p.fase === 'fin') {
     app.innerHTML = `<div class="centro resultado final">${emblema(tonoDe(p.ganador))}<h1>${p.ganador === null ? 'Empate' : rival() !== null ? (p.ganador === rival() ? 'Gana ' + nombreRival() : '¡Ganaste!') : 'Gana ' + p.jugadores[p.ganador].nombre}</h1>
-      ${resumen()}${sesion ? '<button data-a="revancha">Jugar otra vez</button><button class="ajustes" data-a="inicio">Salir</button>' : '<button data-a="inicio">Jugar otra vez</button>'}</div>`;
+      ${resumen()}${torneo ? `<button data-a="seguirTorneo">${p.ganador === null ? 'Empate: repetir duelo' : 'Ver el cuadro'}</button>` : sesion ? '<button data-a="revancha">Jugar otra vez</button><button class="ajustes" data-a="inicio">Salir</button>' : '<button data-a="inicio">Jugar otra vez</button>'}</div>`;
     return;
   }
   const yo = p.jugadores[viendo];
@@ -439,10 +482,24 @@ app.addEventListener('click', e => {
   if (a === 'nivel') {
     nivel = v;
     try { localStorage.setItem('nivel', v); } catch {}
-    return elegirBando('ia');
+    return menuSolo();
   }
   if (a === 'portada') return portada();
   if (a === 'rapida') return elegirDificultad();
+  if (a === 'solo') return menuSolo();
+  if (a === 'rapidaIA') return elegirBando('ia');
+  if (a === 'modos') return menuModos();
+  if (a === 'torneo') return configTorneo();
+  if (a === 'cupos') { cupos = Number(v); return configTorneo(); }
+  if (a === 'nivelTorneo') { nivel = v; return configTorneo(); }
+  if (a === 'bandoTorneo') return pantallaBandos('<h2>Elige tu facción</h2>', 'crearTorneo', '<button class="ajustes" data-a="torneo">← Volver</button>', '');
+  if (a === 'crearTorneo') return guardarBando(v);
+  if (a === 'duelo') return duelo();
+  if (a === 'seguirTorneo') {
+    if (p.ganador === null) return duelo();
+    anotarDuelo(torneo, p.ganador !== IA);
+    return cuadro();
+  }
   if (a === 'local') return elegirBando('dos');
   if (a === 'multijugador') return menuMultijugador();
   if (a === 'online') return menuOnline();
@@ -452,7 +509,7 @@ app.addEventListener('click', e => {
   if (a === 'revancha') return elegirFaccion();
   if (a === 'marcar') return marcar(v);
   // Se eligió la facción por error: la partida aún no empieza, se vuelve a escoger.
-  if (a === 'volverBando') return elegirBando(contraIA ? 'ia' : 'dos', p.jugadores[viendo].faccion);
+  if (a === 'volverBando') return torneo ? cuadro() : elegirBando(contraIA ? 'ia' : 'dos', p.jugadores[viendo].faccion);
   if (a === 'otraFaccion') { sesion.retirar(); return elegirFaccion(v); }
   if (a === 'faccionRed') {
     app.innerHTML = `<div class="centro"><h2>Esperando a tu amigo…</h2><div class="par"><button class="ajustes" data-a="otraFaccion" data-v="${v}">← Volver</button><button class="ajustes" data-a="inicio">Salir</button></div></div>`;

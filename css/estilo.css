@@ -311,3 +311,9 @@ html:has(.juego), body:has(.juego) { overflow: hidden; overscroll-behavior: none
 .par button, .menu .par button { flex: 1; width: auto; min-height: 48px; }
 .horizontal .bandos button { min-height: 120px; }
 .horizontal .explica { min-height: 1.4em; max-width: 760px; }
+
+/* Cuadro del torneo */
+.cruce { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; width: min(100%, 360px); background: #0004; border-radius: 10px; padding: 8px; }
+.cruce span small { display: block; font-size: 11px; opacity: .7; }
+.cruce .pasa { color: #ffb347; font-weight: bold; }
+.cruce .cae { opacity: .45; }
