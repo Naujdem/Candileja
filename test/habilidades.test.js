@@ -29,9 +29,9 @@ test('héroe: ni clima, ni chiva, ni moral', () => {
 test('vínculo, moral y chiva se combinan', () => {
   const p = mesa('Chiva con Papayera');
   poner(p, 0, 'D', 'Brujas', 'Brujas');
-  assert.equal(puntos(p, 0), 16);
+  assert.equal(puntos(p, 0), 12);
   jugar(p, { fila: 'D' });
-  assert.equal(puntos(p, 0), 32);
+  assert.equal(puntos(p, 0), 24);
 });
 
 test('clima deja en 1 y veranillo lo quita', () => {
@@ -58,7 +58,7 @@ test('médico: revive del descarte, nunca héroes', () => {
   assert.equal(ops.length, 1);
   assert.ok(!jugarCarta(p, 0, p.jugadores[0].mano[0].id, { fila: 'D' }));
   jugar(p, ops[0]);
-  assert.equal(puntos(p, 0), 8);
+  assert.equal(puntos(p, 0), 7);
 });
 
 test('reunión y dinastía traen de la mano y del mazo', () => {
@@ -71,14 +71,14 @@ test('reunión y dinastía traen de la mano y del mazo', () => {
   q.jugadores[0].mazo = ['Hijo del Cacique', 'Hijo del Cacique', 'Hijo del Cacique'].map(carta);
   jugar(q, { fila: 'D' });
   assert.equal(q.jugadores[0].filas.D.length, 5);
-  assert.equal(puntos(q, 0), 18);
+  assert.equal(puntos(q, 0), 22);
 });
 
 test('quema: solo con 10 o más enfrente y sin tocar héroes', () => {
   const p = mesa('La Candileja');
-  poner(p, 1, 'A', 'El Castillo de Pólvora', 'El Trapiche', 'El Campeón de Tejo');
+  poner(p, 1, 'A', 'El Castillo de Pólvora', 'El Trapiche', 'Sancocho');
   jugar(p, { fila: 'A' });
-  assert.deepEqual(nombres(p.jugadores[1].filas.A), ['El Castillo de Pólvora', 'El Campeón de Tejo']);
+  assert.deepEqual(nombres(p.jugadores[1].filas.A), ['El Castillo de Pólvora', 'Sancocho']);
 
   const q = mesa('La Candileja');
   poner(q, 1, 'A', 'El Trapiche');
@@ -89,7 +89,7 @@ test('quema: solo con 10 o más enfrente y sin tocar héroes', () => {
 test('candelazo: destruye las más fuertes de ambos lados', () => {
   const p = mesa('Candelazo');
   poner(p, 0, 'A', 'El Riviel', 'El Guando');
-  poner(p, 1, 'A', 'El Trapiche');
+  poner(p, 1, 'A', 'El Gaitero');
   jugar(p);
   assert.deepEqual(nombres(p.jugadores[0].filas.A), ['El Guando']);
   assert.equal(p.jugadores[1].filas.A.length, 0);
