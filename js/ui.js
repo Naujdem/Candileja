@@ -86,7 +86,7 @@ function portada() {
       ${tarjeta('rapida', 'Un solo jugador', 'Partida rápida y modos de juego', 'persona', 'principal')}
       ${tarjeta('multijugador', 'Multijugador', 'Con otras personas', 'personas')}
       <div class="pie"><button class="ajustes" data-a="mazo">${dibujoMenu('cartas')} Armar mazo</button><button class="ajustes" data-a="ajustes">${dibujoMenu('ajustes')} Ajustes</button></div>
-      <small>Versión 32</small>
+      <small>Versión 33</small>
     </div>`;
 }
 
@@ -521,14 +521,14 @@ function turnoIA() {
   if (resultado || p.fase !== 'juego' || !leToca()) return;
   reloj = setTimeout(() => {
     if (enPausa()) return turnoIA();
-    const antes = p.historial.length, mesa = enTablero();
+    const antes = p.historial.length, cartasAntes = enTablero();
     const quien = p.turno;
     const jugada = p.modo ? jugarIAGrupo(p, quien, nivel === 'dificil') : nivel === 'dificil' ? jugarDificil(p, IA) : jugarIA(p, IA);
     if (!jugada) return;
     if (p.modo && quien !== viendo) mira = quien; // se muestra la mesa de quien acaba de jugar
     if (jugada.paso) sonar('pasar');
     else if (p.historial.length > antes) sonar('carta'); // la mesa ya se limpió; suena el fin de ronda
-    else sonarJugada(jugada.carta, mesa);
+    else sonarJugada(jugada.carta, cartasAntes);
     ultima = p.modo ? textoGrupo(quien, jugada) : textoRival(jugada.paso ? null : jugada.carta);
     mesa?.difundir(p, { a: 'ia', j: quien, antes, mesa: enTablero(), texto: ultima });
     despuesDeJugada(antes);
