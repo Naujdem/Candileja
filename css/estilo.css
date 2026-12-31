@@ -229,6 +229,19 @@ hr { width: 100%; height: 2px; border: 0; background: linear-gradient(90deg, tra
 .fx.menos { background: #a3271a; }
 @keyframes cambio { 0% { opacity: 0; transform: translateY(8px) scale(.6); } 25% { opacity: 1; transform: scale(1.25); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
 
+/* Cartas que traen otras: Médico, Reunión y Dinastía */
+.fx.medico, .fx.corona { display: flex; align-items: center; justify-content: center; font-size: 30px; line-height: 1; animation: sello 1s .15s ease-out; }
+.fx.medico { color: #eafff0; background: radial-gradient(circle, #3ddc7acc, transparent 70%); text-shadow: 0 0 10px #16a34a, 0 2px 3px #000; }
+.fx.corona { color: #ffe9a8; background: radial-gradient(circle, #a855f7cc, transparent 70%); text-shadow: 0 0 10px #ffb02e, 0 2px 3px #000; }
+@keyframes sello { 0% { opacity: 0; transform: scale(.3); } 30% { opacity: 1; transform: scale(1.15); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
+.mesa .carta.llamada { animation: llamada .45s cubic-bezier(.2, .9, .3, 1.3) backwards; }
+@keyframes llamada { from { opacity: 0; transform: translateX(-30px) rotate(-12deg) scale(.7); } }
+.mesa .carta.revive { animation: revive .6s ease-out backwards; }
+@keyframes revive { from { opacity: 0; transform: translateY(24px) scale(.8); filter: brightness(.2) grayscale(1); } 60% { opacity: 1; filter: brightness(1.6) saturate(.5); } }
+.fx.anillo-llamada { box-shadow: inset 0 0 12px 3px #ffb02e; border: 2px solid #ffd36b; animation: anillo .8s ease-out; }
+.fx.anillo-revive { box-shadow: inset 0 0 12px 3px #3ddc7a; border: 2px solid #9ff5bd; animation: anillo .8s ease-out; }
+@keyframes anillo { 20%, 60% { opacity: 1; } }
+
 /* Clima: helada (C), neblina (D) y aguacero (A) */
 .fila.clima { position: relative; overflow: hidden; }
 .fila.clima::after { content: ''; position: absolute; inset: 0 0 0 34px; pointer-events: none; }
