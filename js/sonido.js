@@ -15,6 +15,10 @@ export const SONIDOS = {
   victoria: [[0, .14, 523, 'triangle', .3], [.14, .14, 523, 'triangle', .3], [.28, .14, 659, 'triangle', .3], [.42, .18, 784, 'triangle', .3], [.62, .6, 1047, 'triangle', .3], [.62, .6, 659, 'sine', .2]],
   derrota: [[0, .3, 330, 'sawtooth', .1], [.32, .3, 294, 'sawtooth', .1], [.64, .8, 220, 'sawtooth', .1, 165]],
   empate: [[0, .16, 330, 'triangle', .25], [.2, .35, 330, 'triangle', .25]],
+  turno: [[0, .09, 988, 'sine', .2], [.1, .25, 1319, 'sine', .16]],
+  ronda: [[0, .18, 147, 'triangle', .4, 98], [.22, .18, 147, 'triangle', .4, 98], [.44, .3, 294, 'triangle', .25]],
+  robar: [[0, .08, 1000, 'ruido', .3, 3000], [.07, .09, 587, 'triangle', .16, 784]],
+  campeon: [[0, .12, 523, 'triangle', .3], [.13, .12, 659, 'triangle', .3], [.26, .12, 784, 'triangle', .3], [.39, .3, 1047, 'triangle', .3], [.72, .12, 784, 'triangle', .3], [.86, .8, 1047, 'triangle', .3], [.86, .8, 659, 'sine', .2], [.86, .8, 262, 'sine', .2]],
   // Menús y avisos: cortos y suaves para que no cansen.
   toque: [[0, .05, 620, 'sine', .14, 520]],
   atras: [[0, .07, 440, 'sine', .14, 300]],

@@ -1,4 +1,5 @@
 // Torneo a distancia: quien crea lleva el cuadro; cada persona juega su duelo en su celular.
+import { sonar } from './sonido.js';
 import { crearMesa } from './grupo-red.js';
 import { crearTorneo, anotarCruce, miCruce, nombreRonda, CUPOS } from './torneo.js';
 import { perfil } from './amigos.js';
@@ -30,7 +31,7 @@ function sala() {
 }
 
 function abrir() {
-  t = null; yo = 0; nombres = null; pendiente = null; intento = {};
+  t = null; yo = 0; nombres = null; pendiente = null; intento = {}; anunciado = false;
   m = crearMesa({
     codigo: `T${codigo}`, anfitrion: jefe, id: perfil().id, cupo: jefe ? cupo : 8,
     datos: () => ({ nombre: perfil().nombre, faccion }),
@@ -86,8 +87,13 @@ const mio = () => {
   return i < 0 ? null : { ronda: t.rondas.length - 1, i, c: cruces[i] };
 };
 
+let anunciado = false; // el final del torneo suena una sola vez
 export function cuadro() {
   viendo = 'cuadro';
+  if (t.campeon && !anunciado) {
+    anunciado = true;
+    sonar(t.campeon.puesto === yo ? 'campeon' : 'derrota');
+  }
   const nombre = (c, x) => `<span class="${c.ganador?.nombre === x.nombre ? 'pasa' : c.ganador ? 'cae' : ''}">${x.nombre} <small>${FACCIONES[x.faccion].nombre}</small></span>`;
   const rondas = t.rondas.map(r => `<h3>${nombreRonda(r.length)}</h3>${r.map(c => `<div class="cruce">${nombre(c, c.a)}<em>vs</em>${nombre(c, c.b)}</div>`).join('')}`).join('');
   const d = mio(), esperando = d && pendiente?.ronda === d.ronda;

@@ -22,6 +22,19 @@ import { iniciarVista, abrirAjustes, enPausa, mostrar } from './vista.js';
 
 const velas = n => `<span class="velas" role="img" aria-label="Vidas: ${n} de 2">${[0, 1].map(i => `<i class="${i < n ? '' : 'apagada'}"></i>`).join('')}</span>`;
 const vistas = new Set(); // cartas que ya se mostraron en la mesa: solo se animan las nuevas
+// Para avisar solo cuando algo cambia: cartas que ya tenía cada jugador y si ya era su turno.
+const manos = new Map();
+let eraMiTurno = false;
+function avisarCambios() {
+  const yo = p.jugadores[viendo], antes = manos.get(viendo);
+  if (antes && yo.mano.some(c => !antes.has(c.id))) sonar('robar', .45);
+  manos.set(viendo, new Set(yo.mano.map(c => c.id)));
+  // Con dos personas en un celular ya se avisa al pasarlo.
+  const esperaTurno = contraIA || sesion || mesa || (p.modo && personasEnJuego() === 1);
+  const miTurno = p.turno === viendo && !yo.paso;
+  if (esperaTurno && miTurno && !eraMiTurno) sonar('turno', .7);
+  eraMiTurno = miTurno;
+}
 const emblema = tono => `<div class="emblema ${tono}">${'<i></i>'.repeat(tono === 'gano' ? 10 : 0)}<img src="arte/candileja.svg" alt=""></div>`;
 // Cómo le fue a quien mira la pantalla.
 const tonoDe = ganador => (ganador === null ? 'empate' : (mesa ? ganador !== miLado() : p.modo ? ladoIA(ganador) : ganador === rival()) ? 'perdio' : 'gano');
@@ -86,7 +99,7 @@ function portada() {
       ${tarjeta('rapida', 'Un solo jugador', 'Partida rápida y modos de juego', 'persona', 'principal')}
       ${tarjeta('multijugador', 'Multijugador', 'Con otras personas', 'personas')}
       <div class="pie"><button class="ajustes" data-a="mazo">${dibujoMenu('cartas')} Armar mazo</button><button class="ajustes" data-a="ajustes">${dibujoMenu('ajustes')} Ajustes</button></div>
-      <small>Versión 33</small>
+      <small>Versión 34</small>
     </div>`;
 }
 
@@ -353,6 +366,7 @@ function cuadro() {
   const rondas = torneo.rondas.map(r => `<h3>${nombreRonda(r.length)}</h3>${r.map(c => `<div class="cruce">${nombre(c, c.a)}<em>vs</em>${nombre(c, c.b)}</div>`).join('')}`).join('');
   const cruce = miCruce(torneo), { campeon } = torneo;
   const fin = campeon ? `<h1>${campeon.nombre === 'Tú' ? '¡Campeón!' : 'Gana el torneo: ' + campeon.nombre}</h1>` : '';
+  if (campeon) sonar(campeon.humano ? 'campeon' : 'derrota');
   pantalla('Torneo', fin + rondas + (cruce ? boton('duelo', 'Jugar', `${cruce.a.nombre} contra ${cruce.b.nombre}`, 'principal') : '') + boton('inicio', 'Salir del torneo', '', 'ajustes'));
 }
 
@@ -690,6 +704,8 @@ function pintar() {
   const yo = p.jugadores[viendo];
   if (p.fase === 'cambio') {
     vistas.clear(); // partida nueva
+    manos.clear();
+    eraMiTurno = false;
     if ((sesion || mesa) && yo.listo) {
       app.innerHTML = '<div class="centro"><h2>Esperando a los demás…</h2></div>';
       return;
@@ -733,6 +749,7 @@ function pintar() {
     if (!vistas.has(el.dataset.c)) el.classList.add('nueva');
     vistas.add(el.dataset.c);
   }
+  avisarCambios();
   turnoIA();
 }
 
@@ -763,13 +780,14 @@ function despuesDeJugada(rondasAntes) {
 const SONIDO_BOTON = {
   ajustes: 'abrir', inicio: 'atras', cambiar: 'cambiar', borrar: 'quitar', marcar: 'elegir', lider: 'elegir',
   confirmar: 'listo', nueva: 'listo', faccionRed: 'listo', crearTorneo: 'listo', guardarGrupo: 'listo', duelo: 'listo', invitar: 'listo',
-  jugar: null, pasar: null, poder: null,
+  jugar: null, pasar: null, poder: null, seguir: 'ronda', seguirTorneo: null,
 };
 const DEL_MAZO = ['mazo', 'faccion', 'filtro', 'pestana', 'completo', 'lidermazo', 'quitar', 'poner']; // suenan en mazo.js
 function sonarBoton(b) {
   const { a, v } = b.dataset;
   if (DEL_MAZO.includes(a)) return;
   if (b.classList.contains('volver')) return sonar('atras');
+  if (a === 'listo' && aviso?.mensaje) return sonar('ronda'); // en un celular, la ronda empieza al ver las cartas
   if (a === 'elegir') return sonar(elegida === v ? 'soltar' : 'elegir');
   const s = a in SONIDO_BOTON ? SONIDO_BOTON[a] : 'toque';
   if (s) sonar(s);
