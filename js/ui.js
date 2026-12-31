@@ -583,7 +583,7 @@ function relevo(j, mensaje = '') {
 const imagen = c => dibujo(c.nombre) ? `<img src="${dibujo(c.nombre)}" alt="">` : '';
 
 const carta = (c, accion = '', fuerza = c.fuerza) => `
-  <button class="carta ${dibujo(c.nombre) ? 'con-arte' : ''} ${c.heroe ? 'heroe' : ''} ${c.efecto ? 'especial' : ''} ${elegida === c.id ? 'elegida' : ''}" data-c="${c.id}" ${accion ? `data-a="${accion}" data-v="${c.id}"` : ''}>
+  <button class="carta ${dibujo(c.nombre) ? 'con-arte' : ''} ${c.heroe ? 'heroe' : ''} ${c.efecto ? 'especial' : ''} ${elegida === c.id ? 'elegida' : ''}" data-c="${c.id}" data-h="${c.habilidad}" ${accion ? `data-a="${accion}" data-v="${c.id}"` : ''}>
     <b class="${fuerza > c.fuerza ? 'sube' : fuerza < c.fuerza ? 'baja' : ''}">${c.efecto ? '✦' : fuerza}</b>${sello(c.habilidad)}${imagen(c)}<span>${c.nombre}</span>
     <small>${c.efecto ? 'Especial' : iconos(c.filas) + (c.habilidad ? ' ' + c.habilidad : '')}</small>
   </button>`;
@@ -610,7 +610,7 @@ function fichaCarta(c, ahora) {
 const lado = (j, orden) => orden.map(f => {
   const jug = mesaDe(p, j);
   const clima = climasDe(p, j).includes(f);
-  return `<div class="fila ${clima ? `clima clima-${f}` : ''}" data-j="${j}" data-f="${f}">
+  return `<div class="fila ${clima ? `clima clima-${f}` : ''}" data-j="${j}" data-f="${f}" ${jug.dobles[f] ? 'data-doble' : ''}>
     <div class="marca">${icono(f)}<b>${puntosFila(p, j, f)}</b><small>${clima ? '☁' : ''}${jug.dobles[f] ? '×2' : ''}</small></div>
     <div class="mesa" aria-label="${NOMBRE_FILA[f]}">${jug.filas[f].map(c => carta(c, '', fuerzaDe(p, j, f, c))).join('')}</div></div>`;
 }).join('');

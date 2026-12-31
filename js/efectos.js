@@ -11,6 +11,10 @@ const marcadores = () => [
 ];
 const velas = () => [...app.querySelectorAll('.velas')].map(v => [`velas ${quien(v)}`, v]);
 const prendidas = v => v.querySelectorAll('i:not(.apagada)').length;
+const claveFila = f => `${f.dataset.j} ${f.dataset.f}`;
+const enMesa = raiz => [...raiz.querySelectorAll('.mesa .carta:not(.fantasma)')];
+const fuerza = c => Number(c.querySelector('b').textContent);
+const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function olvidar() { foto = null; anunciada = -1; eraTurno = false; } // se llama antes de empezar la partida
 
@@ -20,11 +24,48 @@ export function guardar() {
     ...puesto,
     puntos: new Map(marcadores().map(([k, b]) => [k, b?.textContent])),
     velas: new Map(velas().map(([k, v]) => [k, prendidas(v)])),
+    filas: new Set([...app.querySelectorAll('.fila')].map(claveFila)),
+    dobles: new Set([...app.querySelectorAll('.fila[data-doble]')].map(claveFila)),
+    fuerzas: new Map(enMesa(app).map(c => [c.dataset.c, fuerza(c)])),
     cartas: [...app.querySelectorAll('.fila .mesa .carta')].map(c => {
       const fila = c.closest('.fila');
       return { id: c.dataset.c, j: fila.dataset.j, f: fila.dataset.f, caja: c.getBoundingClientRect(), copia: c.cloneNode(true) };
     }),
   };
+}
+
+// Capa que se pone encima de una carta o una fila y se quita sola.
+function capa(donde, clase, texto = '') {
+  const el = Object.assign(document.createElement('i'), { className: `fx ${clase}`, textContent: texto });
+  el.setAttribute('aria-hidden', 'true');
+  donde.append(el);
+  setTimeout(() => el.remove(), 1200);
+}
+
+// Habilidades que cambian la fuerza de una fila: Moral, Cuerno, Vínculo y el doble de la Chiva o del líder.
+// También muestra cuánto sube o baja cada carta, venga de donde venga (clima, emboscada…).
+function habilidades() {
+  for (const fila of app.querySelectorAll('.fila')) {
+    const clave = claveFila(fila);
+    if (!foto.filas.has(clave)) continue; // otra mesa que antes no se veía
+    const cartas = enMesa(fila);
+    const nuevas = cartas.filter(c => !foto.fuerzas.has(c.dataset.c));
+    const llega = h => nuevas.filter(c => c.dataset.h === h);
+
+    for (const c of llega('Moral')) capa(c, 'moral');
+    if (llega('Cuerno').length || (fila.hasAttribute('data-doble') && !foto.dobles.has(clave))) capa(fila, 'doble', '×2');
+
+    const nombre = c => c.querySelector('span').textContent;
+    for (const n of new Set(llega('Vínculo').map(nombre))) {
+      const iguales = cartas.filter(c => nombre(c) === n);
+      if (iguales.length > 1) iguales.forEach(c => capa(c, 'vinculo'));
+    }
+
+    for (const c of cartas) {
+      const cambio = fuerza(c) - (foto.fuerzas.get(c.dataset.c) ?? fuerza(c));
+      if (cambio) capa(c, `cambio ${cambio > 0 ? 'mas' : 'menos'}`, cambio > 0 ? `+${cambio}` : `−${-cambio}`);
+    }
+  }
 }
 
 // Letrero al empezar: quién empieza. En la ronda 1 la vela se enciende; después se apaga.
@@ -81,8 +122,9 @@ export function animar(ronda, viendo, empieza) {
   for (const [k, v] of velas()) {
     [...v.children].slice(prendidas(v), foto.velas.get(k) ?? 0).forEach(i => i.classList.add('apagandose'));
   }
+  if (foto.ronda === ronda && !sinMovimiento()) habilidades();
   // Si cambió quien mira, las filas cambian de sitio y la copia saldría en otro lado.
-  if (foto.viendo === viendo && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (foto.viendo === viendo && !sinMovimiento()) {
     const barrida = foto.ronda !== ronda;
     for (const { id, j, f, caja, copia } of foto.cartas) {
       const fila = app.querySelector(`.fila[data-j="${j}"][data-f="${f}"]`);
