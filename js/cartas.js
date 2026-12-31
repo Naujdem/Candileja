@@ -37,6 +37,10 @@ const RESISTENCIA = [
   ['Vigía del Monte', 1, 2, 'C', 'Espía'], ['La Mensajera', 1, 4, 'D', 'Espía'], ['El Arriero', 1, 1, 'D', 'Espía'],
   ['Curandera del Palenque', 1, 1, 'D', 'Médico'], ['Boga del Magdalena', 1, 6, 'CD'], ['Macheteros', 1, 5, 'C'],
   ['Honderos', 1, 5, 'D'], ['Lanceros del Llano', 1, 8, 'C'], ['Catapulta de Guadua', 1, 7, 'A'], ['Derrumbe del Cerro', 1, 6, 'A'],
+  // Reserva
+  ['Flecheros Yariguíes', 1, 3, 'D', 'Emboscada', true], ['Guerrilla de los Almeyda', 1, 3, 'C', 'Emboscada', true],
+  ['Cacique Pipatón', 1, 7, 'D', '', true], ['Guerreros Panches', 1, 7, 'C', '', true], ['Cañón de Guadua', 1, 6, 'A', '', true],
+  ['Tamborero del Palenque', 1, 2, 'D', 'Moral', true], ['Mercedes Ábrego', 1, 4, 'CD', '', true],
 ];
 
 const NATURALEZA = [
@@ -85,6 +89,7 @@ Object.assign(LIDERES, {
 });
 LIDERES['La Bruja Mayor'] = { faccion: 'mitos', poder: 'romero', ayuda: 'Duplica tu fila de cuerpo a cuerpo en esta ronda.' };
 LIDERES['El Polvorero'] = { faccion: 'fiesta', poder: 'ceiba', ayuda: 'Duplica tu fila de asedio en esta ronda.' };
+LIDERES['Antonia Santos'] = { faccion: 'resistencia', poder: 'carnaval', ayuda: 'Duplica tu fila de distancia en esta ronda.' };
 export const lideresDe = faccion => Object.keys(LIDERES).filter(n => LIDERES[n].faccion === faccion);
 
 // Reunión por grupo: estas cartas se llaman entre sí aunque tengan distinto nombre.
@@ -99,6 +104,7 @@ export const AYUDA = {
   'Héroe': 'No la afecta ninguna carta ni habilidad.',
   'Aparición': 'Cuando sale de la mesa (quemada o al acabar la ronda), deja un Espanto de fuerza 6 en su fila.',
   'Ñapa': 'Si al jugarla vas perdiendo la ronda, robas 1 carta.',
+  'Emboscada': '+4 mientras la fila rival de enfrente tenga más cartas que la tuya.',
   'Espía': 'Va al lado rival y robas 2 cartas.',
   'Médico': 'Revive una unidad de tu descarte.',
   'Vínculo': 'Las iguales en la fila multiplican su fuerza.',

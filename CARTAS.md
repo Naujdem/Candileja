@@ -17,6 +17,7 @@ Filas: **C** cuerpo a cuerpo, **D** distancia, **A** asedio, **C/D** se elige al
 | Dinastía | El Cacique trae a todos sus hijos de la mano y del mazo |
 | Aparición | Cuando sale de la mesa (quemada o al acabar la ronda), deja un Espanto de fuerza 6 en su fila |
 | Ñapa | Si al jugarla vas perdiendo la ronda, robas 1 carta |
+| Emboscada | +4 mientras la fila rival de enfrente tenga más cartas que la tuya |
 | Quema | Si la fila rival igual a la suya suma 10 o más, destruye la unidad más fuerte de esa fila (todas si empatan; nunca un héroe) |
 
 ## Mitos y leyendas
@@ -103,7 +104,7 @@ No están en el mazo base: se agregan en **Armar mazo**. Aún sin dibujos.
 
 ## Resistencia
 
-Ventaja **Primer golpe:** decides quién empieza. Líderes: La Cacica Gaitana (quema el cuerpo a cuerpo rival si suma 10) y Pedro Romero (duplica tu fila C). Aún sin dibujos.
+Ventaja **Primer golpe:** decides quién empieza. Líderes: La Cacica Gaitana (quema el cuerpo a cuerpo rival si suma 10) y Pedro Romero (duplica tu fila C) y Antonia Santos (duplica tu fila D). Aún sin dibujos.
 
 | Carta | Copias | Fuerza | Fila | Habilidad |
 |---|---|---|---|---|
@@ -125,6 +126,20 @@ Ventaja **Primer golpe:** decides quién empieza. Líderes: La Cacica Gaitana (q
 | Lanceros del Llano | 1 | 8 | C |  |
 | Catapulta de Guadua | 1 | 7 | A |  |
 | Derrumbe del Cerro | 1 | 6 | A |  |
+
+### Reserva de Resistencia
+
+No están en el mazo base: se agregan en **Armar mazo**. Aún sin dibujos.
+
+| Carta | Copias | Fuerza | Fila | Habilidad |
+|---|---|---|---|---|
+| Flecheros Yariguíes | 1 | 3 | D | Emboscada |
+| Guerrilla de los Almeyda | 1 | 3 | C | Emboscada |
+| Cacique Pipatón | 1 | 7 | D | |
+| Guerreros Panches | 1 | 7 | C | |
+| Cañón de Guadua | 1 | 6 | A | |
+| Tamborero del Palenque | 1 | 2 | D | Moral |
+| Mercedes Ábrego | 1 | 4 | C/D | |
 
 ## Naturaleza
 
