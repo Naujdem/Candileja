@@ -176,7 +176,8 @@ const OTRAS = [
   ['mitos', 'El Silbón'], ['fiesta', 'El Cacique'], ['fiesta', 'El Gaitero'],
 ];
 
-export function final() {
+// 'carrera' es la facción si el tutorial se abrió desde el modo carrera.
+export function final(carrera) {
   globo?.remove(); foco?.remove();
   globo = foco = null;
   const fichas = OTRAS.map(([f, nombre]) => {
@@ -188,7 +189,7 @@ export function final() {
   return `<div class="centro tuto-final"><h1>¡Ya sabes jugar!</h1>
     <p>Te faltan estas cartas. Mantén presionada una para verla en grande.</p>
     <ul>${fichas}</ul>
-    <button data-a="rapida">Jugar contra la IA</button>
+    ${carrera ? `<button data-a="carreraVer" data-v="${carrera}">Seguir mi carrera</button>` : '<button data-a="rapida">Jugar contra la IA</button>'}
     <button class="ajustes" data-a="reglas">Ver todas las reglas</button>
     <button class="volver" data-a="portada">← Menú</button></div>`;
 }

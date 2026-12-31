@@ -1,6 +1,6 @@
 # Modo carrera: Las velas apagadas
 
-Plan para programarlo más adelante. Nada de esto está hecho todavía.
+Plan del modo carrera. El tutorial (opcional), los diálogos de jefes (`js/historia.js`) y los logros ya están hechos.
 
 ## Historia
 

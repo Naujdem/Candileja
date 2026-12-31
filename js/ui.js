@@ -10,6 +10,7 @@ import { sonar } from './sonido.js';
 import * as efectos from './efectos.js';
 import { REGLAS } from './reglas.js';
 import * as tutorial from './tutorial.js';
+import { JEFES, logrados, pantallaLogros, anotarSinRasguno } from './historia.js';
 import { conectar, cerrar, entregar } from './conexion.js';
 import { crearMesaWifi } from './grupo-wifi.js';
 import { crearSesion } from './red.js';
@@ -21,7 +22,7 @@ import { crearMesa } from './grupo-red.js';
 import { aplicarAccion } from './red.js';
 import { enTorneo, salirTorneo, menuTorneoRed, accionTorneo, terminarDuelo, volverDuelo, torneoEnCurso, refrescarTorneo, reenlazado } from './torneo-red.js';
 import { CUPOS, crearTorneo, anotarDuelo, miCruce, nombreRonda } from './torneo.js';
-import { dueloDe, territorioDe, mazoCarrera, cartasGanadas, progreso, ganarDuelo, menuCarrera, mapaCarrera, album, estampa, cartasDeJefes, premioTexto, exportar, importar, dueloLeyenda, marcoDe, marcoPuesto, ponerMarco, TERRITORIO } from './carrera.js';
+import { dueloDe, territorioDe, mazoCarrera, cartasGanadas, progreso, ganarDuelo, menuCarrera, mapaCarrera, album, estampa, cartasDeJefes, premioTexto, exportar, importar, dueloLeyenda, marcoDe, marcoPuesto, ponerMarco, TERRITORIO, FINAL } from './carrera.js';
 import { iniciarVista, abrirAjustes, enPausa, mostrar } from './vista.js';
 
 const velas = n => `<span class="velas" role="img" aria-label="Vidas: ${n} de 2">${[0, 1].map(i => `<i class="${i < n ? '' : 'apagada'}"></i>`).join('')}</span>`;
@@ -82,6 +83,7 @@ const nombreRival = () => (contraIA ? 'la IA' : 'tu amigo');
 const conArticulo = () => (contraIA ? 'La IA' : 'Tu amigo');
 
 function inicio() {
+  tutorialDe = charla = null;
   clearTimeout(reloj);
   cerrar();
   cerrarInternet();
@@ -159,6 +161,27 @@ const tarjeta = (a, texto, sub, dib, clase = '') => `<button class="tarjeta ${cl
 const pantalla = (titulo, cuerpo, atras) => { app.innerHTML = `<div class="centro menu"><h2>${titulo}</h2>${cuerpo}${atras ? `<button class="volver" data-a="${atras}">← Volver</button>` : ''}</div>`; };
 
 let carrera = null; // duelo de carrera en juego: { faccion, i, nivel }
+let tutorialDe = null; // facción cuya carrera abrió el tutorial
+let charla = null; // diálogo con un jefe: { lineas, k, faccion, seguir }
+
+const tutorialOfrecido = () => { try { return !!localStorage.getItem('tutorialCarrera'); } catch { return true; } };
+const marcarTutorial = () => { try { localStorage.setItem('tutorialCarrera', '1'); } catch {} };
+const ofrecerTutorial = f => pantalla('Antes de salir',
+  '<p>El país se quedó a oscuras y cada territorio guarda una vela. ¿Quieres practicar primero?</p>' +
+  `<button data-a="tutorialCarrera" data-v="${f}">Jugar el tutorial</button><button class="ajustes" data-a="omitirTutorial" data-v="${f}">Omitir</button>`, 'carrera');
+
+// Diálogo de un jefe, línea por línea; al terminar o saltarlo se llama 'seguir'.
+function conversar(faccion, i, momento, seguir) {
+  charla = { lineas: JEFES[i === FINAL ? 'final' : territorioDe(faccion, i)][momento], k: 0, faccion, seguir };
+  pintarCharla();
+}
+function pintarCharla() {
+  const { lineas, k, faccion } = charla, [quien, texto] = lineas[k];
+  const jefe = lineas.find(([q]) => q !== 'Tú')[0];
+  const retrato = jefe === 'Tu reflejo' ? lideresDe(faccion)[0] : jefe;
+  pantalla(quien, `<img src="${dibujo(retrato)}" alt="" style="width:min(50vw,200px);height:auto;border-radius:12px"><p>«${texto}»</p>
+    <button data-a="charlaSig">${k < lineas.length - 1 ? 'Siguiente' : 'Continuar'}</button><button class="ajustes" data-a="charlaFin">Saltar</button>`);
+}
 const verMapa = (f, leyenda) => { carrera = p = null; clearTimeout(reloj); pantalla(leyenda ? 'Modo Leyenda' : 'Modo carrera', mapaCarrera(f, leyenda), 'carrera'); };
 document.body.dataset.marco = marcoPuesto();
 function dueloCarrera(f, i, leyenda = false) {
@@ -817,7 +840,8 @@ function dibujarPartida() {
   }
   if (p.fase === 'fin' && tutorial.activo()) {
     tutorial.terminar();
-    app.innerHTML = tutorial.final();
+    if (tutorialDe) marcarTutorial();
+    app.innerHTML = tutorial.final(tutorialDe);
     return;
   }
   if (p.fase === 'fin') {
@@ -968,7 +992,7 @@ app.addEventListener('click', e => {
   }
   if (a === 'rapida') return elegirDificultad();
   if (a === 'solo') return menuSolo();
-  if (a === 'carrera') { carrera = null; return pantalla('Modo carrera', menuCarrera(), 'solo'); }
+  if (a === 'carrera') { tutorialDe = null; carrera = null; return pantalla('Modo carrera', menuCarrera(), 'solo'); }
   if (a === 'album') return pantalla('Álbum', album(v), 'carrera');
   if (a === 'estampa') {
     const [tab, nombre] = v.split('|');
@@ -977,7 +1001,16 @@ app.addEventListener('click', e => {
     if (volver) Object.assign(volver.dataset, { a: 'album', v: tab });
     return;
   }
-  if (a === 'carreraVer') { const [f, l] = v.split(':'); return verMapa(f, !!l); }
+  if (a === 'carreraVer') {
+    const [f, l] = v.split(':');
+    tutorialDe = null;
+    return !l && !progreso()[f] && !tutorialOfrecido() ? ofrecerTutorial(f) : verMapa(f, !!l);
+  }
+  if (a === 'omitirTutorial') { marcarTutorial(); return verMapa(v); }
+  if (a === 'tutorialCarrera') { empezarTutorial(); tutorialDe = v; return; }
+  if (a === 'logros') return pantalla('Logros', pantallaLogros(), 'carrera');
+  if (a === 'charlaSig' && charla && charla.k < charla.lineas.length - 1) { charla.k++; return pintarCharla(); }
+  if (a === 'charlaSig' || a === 'charlaFin') { const { seguir } = charla; charla = null; return seguir(); }
   if (a === 'marco') { ponerMarco(v); document.body.dataset.marco = v; return pantalla('Modo carrera', menuCarrera(), 'solo'); }
   if (a === 'copiarProgreso') {
     const aviso = app.querySelector('#avisoProgreso');
@@ -989,11 +1022,23 @@ app.addEventListener('click', e => {
     app.querySelector('#avisoProgreso').textContent = 'Progreso importado.';
     return;
   }
-  if (a === 'carreraDuelo') { const [f, i, l] = v.split(':'); return dueloCarrera(f, Number(i), !!l); }
+  if (a === 'carreraDuelo') {
+    const [f, i, l] = v.split(':'), jugar = () => dueloCarrera(f, Number(i), !!l);
+    return dueloDe(Number(i)).jefe ? conversar(f, Number(i), 'antes', jugar) : jugar();
+  }
   if (a === 'seguirCarrera') {
     if (p.ganador !== 0) return dueloCarrera(carrera.faccion, carrera.i, carrera.leyenda);
-    ganarDuelo(carrera.faccion, carrera.i, carrera.leyenda ? 'leyenda' : 'carrera');
-    return verMapa(carrera.faccion, carrera.leyenda);
+    const { faccion, i, leyenda } = carrera, antes = logrados(), jefe = dueloDe(i).jefe;
+    ganarDuelo(faccion, i, leyenda ? 'leyenda' : 'carrera');
+    if (jefe && p.jugadores[0].vidas === 2) anotarSinRasguno();
+    const nuevos = logrados().filter(n => !antes.includes(n));
+    const alMapa = () => {
+      verMapa(faccion, leyenda);
+      if (nuevos.length) app.querySelector('h2').insertAdjacentHTML('afterend', nuevos.map(n => `<p role="status">🏅 Logro: <b>${n}</b></p>`).join(''));
+    };
+    if (!jefe) return alMapa();
+    carrera = p = null;
+    return conversar(faccion, i, 'despues', alMapa);
   }
   if (a === 'rapidaIA') return elegirBando('ia');
   if (a === 'modos') { personas = 1; return menuModos(); }

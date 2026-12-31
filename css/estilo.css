@@ -632,3 +632,7 @@ body:has(.carta.volando) .tuto-globo { opacity: 0; }
 .tuto-final em { display: block; font: bold 15px var(--titulo); color: #ffd58f; }
 /* En horizontal va a un lado, para no tapar las cartas del centro de la mesa. */
 .horizontal .tuto-globo:not(.solo) { left: auto; right: 8px; width: 290px; font-size: 12px; }
+
+/* Logros */
+.logro { width: min(100%, 320px); text-align: left; padding: 8px 16px; box-sizing: border-box; }
+.logro small { display: block; }
