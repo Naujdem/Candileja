@@ -1,7 +1,7 @@
 // Animaciones de la partida: cartas que salen de la mesa, puntajes que saltan y velas que se apagan.
 // Se guarda cómo estaba el tablero antes de repintar y se compara con el nuevo.
 const app = document.getElementById('app');
-let foto = null, puesto = {}; // puesto: ronda y jugador del tablero que se ve
+let foto = null, anunciada = 0, puesto = {}; // puesto: ronda y jugador del tablero que se ve
 
 const quien = el => el.closest('.marcador')?.querySelector('.lider')?.getAttribute('aria-label')?.replace(', usado', '')
   ?? el.closest('.jugador')?.querySelector('.lider')?.getAttribute('aria-label') ?? '';
@@ -27,8 +27,18 @@ export function guardar() {
   };
 }
 
+// Letrero al empezar la ronda: una vela grande que se apaga.
+function anunciar(numero) {
+  const aviso = Object.assign(document.createElement('div'), { className: 'cartel-ronda', role: 'status' });
+  aviso.innerHTML = `<i aria-hidden="true"><b></b></i><h1>Ronda ${numero}</h1>`;
+  document.body.append(aviso);
+  setTimeout(() => aviso.remove(), 2200);
+}
+
 export function animar(ronda, viendo) {
   puesto = { ronda, viendo };
+  if (ronda > anunciada) anunciar(ronda + 1);
+  anunciada = ronda; // una partida nueva vuelve a 0
   if (!foto) return;
   for (const [k, b] of marcadores()) {
     if (b && foto.puntos.has(k) && foto.puntos.get(k) !== b.textContent) b.classList.add('salta');

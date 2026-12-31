@@ -100,7 +100,7 @@ function portada() {
       ${tarjeta('rapida', 'Un solo jugador', 'Partida rápida y modos de juego', 'persona', 'principal')}
       ${tarjeta('multijugador', 'Multijugador', 'Con otras personas', 'personas')}
       <div class="pie"><button class="ajustes" data-a="mazo">${dibujoMenu('cartas')} Armar mazo</button><button class="ajustes" data-a="ajustes">${dibujoMenu('ajustes')} Ajustes</button></div>
-      <small>Versión 34</small>
+      <small>Versión 35</small>
     </div>`;
 }
 
@@ -118,12 +118,21 @@ function menuOnline() {
   app.innerHTML = `
     <div class="centro menu">
       <h2>Online</h2>
-      ${tarjeta('red', 'Cerca', 'Sin internet (zona WiFi)', 'wifi')}
-      ${tarjeta('internet', 'Distancia', 'Con internet (código)', 'globo')}
-      ${tarjeta('gWifi', 'Cerca en grupo', '3 o 4 por zona WiFi', 'wifi')}
-      ${tarjeta('gMenu', 'Distancia en grupo', '3 o 4 con código', 'diana')}
-      ${tarjeta('trMenu', 'Torneo a distancia', '4 u 8 con código', 'copa')}
-      ${tarjeta('amigos', 'Amigos', 'Invitar a jugar', 'personas')}
+      <h3>Dos jugadores</h3>
+      <div class="grupo">
+        ${tarjeta('red', 'Cerca', 'Zona WiFi', 'wifi')}
+        ${tarjeta('internet', 'Distancia', 'Con código', 'globo')}
+      </div>
+      <h3>En grupo</h3>
+      <div class="grupo">
+        ${tarjeta('gWifi', 'Cerca', '3 o 4, zona WiFi', 'wifi')}
+        ${tarjeta('gMenu', 'Distancia', '3 o 4, con código', 'diana')}
+      </div>
+      <h3>Torneo y amigos</h3>
+      <div class="grupo">
+        ${tarjeta('trMenu', 'Torneo', '4 u 8 con código', 'copa')}
+        ${tarjeta('amigos', 'Amigos', 'Invitar a jugar', 'personas')}
+      </div>
       <button class="volver" data-a="multijugador">← Volver</button>
     </div>`;
 }
@@ -1061,7 +1070,7 @@ iniciarLobby({
   alInvitar({ de, codigo }) {
     if (ocupado || invita) return;
     invita = Object.assign(document.createElement('div'), { className: 'invitacion' });
-    const si = Object.assign(document.createElement('button'), { textContent: 'Aceptar' });
+    const si = Object.assign(document.createElement('button'), { textContent: 'Aceptar', className: 'principal' });
     const no = Object.assign(document.createElement('button'), { textContent: 'Ahora no' });
     si.onclick = () => enRed(o => jugarCon(o, codigo, false));
     no.onclick = () => { invita.hidden = true; setTimeout(quitarInvitacion, 30000); };
