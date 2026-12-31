@@ -789,6 +789,7 @@ function pintar() {
   const propio = p.turno === viendo && (contraIA || sesion || mesa || (p.modo && personasEnJuego() === 1));
   efectos.animar(p.historial.length, viendo, propio ? 'Empiezas tú' : `Empieza ${!p.modo && (contraIA || sesion) ? nombreRival() : p.jugadores[p.turno].nombre}`, p.marca);
   efectos.avisos(p);
+  efectos.cartaRival(p, viendo, dibujo);
   efectos.avisarTurno(!!(contraIA || sesion || mesa || (p.modo && personasEnJuego() === 1)) && p.turno === viendo && !yo.paso);
   efectos.repartir(viendo);
   avisarCambios();

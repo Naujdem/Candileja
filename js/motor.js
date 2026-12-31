@@ -298,6 +298,7 @@ export function aplicar(p, j, id, jugada) {
   const jug = p.jugadores[j];
   const [c] = jug.mano.splice(jug.mano.findIndex(x => x.id === id), 1);
   p.marca = null; // aviso para las animaciones: Ñapa que robó o carta que recogió la Máscara
+  p.ultima = { j, id: c.id, nombre: c.nombre, fuerza: c.efecto ? '✦' : c.fuerza };
   if (!c.efecto) return colocar(p, j, c, jugada.fila, jugada);
   const l = ladoDe(p, j);
   if (CLIMAS[c.efecto]) ponerClima(p, CLIMAS[c.efecto], jugada.rival);

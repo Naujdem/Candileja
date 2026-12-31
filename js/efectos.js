@@ -16,8 +16,8 @@ const enMesa = raiz => [...raiz.querySelectorAll('.mesa .carta:not(.fantasma)')]
 const fuerza = c => Number(c.querySelector('b').textContent);
 const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-let fogueado = null, pasados = null; // lo que ya se anunció
-export function olvidar() { fogueado = pasados = null; foto = null; anunciada = -1; eraTurno = false; } // se llama antes de empezar la partida
+let mostrada = null, fogueado = null, pasados = null; // lo que ya se anunció
+export function olvidar() { mostrada = fogueado = pasados = null; foto = null; anunciada = -1; eraTurno = false; } // se llama antes de empezar la partida
 
 export function guardar() {
   if (!app.querySelector('.juego')) return; // en otra pantalla se conserva la última foto
@@ -152,6 +152,24 @@ export function avisos(p) {
   document.querySelector('.cartel-paso')?.remove();
   document.body.append(aviso);
   setTimeout(() => aviso.remove(), 1500);
+}
+
+// La carta que acaba de jugar el rival, en grande por un momento. No tapa los toques.
+export function cartaRival(p, viendo, dibujo) {
+  const u = p.ultima;
+  if (!u || u.id === mostrada) return;
+  mostrada = u.id;
+  if (u.j === viendo) return;
+  const aviso = Object.assign(document.createElement('div'), { className: 'carta-rival', role: 'status' });
+  const src = dibujo(u.nombre);
+  aviso.innerHTML = `<p></p>${src ? '<img alt="">' : ''}<b></b><span></span>`;
+  if (src) aviso.querySelector('img').src = src;
+  aviso.querySelector('p').textContent = `Jugó ${p.jugadores[u.j].nombre}`;
+  aviso.querySelector('b').textContent = u.fuerza;
+  aviso.querySelector('span').textContent = u.nombre;
+  document.querySelector('.carta-rival')?.remove();
+  document.body.append(aviso);
+  setTimeout(() => aviso.remove(), 1600);
 }
 
 // Letrero al empezar: quién empieza. En la ronda 1 la vela se enciende; después se apaga.
