@@ -16,6 +16,7 @@ Filas: **C** cuerpo a cuerpo, **D** distancia, **A** asedio, **C/D** se elige al
 | Reunión | Trae todas sus copias de la mano y del mazo |
 | Dinastía | El Cacique trae a todos sus hijos de la mano y del mazo |
 | Aparición | Cuando sale de la mesa (quemada o al acabar la ronda), deja un Espanto de fuerza 6 en su fila |
+| Ñapa | Si al jugarla vas perdiendo la ronda, robas 1 carta |
 | Quema | Si la fila rival igual a la suya suma 10 o más, destruye la unidad más fuerte de esa fila (todas si empatan; nunca un héroe) |
 
 ## Mitos y leyendas
@@ -85,6 +86,20 @@ Ventaja **Remate de fiesta:** al ganar una ronda robas 1 carta.
 | Marimba de Chonta, Cununos | 1 c/u | 4 | D | Reunión (grupo Pacífico) |
 | Las Gaitas | 1 | 2 | D | Moral |
 | Achiras | 2 | 2 | C | Vínculo |
+
+### Reserva de Fiesta
+
+No están en el mazo base: se agregan en **Armar mazo**. Aún sin dibujos.
+
+| Carta | Copias | Fuerza | Fila | Habilidad |
+|---|---|---|---|---|
+| El Tendero | 1 | 2 | C | Ñapa |
+| El Raspadero | 1 | 1 | D | Ñapa |
+| La Lechona | 1 | 7 | A | |
+| La Bandeja Paisa | 1 | 7 | C | |
+| La Vaca Loca | 1 | 6 | C | |
+| La Cumbiambera | 1 | 2 | D | Moral |
+| El Garabato | 1 | 4 | C/D | |
 
 ## Resistencia
 
@@ -184,6 +199,7 @@ Ventaja **Memoria:** ganas las rondas empatadas. Líderes: El Cronista (mira 3 c
 | La Reina del Carnaval | Fiesta | Duplica tu fila D |
 | El Culebrero | Fiesta | Mira 3 cartas al azar de la mano rival |
 | La Bruja Mayor | Mitos | Duplica tu fila C |
+| El Polvorero | Fiesta | Duplica tu fila A |
 
 Cada jugador elige uno de los líderes de su facción antes de empezar. Usarlo gasta el turno, no una carta. El Diablo solo trae Helada, Neblina o Aguacero; la Abuela no recupera héroes.
 
