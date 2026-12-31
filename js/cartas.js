@@ -151,7 +151,7 @@ export const catalogo = faccion => [
 
 // Armar mazo. Solo se guardan las copias quitadas: { nombre: cuántas }.
 // Sin dato guardado, las de reserva están fuera y las demás dentro.
-export const MIN_UNIDADES = 18;
+export const MIN_UNIDADES = 22;
 export const copiasEnMazo = (carta, quitadas) => Math.max(0, carta.copias - (quitadas[carta.nombre] ?? (carta.reserva ? carta.copias : 0)));
 
 export function contarMazo(faccion, quitadas = {}) {
