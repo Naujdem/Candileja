@@ -580,3 +580,10 @@ details.regla { flex: 0 0 auto; width: min(100%, 360px); padding: 0 12px; text-a
 @keyframes surge { from { opacity: 0; transform: translateY(28px) scaleY(.4); filter: blur(4px) brightness(2); } }
 .fantasma.enmascarada { animation: enmascarar .75s ease-in forwards; }
 @keyframes enmascarar { 40% { transform: rotateY(90deg) scale(1.15); filter: hue-rotate(90deg) brightness(1.5); } to { opacity: 0; transform: rotateY(360deg) translateY(60px) scale(.6); } }
+
+/* Candelazo, llegada del clima y aviso de paso */
+.candelazo-luz { position: fixed; inset: 0; z-index: 24; pointer-events: none; opacity: 0; background: radial-gradient(circle, #fff6b0, #ff7a1fcc 45%, #7a1a0a99); animation: fogonazo .8s ease-out; }
+.fx.llega-clima { background: #ffffffb3; animation: llega-clima 1s ease-out; }
+@keyframes llega-clima { 0% { opacity: 0; clip-path: inset(0 100% 0 0); } 40% { opacity: 1; clip-path: inset(0); } 100% { opacity: 0; } }
+.cartel-paso { position: fixed; top: 28%; left: 50%; z-index: 23; translate: -50% -50%; padding: 8px 20px; white-space: nowrap; font: bold 20px var(--titulo); color: #f3e9d8; background: #1b1410f2; border: 1px solid var(--borde); border-radius: 12px; pointer-events: none; animation: turno 1.5s forwards; }
+@media (prefers-reduced-motion: reduce) { .cartel-paso { animation: none; } }
