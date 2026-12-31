@@ -3,11 +3,11 @@
 // Las de reserva empiezan fuera del mazo y se agregan en "Armar mazo".
 const MITOS = [
   ['El Mohán', 1, 10, 'C', 'Héroe'], ['La Madremonte', 1, 10, 'D', 'Héroe'], ['La Patasola', 1, 10, 'C', 'Héroe'],
-  ['La Llorona', 1, 4, 'D', 'Espía'], ['El Sombrerón', 1, 2, 'C', 'Espía'], ['El Silbón', 1, 8, 'D', 'Quema'],
+  ['La Llorona', 1, 4, 'D', 'Espía'], ['El Sombrerón', 1, 2, 'C', 'Espía'], ['El Silbón', 1, 7, 'D', 'Quema'],
   ['La Madre de Agua', 1, 3, 'D', 'Médico'], ['La Candileja', 1, 6, 'A', 'Quema'],
-  ['Brujas', 3, 4, 'D', 'Vínculo'], ['Duendes', 3, 2, 'C', 'Reunión'], ['Perro Negro', 2, 4, 'C', 'Vínculo'],
-  ['El Hojarasquín', 1, 2, 'C', 'Moral'], ['El Guando', 1, 6, 'A'], ['La Tunda', 1, 5, 'C', 'Espía'], ['La Muelona', 1, 5, 'C'],
-  ['La Mula de Tres Patas', 1, 5, 'A'], ['El Cura sin Cabeza', 1, 5, 'D'], ['El Riviel', 1, 8, 'A'], ['El Poira', 1, 4, 'CD'],
+  ['Brujas', 3, 3, 'D', 'Vínculo'], ['Duendes', 3, 2, 'C', 'Reunión'], ['Perro Negro', 2, 4, 'C', 'Vínculo'],
+  ['El Hojarasquín', 1, 2, 'C', 'Moral'], ['El Guando', 1, 5, 'A'], ['La Tunda', 1, 5, 'C', 'Espía'], ['La Muelona', 1, 4, 'C'],
+  ['La Mula de Tres Patas', 1, 5, 'A'], ['El Cura sin Cabeza', 1, 5, 'D'], ['El Riviel', 1, 6, 'A'], ['El Poira', 1, 4, 'CD'],
   // Reserva
   ['El Ánima Sola', 1, 3, 'D', 'Aparición', true], ['El Gritón', 1, 2, 'C', 'Aparición', true],
   ['La Mojana', 1, 7, 'D', '', true], ['El Bracamonte', 1, 7, 'C', '', true], ['La Mancarita', 1, 6, 'C', '', true],
@@ -16,10 +16,10 @@ const MITOS = [
 
 const FIESTA = [
   ['Reina del Bambuco', 1, 10, 'D', 'Héroe'], ['El Congo Grande', 1, 10, 'C', 'Héroe'], ['El Castillo de Pólvora', 1, 10, 'A', 'Héroe'],
-  ['El Cacique', 1, 6, 'D', 'Dinastía'], ['Hijo del Cacique', 4, 3, 'D'], ['Sancocho', 1, 5, 'A', 'Médico'],
+  ['El Cacique', 1, 6, 'D', 'Dinastía'], ['Hijo del Cacique', 4, 4, 'D'], ['Sancocho', 1, 5, 'A', 'Médico'],
   ['La Tambora', 1, 3, 'D', 'Moral'], ['Arepas', 3, 3, 'C', 'Vínculo'], ['Hormigas Culonas', 3, 2, 'C', 'Reunión'],
   ['El Tintero', 1, 1, 'C', 'Espía'], ['La Chismosa', 1, 4, 'D', 'Espía'], ['El Colado', 1, 2, 'C', 'Espía'],
-  ['La Marimonda', 1, 3, 'CD', 'Médico'], ['El Gaitero', 1, 6, 'D', 'Moral'], ['El Campeón de Tejo', 1, 7, 'A'], ['El Trapiche', 1, 8, 'A'],
+  ['La Marimonda', 1, 4, 'CD', 'Médico'], ['El Gaitero', 1, 6, 'D', 'Moral'], ['El Campeón de Tejo', 1, 8, 'A'], ['El Trapiche', 1, 8, 'A'],
   ['Ají Bravo', 1, 3, 'C', 'Quema'],
   ['Acordeón', 1, 4, 'D', 'Reunión'], ['Caja Vallenata', 1, 4, 'D', 'Reunión'], ['Guacharaca', 1, 4, 'D', 'Reunión'],
   ['Marimba de Chonta', 1, 4, 'D', 'Reunión'], ['Cununos', 1, 4, 'D', 'Reunión'],
@@ -35,8 +35,8 @@ const RESISTENCIA = [
   ['Cimarrones del Palenque', 3, 3, 'CD', 'Reunión'], ['Comuneros', 3, 4, 'C', 'Vínculo'], ['Guerreros Pijaos', 3, 5, 'CD'],
   ['José Antonio Galán', 1, 6, 'C', 'Moral'], ['Manuela Beltrán', 1, 5, 'D', 'Quema'],
   ['Vigía del Monte', 1, 2, 'C', 'Espía'], ['La Mensajera', 1, 4, 'D', 'Espía'], ['El Arriero', 1, 1, 'D', 'Espía'],
-  ['Curandera del Palenque', 1, 1, 'D', 'Médico'], ['Boga del Magdalena', 1, 6, 'CD'], ['Macheteros', 1, 5, 'C'],
-  ['Honderos', 1, 5, 'D'], ['Lanceros del Llano', 1, 8, 'C'], ['Catapulta de Guadua', 1, 7, 'A'], ['Derrumbe del Cerro', 1, 6, 'A'],
+  ['Curandera del Palenque', 1, 1, 'D', 'Médico'], ['Boga del Magdalena', 1, 7, 'CD'], ['Macheteros', 1, 6, 'C'],
+  ['Honderos', 1, 6, 'D'], ['Lanceros del Llano', 1, 8, 'C'], ['Catapulta de Guadua', 1, 8, 'A'], ['Derrumbe del Cerro', 1, 6, 'A'],
   // Reserva
   ['Flecheros Yariguíes', 1, 3, 'D', 'Emboscada', true], ['Guerrilla de los Almeyda', 1, 3, 'C', 'Emboscada', true],
   ['Cacique Pipatón', 1, 7, 'D', '', true], ['Guerreros Panches', 1, 7, 'C', '', true], ['Cañón de Guadua', 1, 6, 'A', '', true],
@@ -45,10 +45,10 @@ const RESISTENCIA = [
 
 const NATURALEZA = [
   ['El Jaguar', 1, 10, 'C', 'Héroe'], ['El Cóndor de los Andes', 1, 10, 'A', 'Héroe'], ['La Anaconda', 1, 10, 'D', 'Héroe'],
-  ['Chigüiros', 3, 3, 'C', 'Reunión'], ['Guacamayas', 3, 3, 'D', 'Vínculo'], ['Titíes', 3, 2, 'CD'],
-  ['Oso de Anteojos', 1, 5, 'C'], ['Rana Dorada', 1, 2, 'C'], ['Frailejón', 1, 1, 'A', 'Médico'],
+  ['Chigüiros', 3, 3, 'C', 'Reunión'], ['Guacamayas', 3, 3, 'D', 'Vínculo'], ['Titíes', 3, 3, 'CD'],
+  ['Oso de Anteojos', 1, 5, 'C'], ['Rana Dorada', 1, 4, 'C'], ['Frailejón', 1, 1, 'A', 'Médico'],
   ['El Colibrí', 1, 1, 'D', 'Espía'], ['La Zarigüeya', 1, 2, 'C', 'Espía'], ['El Búho Currucutú', 1, 4, 'D', 'Espía'],
-  ['El Caimán Llanero', 1, 8, 'C'], ['La Danta', 1, 6, 'C'], ['El Delfín Rosado', 1, 5, 'CD'],
+  ['El Caimán Llanero', 1, 8, 'C'], ['La Danta', 1, 7, 'CA'], ['El Delfín Rosado', 1, 5, 'CA'],
   ['El Puma', 1, 6, 'CD'], ['La Palma de Cera', 1, 7, 'A'], ['El Volcán Galeras', 1, 8, 'A'],
   // Reserva
   ['Venado de Páramo', 1, 3, 'C', 'Aclimatada', true], ['Lagartija Paramuna', 1, 3, 'D', 'Aclimatada', true],
@@ -79,7 +79,7 @@ const ESPECIALES = [
 // Cada facción tiene dos líderes; se elige uno antes de empezar y se usa una vez por partida.
 export const LIDERES = {
   'El Diablo': { faccion: 'mitos', poder: 'diablo', ayuda: 'Juega un clima desde tu mazo.' },
-  'La Abuela Cuentera': { faccion: 'mitos', poder: 'abuela', ayuda: 'Recupera a la mano una carta de tu descarte (no héroes).' },
+  'La Abuela Cuentera': { faccion: 'mitos', poder: 'abuela', ayuda: 'Recupera a la mano una carta de tu descarte (no héroes ni espías).' },
   'La Reina del Carnaval': { faccion: 'fiesta', poder: 'carnaval', ayuda: 'Duplica tu fila de distancia en esta ronda.' },
   'El Culebrero': { faccion: 'fiesta', poder: 'culebrero', ayuda: 'Mira 3 cartas al azar de la mano rival.' },
 };
@@ -88,7 +88,7 @@ Object.assign(LIDERES, {
   'Pedro Romero': { faccion: 'resistencia', poder: 'romero', ayuda: 'Duplica tu fila de cuerpo a cuerpo en esta ronda.' },
 });
 Object.assign(LIDERES, {
-  'La Guardabosques': { faccion: 'naturaleza', poder: 'abuela', ayuda: 'Recupera a la mano una carta de tu descarte (no héroes).' },
+  'La Guardabosques': { faccion: 'naturaleza', poder: 'abuela', ayuda: 'Recupera a la mano una carta de tu descarte (no héroes ni espías).' },
   'La Gran Ceiba': { faccion: 'naturaleza', poder: 'ceiba', ayuda: 'Duplica tu fila de asedio en esta ronda.' },
 });
 Object.assign(LIDERES, {

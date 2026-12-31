@@ -186,7 +186,7 @@ export function opcionesLider(p, j) {
     if (uno) return aQuien(p, j).filter(falta).map(rival => ({ carta: c.id, rival }));
     return falta() ? [{ carta: c.id }] : [];
   });
-  if (poder === 'abuela') return jug.descarte.filter(c => !esHeroe(c)).map(c => ({ carta: c.id }));
+  if (poder === 'abuela') return jug.descarte.filter(c => !esHeroe(c) && c.habilidad !== 'Espía').map(c => ({ carta: c.id }));
   if (poder === 'carnaval') return mesa.dobles.D ? [] : [{}];
   if (poder === 'gaitana') {
     const sirve = x => puntosFila(p, x, 'C') >= 10 && mesaDe(p, x).filas.C.some(comun);
