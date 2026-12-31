@@ -46,6 +46,6 @@ test('una ruta completa junta todas las cartas de la facción', () => {
   }
 });
 
-test('todas las estampitas de Mitos tienen texto', () => {
-  assert.deepEqual(paginaAlbum('mitos').map(c => c.nombre).filter(n => !TEXTOS[n]), []);
+test('todas las estampitas de Mitos y Fiesta tienen texto', () => {
+  assert.deepEqual(['mitos', 'fiesta'].flatMap(f => paginaAlbum(f)).map(c => c.nombre).filter(n => !TEXTOS[n]), []);
 });

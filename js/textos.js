@@ -1,5 +1,5 @@
 // Textos de las estampitas: nombre: [etiqueta, quién o qué es, por qué importa].
-const M = 'Mito';
+const M = 'Mito', T = 'Tradición', C = 'Comida';
 export const TEXTOS = {
   'El Mohán': [M, 'Ser de los ríos, peludo y de ojos brillantes, que enreda atarrayas y persigue lavanderas. En el Tolima también lo llaman Poira.', 'Es el gran personaje de las historias de pescadores del Magdalena.'],
   'La Madremonte': [M, 'Mujer cubierta de hojas y musgo que cuida la selva y desorienta a quien la daña.', 'Enseña que el monte se respeta.'],
@@ -27,4 +27,36 @@ export const TEXTOS = {
   'La Mancarita': [M, 'Ser femenino y salvaje de los montes de Santander que atrae con sus lamentos.', 'Es un espanto muy propio de la tradición santandereana.'],
   'La Viudita': [M, 'Dama de luto que seduce a los borrachos y al final muestra una calavera.', 'Otro escarmiento para los trasnochadores.'],
   'El Tunjo de Oro': [M, 'Muñeco o niño de oro que aparece llorando y promete riqueza a quien sepa tratarlo.', 'Recuerda los tunjos, las ofrendas de oro de los muiscas.'],
+  // Fiesta y cocina
+  'Reina del Bambuco': [T, 'La ganadora del reinado que se celebra en Neiva durante el Festival del Bambuco, en San Pedro.', 'Baila el sanjuanero huilense, orgullo de la región.'],
+  'El Congo Grande': [T, 'El Congo es un danzante del Carnaval de Barranquilla, con un gran turbante adornado con flores y cintas.', 'La danza del Congo es de las más antiguas del carnaval.'],
+  'El Castillo de Pólvora': [T, 'Armazón alta llena de fuegos artificiales que se enciende por etapas en las fiestas.', 'Es el cierre esperado de muchas fiestas patronales.'],
+  'El Cacique': [T, 'El que manda en la parranda. En el vallenato, «El Cacique de La Junta» fue el apodo de Diomedes Díaz.', 'Muestra cómo un cantante puede volverse leyenda popular.'],
+  'Hijo del Cacique': [T, 'Los herederos y seguidores que llegan detrás del Cacique.', 'La música de parranda se aprende y se hereda en familia.'],
+  'Sancocho': [C, 'Sopa espesa de carne, gallina o pescado con plátano, yuca y mazorca.', 'Es la excusa perfecta para reunir a todos: el paseo de olla.'],
+  'La Tambora': [T, 'Tambor de dos parches que se toca con baquetas. También nombra un baile cantado del río Magdalena.', 'Marca el pulso de muchas músicas colombianas.'],
+  'Arepas': [C, 'Tortas de maíz asadas o fritas, distintas en cada región.', 'El maíz acompaña las mesas desde antes de la Conquista.'],
+  'Hormigas Culonas': [C, 'Hormigas reinas tostadas, un bocado típico de Santander.', 'Es una herencia indígena que sigue viva.'],
+  'El Tintero': [T, 'Vendedor ambulante de tinto, con sus termos por calles y plazas.', 'Se entera de todo mientras reparte café.'],
+  'La Chismosa': [T, 'La vecina que sabe la vida de todo el barrio.', 'En los pueblos, la noticia suele llegar primero por ella.'],
+  'El Colado': [T, 'El que llega a la fiesta sin invitación.', 'No hay parranda que no tenga uno.'],
+  'La Marimonda': [T, 'Disfraz barranquillero de nariz larga, orejas grandes y chaleco, que baila burlándose.', 'Nació como sátira popular y es un símbolo del carnaval.'],
+  'El Gaitero': [T, 'Músico de la gaita, una flauta larga de origen indígena de la costa Caribe.', 'Los gaiteros de San Jacinto la hicieron conocer en el mundo.'],
+  'El Campeón de Tejo': [T, 'El mejor lanzando el tejo para hacer estallar las mechas de pólvora.', 'El tejo es el deporte nacional de Colombia.'],
+  'El Trapiche': [C, 'Molino que exprime la caña para sacar el guarapo y hacer panela.', 'De sus moliendas viven muchas familias campesinas.'],
+  'Ají Bravo': [C, 'Salsa picante casera de ají, cilantro y cebolla.', 'Le da carácter a empanadas y sopas.'],
+  'Acordeón': [T, 'Instrumento de fuelle llegado de Europa.', 'Es la voz principal del vallenato.'],
+  'Caja Vallenata': [T, 'Tambor pequeño de un parche que se toca con las manos.', 'Representa el aporte africano en el trío vallenato.'],
+  'Guacharaca': [T, 'Caña o madera acanalada que se raspa con un peine de alambre.', 'Completa el trío vallenato y recuerda el aporte indígena.'],
+  'Marimba de Chonta': [T, 'Marimba hecha con madera de palma de chonta, del Pacífico sur.', 'Su música y sus cantos son Patrimonio de la Humanidad.'],
+  'Cununos': [T, 'Tambores cónicos del Pacífico que se tocan con las manos.', 'Acompañan el currulao junto a la marimba.'],
+  'Las Gaitas': [T, 'Pareja de flautas, hembra y macho, que dialogan al sonar.', 'Son el alma de la cumbia más tradicional.'],
+  'Achiras': [C, 'Bizcochos crocantes hechos con almidón de achira y cuajada.', 'Son un sello del Huila.'],
+  'El Tendero': [T, 'El dueño de la tienda del barrio, que fía y aconseja.', 'La tienda es punto de encuentro, y él siempre da la ñapa.'],
+  'El Raspadero': [C, 'Vendedor de raspado: hielo rallado con jarabes de colores.', 'Es el alivio de las tardes calurosas.'],
+  'La Lechona': [C, 'Cerdo relleno de arveja y carne, asado por horas.', 'Es el plato festivo del Tolima.'],
+  'La Bandeja Paisa': [C, 'Plato abundante de fríjoles, arroz, chicharrón, huevo, aguacate y más.', 'Es la carta de presentación de la cocina antioqueña.'],
+  'La Vaca Loca': [T, 'Armazón con cabeza de vaca y cuernos encendidos que corre entre la gente.', 'Pone a gritar y a reír a las fiestas de pueblo.'],
+  'La Cumbiambera': [T, 'Bailadora de cumbia, de pollera ancha y velas en la mano.', 'La cumbia reúne raíces indígenas, africanas y europeas.'],
+  'El Garabato': [T, 'Danza del Carnaval de Barranquilla en la que la vida vence a la muerte con un palo en forma de gancho.', 'Celebra que la fiesta puede más que la muerte.'],
 };
