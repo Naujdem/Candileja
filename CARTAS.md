@@ -17,6 +17,7 @@ Filas: **C** cuerpo a cuerpo, **D** distancia, **A** asedio, **C/D** se elige al
 | Dinastía | El Cacique trae a todos sus hijos de la mano y del mazo |
 | Aparición | Cuando sale de la mesa (quemada o al acabar la ronda), deja un Espanto de fuerza 6 en su fila |
 | Ñapa | Si al jugarla vas perdiendo la ronda, robas 1 carta |
+| Aclimatada | El clima no la afecta |
 | Emboscada | +4 mientras la fila rival de enfrente tenga más cartas que la tuya |
 | Quema | Si la fila rival igual a la suya suma 10 o más, destruye la unidad más fuerte de esa fila (todas si empatan; nunca un héroe) |
 
@@ -143,7 +144,7 @@ No están en el mazo base: se agregan en **Armar mazo**. Aún sin dibujos.
 
 ## Naturaleza
 
-Ventaja **Retoño:** al empezar la tercera ronda vuelve 1 unidad (no héroe ni espía) de tu descarte. Líderes: La Guardabosques (recupera una carta) y La Gran Ceiba (duplica tu fila A). Aún sin dibujos.
+Ventaja **Retoño:** al empezar la tercera ronda vuelve 1 unidad (no héroe ni espía) de tu descarte. Líderes: La Guardabosques (recupera una carta), La Gran Ceiba (duplica tu fila A) y El Baquiano (duplica tu fila C). Aún sin dibujos.
 
 | Carta | Copias | Fuerza | Fila | Habilidad |
 |---|---|---|---|---|
@@ -165,6 +166,20 @@ Ventaja **Retoño:** al empezar la tercera ronda vuelve 1 unidad (no héroe ni e
 | El Puma | 1 | 6 | C/D |  |
 | La Palma de Cera | 1 | 7 | A |  |
 | El Volcán Galeras | 1 | 8 | A |  |
+
+### Reserva de Naturaleza
+
+No están en el mazo base: se agregan en **Armar mazo**. Aún sin dibujos.
+
+| Carta | Copias | Fuerza | Fila | Habilidad |
+|---|---|---|---|---|
+| Venado de Páramo | 1 | 3 | C | Aclimatada |
+| Lagartija Paramuna | 1 | 3 | D | Aclimatada |
+| El Manatí | 1 | 7 | D | |
+| El Oso Hormiguero | 1 | 7 | C | |
+| El Guadual | 1 | 6 | A | |
+| El Turpial | 1 | 2 | D | Moral |
+| El Ocelote | 1 | 4 | C/D | |
 
 ## Legado
 
