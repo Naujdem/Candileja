@@ -1,5 +1,5 @@
 // Textos de las estampitas: nombre: [etiqueta, quién o qué es, por qué importa].
-const M = 'Mito', T = 'Tradición', C = 'Comida';
+const M = 'Mito', T = 'Tradición', C = 'Comida', H = 'Historia';
 export const TEXTOS = {
   'El Mohán': [M, 'Ser de los ríos, peludo y de ojos brillantes, que enreda atarrayas y persigue lavanderas. En el Tolima también lo llaman Poira.', 'Es el gran personaje de las historias de pescadores del Magdalena.'],
   'La Madremonte': [M, 'Mujer cubierta de hojas y musgo que cuida la selva y desorienta a quien la daña.', 'Enseña que el monte se respeta.'],
@@ -59,4 +59,30 @@ export const TEXTOS = {
   'La Vaca Loca': [T, 'Armazón con cabeza de vaca y cuernos encendidos que corre entre la gente.', 'Pone a gritar y a reír a las fiestas de pueblo.'],
   'La Cumbiambera': [T, 'Bailadora de cumbia, de pollera ancha y velas en la mano.', 'La cumbia reúne raíces indígenas, africanas y europeas.'],
   'El Garabato': [T, 'Danza del Carnaval de Barranquilla en la que la vida vence a la muerte con un palo en forma de gancho.', 'Celebra que la fiesta puede más que la muerte.'],
+  // Resistencia
+  'Benkos Biohó': [H, 'Líder africano que escapó de la esclavitud en Cartagena hacia 1600 y organizó un palenque de gente libre. Fue ejecutado en 1621.', 'Es el gran símbolo de la libertad para San Basilio de Palenque.'],
+  'El Cacique Calarcá': [H, 'Jefe pijao que combatió a los españoles en la cordillera Central a comienzos del siglo XVII.', 'Su nombre sigue vivo en el municipio de Calarcá, en el Quindío.'],
+  'El Cacique Tundama': [H, 'Señor muisca de la región de Duitama que se negó a someterse a los conquistadores.', 'Representa la resistencia muisca, menos recordada que sus riquezas.'],
+  'Cimarrones del Palenque': [H, 'Hombres y mujeres que huían de la esclavitud y levantaban pueblos fortificados, los palenques.', 'Conquistaron su libertad mucho antes de la Independencia.'],
+  'Comuneros': [H, 'La gente del común que en 1781 se levantó en El Socorro contra los nuevos impuestos.', 'Fue una de las grandes rebeliones antes de la Independencia.'],
+  'Guerreros Pijaos': [H, 'Combatientes de las montañas del Tolima, expertos en emboscadas.', 'Resistieron la conquista durante muchas décadas.'],
+  'José Antonio Galán': [H, 'Capitán comunero nacido en Charalá que siguió la lucha tras las capitulaciones. Fue ejecutado en 1782.', 'Se volvió símbolo de no rendirse.'],
+  'Manuela Beltrán': [H, 'Mujer de El Socorro que en 1781 rompió en público el edicto de los impuestos.', 'Su gesto encendió la Revolución de los Comuneros.'],
+  'Vigía del Monte': [T, 'El que vigila desde lo alto y avisa cuando alguien se acerca.', 'Un aviso a tiempo podía salvar a todo un palenque.'],
+  'La Mensajera': [H, 'Mujer que llevaba cartas y noticias escondidas entre la ropa o las canastas.', 'En la Independencia, muchas arriesgaron la vida como correos y espías.'],
+  'El Arriero': [T, 'El que guía las mulas cargadas por los caminos de montaña.', 'Conocía cada atajo y llevaba mercancías y noticias de pueblo en pueblo.'],
+  'Curandera del Palenque': [T, 'Mujer que cura con plantas, rezos y saberes heredados.', 'Guarda una medicina tradicional con raíces africanas e indígenas.'],
+  'Boga del Magdalena': [H, 'Remero que impulsaba champanes y canoas río arriba con una larga pértiga.', 'Los bogas, muchos negros y mestizos, movieron el país por siglos.'],
+  'Macheteros': [H, 'Campesinos que iban al combate con su herramienta de trabajo, el machete.', 'Muestran que las guerras también las pelearon labradores.'],
+  'Honderos': [H, 'Guerreros que lanzaban piedras con hondas de fibra.', 'La honda era un arma sencilla y certera de varios pueblos indígenas.'],
+  'Lanceros del Llano': [H, 'Jinetes llaneros armados con lanzas largas.', 'Su carga en el Pantano de Vargas, en 1819, cambió la batalla.'],
+  'Catapulta de Guadua': [T, 'Invento de este juego: una catapulta armada con guadua y bejucos.', 'La guadua es resistente y flexible, y se usa para construir casi de todo.'],
+  'Derrumbe del Cerro': [H, 'Rocas y troncos soltados desde lo alto sobre el enemigo.', 'Conocer la montaña era una ventaja frente a mejores armas.'],
+  'Flecheros Yariguíes': [H, 'Arqueros del pueblo yariguí, del Magdalena Medio santandereano.', 'Defendieron su territorio durante siglos; la serranía lleva su nombre.'],
+  'Guerrilla de los Almeyda': [H, 'Partida patriota de los hermanos Ambrosio y Vicente Almeyda, activa en 1817.', 'Mantuvo viva la lucha en plena Reconquista española.'],
+  'Cacique Pipatón': [H, 'Jefe yariguí que enfrentó a los españoles en el Magdalena Medio.', 'Barrancabermeja lo recuerda como símbolo de resistencia.'],
+  'Guerreros Panches': [H, 'Combatientes de las laderas que bajan al Magdalena, vecinos y rivales de los muiscas.', 'Tuvieron fama de guerreros temibles ante la conquista.'],
+  'Cañón de Guadua': [T, 'Cañón improvisado con un tronco de guadua reforzado.', 'Representa el ingenio de quien pelea con lo que tiene a mano.'],
+  'Tamborero del Palenque': [T, 'El que toca los tambores en las fiestas y los velorios de Palenque.', 'La cultura palenquera es Patrimonio de la Humanidad.'],
+  'Mercedes Ábrego': [H, 'Costurera de Cúcuta que bordó un uniforme para Bolívar. Los realistas la ejecutaron en 1813.', 'Recuerda que apoyar la causa también costaba la vida.'],
 };
