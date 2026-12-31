@@ -102,7 +102,7 @@ const mejor = lista => [...lista].sort((a, b) => b.fuerza - a.fuerza)[0];
 export function fuerzaDe(p, l, fila, c) {
   if (esHeroe(c)) return c.fuerza;
   const enFila = mesaDe(p, l).filas[fila];
-  let f = climasDe(p, l).includes(fila) ? Math.min(c.fuerza, 1) : c.fuerza;
+  let f = c.habilidad !== 'Aclimatada' && climasDe(p, l).includes(fila) ? Math.min(c.fuerza, 1) : c.fuerza;
   if (c.habilidad === 'Vínculo') f *= enFila.filter(x => x.nombre === c.nombre).length;
   f += enFila.filter(x => x.habilidad === 'Moral' && x.id !== c.id).length;
   // Emboscada: pocos contra muchos; se revisa cada vez que cambia la mesa.

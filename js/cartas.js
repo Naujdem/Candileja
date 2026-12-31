@@ -50,6 +50,10 @@ const NATURALEZA = [
   ['El Colibrí', 1, 1, 'D', 'Espía'], ['La Zarigüeya', 1, 2, 'C', 'Espía'], ['El Búho Currucutú', 1, 4, 'D', 'Espía'],
   ['El Caimán Llanero', 1, 8, 'C'], ['La Danta', 1, 6, 'C'], ['El Delfín Rosado', 1, 5, 'CD'],
   ['El Puma', 1, 6, 'CD'], ['La Palma de Cera', 1, 7, 'A'], ['El Volcán Galeras', 1, 8, 'A'],
+  // Reserva
+  ['Venado de Páramo', 1, 3, 'C', 'Aclimatada', true], ['Lagartija Paramuna', 1, 3, 'D', 'Aclimatada', true],
+  ['El Manatí', 1, 7, 'D', '', true], ['El Oso Hormiguero', 1, 7, 'C', '', true], ['El Guadual', 1, 6, 'A', '', true],
+  ['El Turpial', 1, 2, 'D', 'Moral', true], ['El Ocelote', 1, 4, 'CD', '', true],
 ];
 
 const LEGADO = [
@@ -90,6 +94,7 @@ Object.assign(LIDERES, {
 LIDERES['La Bruja Mayor'] = { faccion: 'mitos', poder: 'romero', ayuda: 'Duplica tu fila de cuerpo a cuerpo en esta ronda.' };
 LIDERES['El Polvorero'] = { faccion: 'fiesta', poder: 'ceiba', ayuda: 'Duplica tu fila de asedio en esta ronda.' };
 LIDERES['Antonia Santos'] = { faccion: 'resistencia', poder: 'carnaval', ayuda: 'Duplica tu fila de distancia en esta ronda.' };
+LIDERES['El Baquiano'] = { faccion: 'naturaleza', poder: 'romero', ayuda: 'Duplica tu fila de cuerpo a cuerpo en esta ronda.' };
 export const lideresDe = faccion => Object.keys(LIDERES).filter(n => LIDERES[n].faccion === faccion);
 
 // Reunión por grupo: estas cartas se llaman entre sí aunque tengan distinto nombre.
@@ -105,6 +110,7 @@ export const AYUDA = {
   'Aparición': 'Cuando sale de la mesa (quemada o al acabar la ronda), deja un Espanto de fuerza 6 en su fila.',
   'Ñapa': 'Si al jugarla vas perdiendo la ronda, robas 1 carta.',
   'Emboscada': '+4 mientras la fila rival de enfrente tenga más cartas que la tuya.',
+  'Aclimatada': 'El clima no la afecta.',
   'Espía': 'Va al lado rival y robas 2 cartas.',
   'Médico': 'Revive una unidad de tu descarte.',
   'Vínculo': 'Las iguales en la fila multiplican su fuerza.',
