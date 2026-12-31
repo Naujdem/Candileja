@@ -38,9 +38,9 @@ test('el líder cambia al tocarlo y queda guardado', () => {
 test('el resumen cuenta por fila y héroes, sin las cartas quitadas', () => {
   const completo = resumenMazo('mitos');
   assert.equal(completo.heroes, 3);
-  const sin = resumenMazo('mitos', { 'Brujas': 3, 'El Poira': 1 });
-  assert.equal(sin.D, completo.D - 4);
-  assert.equal(sin.C, completo.C - 1); // El Poira es C/D
+  const sin = resumenMazo('mitos', { 'Brujas': 3, 'El Hombre Caimán': 1 });
+  assert.equal(sin.D, completo.D - 3);
+  assert.equal(sin.C, completo.C - 1); // El Hombre Caimán es C
 });
 
 test('Fiesta exige 30 unidades; las demás, 23', () => {

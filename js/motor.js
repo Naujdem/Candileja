@@ -98,12 +98,15 @@ const esHeroe = c => c.heroe;
 const comun = c => esUnidad(c) && !esHeroe(c);
 const mejor = lista => [...lista].sort((a, b) => b.fuerza - a.fuerza)[0];
 
+// El Hombre Caimán cambia de forma mientras el Aguacero está en la mesa.
+export const transformado = (p, l, c) => c.habilidad === 'Transformación' && climasDe(p, l).includes('A');
+
 // Fuerza real de una carta en la mesa: clima, luego vínculo, moral y chiva.
 export function fuerzaDe(p, l, fila, c) {
   if (c.senuelo) return 0; // la Máscara en la mesa no suma ni recibe bonos
   if (esHeroe(c)) return c.fuerza;
   const enFila = mesaDe(p, l).filas[fila];
-  let f = c.habilidad !== 'Aclimatada' && climasDe(p, l).includes(fila) ? Math.min(c.fuerza, 1) : c.fuerza;
+  let f = c.habilidad !== 'Aclimatada' && climasDe(p, l).includes(fila) ? Math.min(c.fuerza, 1) : transformado(p, l, c) ? 9 : c.fuerza;
   if (c.habilidad === 'Vínculo') f *= enFila.filter(x => x.nombre === c.nombre).length;
   f += enFila.filter(x => x.habilidad === 'Moral' && x.id !== c.id).length;
   // Emboscada: pocos contra muchos; se revisa cada vez que cambia la mesa.

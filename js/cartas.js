@@ -7,7 +7,7 @@ const MITOS = [
   ['La Madre de Agua', 1, 3, 'D', 'Médico'], ['La Candileja', 1, 6, 'A', 'Quema'],
   ['Brujas', 3, 3, 'D', 'Vínculo'], ['Duendes', 3, 2, 'C', 'Reunión'], ['Perro Negro', 2, 4, 'C', 'Vínculo'],
   ['El Hojarasquín', 1, 2, 'C', 'Moral'], ['El Guando', 1, 5, 'A'], ['La Tunda', 1, 5, 'C', 'Espía'], ['La Muelona', 1, 4, 'C'],
-  ['La Mula de Tres Patas', 1, 5, 'A'], ['El Cura sin Cabeza', 1, 5, 'D'], ['El Riviel', 1, 6, 'A'], ['El Poira', 1, 4, 'CD'],
+  ['La Mula de Tres Patas', 1, 5, 'A'], ['El Cura sin Cabeza', 1, 5, 'D'], ['El Riviel', 1, 6, 'A'], ['El Hombre Caimán', 1, 2, 'C', 'Transformación'],
   // Reserva
   ['El Ánima Sola', 1, 3, 'D', 'Aparición', true], ['El Gritón', 1, 2, 'C', 'Aparición', true],
   ['La Mojana', 1, 7, 'D', '', true], ['El Bracamonte', 1, 7, 'C', '', true], ['La Mancarita', 1, 6, 'C', '', true],
@@ -114,6 +114,7 @@ export const GRUPOS = {
 export const CLIMAS = { helada: 'C', neblina: 'D', aguacero: 'A' };
 
 export const AYUDA = {
+  'Transformación': 'Mientras haya Aguacero se vuelve caimán y su fuerza pasa a 9.',
   'Héroe': 'No la afecta ninguna carta ni habilidad.',
   'Aparición': 'Cuando sale de la mesa (quemada o al acabar la ronda), deja un Espanto de fuerza 6 en su fila.',
   'Ñapa': 'Si al jugarla vas perdiendo la ronda, robas 1 carta.',

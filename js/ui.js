@@ -1,7 +1,7 @@
 // Pantalla. Contra la IA, dos jugadores en el mismo celular o cada uno en el suyo.
 import { FACCIONES, AYUDA, CLIMAS, LIDERES, lideresDe, catalogo } from './cartas.js';
 import { pantallaMazo, accionMazo, mazoGuardado, liderGuardado } from './mazo.js';
-import { FILAS, crearPartida, cambiarCarta, confirmarCambio, jugarCarta, pasar, puntos, puntosFila, fuerzaDe, opciones, elegirLider, elegirInicio, opcionesLider, usarLider, mesaDe, climasDe, ladoDe } from './motor.js';
+import { FILAS, crearPartida, cambiarCarta, confirmarCambio, jugarCarta, pasar, puntos, puntosFila, fuerzaDe, transformado, opciones, elegirLider, elegirInicio, opcionesLider, usarLider, mesaDe, climasDe, ladoDe } from './motor.js';
 import { jugarIAGrupo } from './ia-grupo.js';
 import { cambiarIA, jugarIA } from './ia.js';
 import { jugarDificil } from './ia-dificil.js';
@@ -618,7 +618,18 @@ function relevo(j, mensaje = '') {
   pintar();
 }
 
-const imagen = c => dibujo(c.nombre) ? `<img src="${dibujo(c.nombre)}" alt="">` : '';
+// La animación sale una sola vez: se recuerda cuándo cambió para no reiniciarla al redibujar.
+const cambios = new Map();
+const imagen = c => {
+  if (!dibujo(c.nombre)) return '';
+  const normal = `<img src="${dibujo(c.nombre)}" alt="">`;
+  if (!c.forma) { cambios.delete(c.id); return normal; }
+  const bestia = dibujo('Caimán transformado');
+  if (!cambios.has(c.id)) cambios.set(c.id, Date.now());
+  const va = Date.now() - cambios.get(c.id);
+  if (va >= 1400) return `<img src="${bestia}" alt="">`;
+  return `<span class="transforma" style="--va:-${va}ms">${normal}<img src="${bestia}" alt=""></span>`;
+};
 
 const carta = (c, accion = '', fuerza = c.fuerza) => `
   <button class="carta ${dibujo(c.nombre) ? 'con-arte' : ''} ${c.heroe ? 'heroe' : ''} ${c.efecto ? 'especial' : ''} ${elegida === c.id ? 'elegida' : ''}" data-c="${c.id}" data-h="${c.habilidad}" ${accion ? `data-a="${accion}" data-v="${c.id}"` : ''}>
@@ -650,7 +661,7 @@ const lado = (j, orden) => orden.map(f => {
   const clima = climasDe(p, j).includes(f);
   return `<div class="fila ${clima ? `clima clima-${f}` : ''}" data-j="${j}" data-f="${f}" ${jug.dobles[f] ? 'data-doble' : ''}>
     <div class="marca">${icono(f)}<b>${puntosFila(p, j, f)}</b><small>${clima ? '☁' : ''}${jug.dobles[f] ? '×2' : ''}</small></div>
-    <div class="mesa" aria-label="${NOMBRE_FILA[f]}">${jug.filas[f].map(c => carta(c, '', fuerzaDe(p, j, f, c))).join('')}</div></div>`;
+    <div class="mesa" aria-label="${NOMBRE_FILA[f]}">${jug.filas[f].map(c => carta({ ...c, forma: transformado(p, j, c) }, '', fuerzaDe(p, j, f, c))).join('')}</div></div>`;
 }).join('');
 
 const rondas = j => `<span role="img" aria-label="Rondas ganadas: ${p.lados[j].ganadas} de 2">${'★'.repeat(p.lados[j].ganadas)}${'☆'.repeat(Math.max(0, 2 - p.lados[j].ganadas))}</span>`;

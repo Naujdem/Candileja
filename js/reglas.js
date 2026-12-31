@@ -28,6 +28,7 @@ export const REGLAS = [
   ]),
   tema('Habilidades', [
     '<b>Héroe:</b> no la afecta nada.',
+    '<b>Transformación:</b> con Aguacero, el Hombre Caimán vale 9.',
     '<b>Espía:</b> va al lado rival y robas 2 cartas.',
     '<b>Médico:</b> revive una unidad de tu descarte.',
     '<b>Vínculo:</b> las cartas iguales en una fila multiplican su fuerza.',

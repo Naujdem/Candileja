@@ -604,3 +604,10 @@ body[data-marco="fiesta"] .mano .carta { border: 3px solid #ff8a1f; }
 body[data-marco="resistencia"] .mano .carta { border: 3px solid #d63a2f; }
 body[data-marco="naturaleza"] .mano .carta { border: 3px solid #3fa34d; }
 body[data-marco="legado"] .mano .carta { border: 3px solid #d4af37; }
+
+/* Hombre Caimán: el hombre se sacude y se desvanece mientras aparece el caimán. */
+.transforma { display: grid; }
+.transforma img { grid-area: 1 / 1; animation: hombre 1.4s var(--va) both; }
+.transforma img + img { animation-name: caiman; }
+@keyframes hombre { 0% { opacity: 1; } 20%, 40% { transform: rotate(-6deg); } 30%, 50% { transform: rotate(6deg); } 70%, 100% { opacity: 0; transform: scale(1.3); filter: brightness(3); } }
+@keyframes caiman { 0%, 45% { opacity: 0; transform: scale(.5); } 75% { opacity: 1; transform: scale(1.15); } 100% { opacity: 1; transform: scale(1); } }

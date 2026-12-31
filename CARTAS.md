@@ -8,6 +8,7 @@ Filas: **C** cuerpo a cuerpo, **D** distancia, **A** asedio, **C/D** se elige al
 
 | Habilidad | Efecto |
 |---|---|
+| Transformación | Mientras haya Aguacero vale 9 |
 | Héroe | No la afecta ninguna carta ni habilidad |
 | Espía | Va al lado rival y robas 2 cartas |
 | Médico | Revive una unidad (no héroe) de tu descarte y la juegas. Si es otro médico, también revive |
@@ -47,7 +48,7 @@ Ventaja **Noche de espantos:** al terminar cada ronda, una de tus unidades al az
 | La Mula de Tres Patas | 1 | 5 | A | |
 | El Cura sin Cabeza | 1 | 5 | D | |
 | El Riviel | 1 | 6 | A | |
-| El Poira | 1 | 4 | C/D | |
+| El Hombre Caimán | 1 | 2 | C | Transformación |
 
 ### Reserva de Mitos
 
