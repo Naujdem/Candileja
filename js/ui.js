@@ -12,7 +12,9 @@ import { crearSesion } from './red.js';
 import { conectarInternet, cerrarInternet, jugarCon } from './internet.js';
 import { perfil, ponerNombre, amigos, agregar, anotar, borrar, pantallaAmigos } from './amigos.js';
 import { iniciarLobby, invitar, conectado } from './lobby.js';
-import { nuevoCodigo } from './sala.js';
+import { nuevoCodigo, limpiarCodigo, LARGO } from './sala.js';
+import { crearMesa } from './grupo-red.js';
+import { aplicarAccion } from './red.js';
 import { CUPOS, crearTorneo, anotarDuelo, miCruce, nombreRonda } from './torneo.js';
 import { iniciarVista, abrirAjustes, enPausa, mostrar } from './vista.js';
 
@@ -20,21 +22,23 @@ const velas = n => `<span class="velas" role="img" aria-label="Vidas: ${n} de 2"
 const vistas = new Set(); // cartas que ya se mostraron en la mesa: solo se animan las nuevas
 const emblema = tono => `<div class="emblema ${tono}">${'<i></i>'.repeat(tono === 'gano' ? 10 : 0)}<img src="arte/candileja.svg" alt=""></div>`;
 // Cómo le fue a quien mira la pantalla.
-const tonoDe = ganador => (ganador === null ? 'empate' : (p.modo ? ladoIA(ganador) : ganador === rival()) ? 'perdio' : 'gano');
+const tonoDe = ganador => (ganador === null ? 'empate' : (mesa ? ganador !== miLado() : p.modo ? ladoIA(ganador) : ganador === rival()) ? 'perdio' : 'gano');
 // Modos de grupo.
 const MODOS = { todos: 'Todos contra todos', uno: 'Todos contra uno', equipos: 'Duelo en equipo' };
 const RESUMEN_MODO = { todos: 'Las especiales caen a todos', uno: 'Escoges a quién atacar', equipos: '2 contra 2, mesa compartida' };
+let mesa = null, lobby = null; // grupo a distancia
+const variosAqui = () => !mesa && personasEnJuego() > 1;
 let juntos = true; // con dos personas en equipos: ¿van en la misma pareja?
 const miLado = () => ladoDe(p, viendo);
 const equipo = l => p.jugadores.filter((_, i) => ladoDe(p, i) === l);
 const ladoIA = l => equipo(l).every(x => x.ia);
-const conTuEquipo = () => p.modo === 'equipos' && personasEnJuego() === 1; // la persona está en el lado 0
+const conTuEquipo = () => !mesa && p.modo === 'equipos' && personasEnJuego() === 1; // la persona está en el lado 0
 const nombreLado = l => (p.modo !== 'equipos' ? p.jugadores[l].nombre : conTuEquipo() ? (l === 0 ? 'Tu equipo' : 'Los rivales') : equipo(l).map(x => x.nombre).join(' y '));
 const gana = l => (conTuEquipo() ? (l === 0 ? 'Gana tu equipo' : 'Ganan los rivales') : `${p.modo === 'equipos' ? 'Ganan' : 'Gana'} ${nombreLado(l)}`);
 const marcas = puntosLado => puntosLado.map((n, l) => `${nombreLado(l)} ${n}`).join(' · ');
 let modoGrupo = 'todos', total = 3, gente = 1, mira = null, volverGrupo = 'modos';
 const personasEnJuego = () => p.jugadores.filter(x => !x.ia).length;
-const leToca = () => (p.modo ? !!p.jugadores[p.turno].ia : contraIA && p.turno === IA);
+const leToca = () => (p.modo ? !mesa?.invitado && !!p.jugadores[p.turno].ia : contraIA && p.turno === IA);
 // La siguiente persona que puede jugar, contando desde quien tiene el turno (null si ya no queda).
 const siguientePersona = () => {
   const n = p.jugadores.length;
@@ -60,7 +64,8 @@ function inicio() {
   clearTimeout(reloj);
   cerrar();
   cerrarInternet();
-  sesion = canal = torneo = null;
+  mesa?.cerrar();
+  sesion = canal = torneo = mesa = lobby = null;
   enAmigos = ocupado = false;
   invitar(null);
   portada();
@@ -75,7 +80,7 @@ function portada() {
       ${tarjeta('rapida', 'Un solo jugador', 'Partida rápida y modos de juego', 'persona', 'principal')}
       ${tarjeta('multijugador', 'Multijugador', 'Con otras personas', 'personas')}
       <div class="pie"><button class="ajustes" data-a="mazo">${dibujoMenu('cartas')} Armar mazo</button><button class="ajustes" data-a="ajustes">${dibujoMenu('ajustes')} Ajustes</button></div>
-      <small>Versión 29</small>
+      <small>Versión 30</small>
     </div>`;
 }
 
@@ -95,6 +100,7 @@ function menuOnline() {
       <h2>Online</h2>
       ${tarjeta('red', 'Cerca', 'Sin internet (zona WiFi)', 'wifi')}
       ${tarjeta('internet', 'Distancia', 'Con internet (código)', 'globo')}
+      ${tarjeta('gMenu', 'Distancia en grupo', '3 o 4 con código', 'diana')}
       ${tarjeta('amigos', 'Amigos', 'Invitar a jugar', 'personas')}
       <button class="volver" data-a="multijugador">← Volver</button>
     </div>`;
@@ -169,6 +175,80 @@ function nuevaGrupo() {
   if (gente > 1) return relevo(0);
   viendo = 0;
   pintar();
+}
+
+// Grupo a distancia.
+function menuGrupoRed() {
+  pantalla('Grupo a distancia', Object.entries(MODOS).map(([v, t]) => boton('gModo', `Crear: ${t}`).replace('data-a', `data-v="${v}" data-a`)).join('')
+    + `<label for="codigo">Código de tu amigo</label><input id="codigo" class="codigo" maxlength="${LARGO}" autocapitalize="characters" autocomplete="off">${boton('gUnirse', 'Unirme', '', 'principal')}`, 'online');
+}
+
+const faccionGrupo = () => pantallaBandos('<h2>Elige tu facción</h2>', 'gFaccion', '<button class="ajustes" data-a="inicio">Salir</button>', '');
+
+function salaEspera() {
+  if (p) return;
+  const jefe = !mesa.invitado, nombres = jefe ? mesa.gente().map(g => g.nombre) : lobby.nombres;
+  const limpio = n => String(n).replace(/[<>&]/g, '');
+  app.innerHTML = `<div class="centro"><h2>Sala</h2><p class="codigo">${mesa.codigo}</p>
+    <p>${jefe ? `Conectados: ${['Tú', ...nombres].map(limpio).join(', ')}. Los puestos vacíos los juega la IA.` : nombres ? `Conectados: ${nombres.map(limpio).join(', ')} y quien creó. Espera a que empiece.` : 'Buscando la sala…'}</p>
+    ${jefe ? `${lobby.modo === 'equipos' ? '<p>El primero en entrar es tu pareja.</p>' : `<div class="nivel">${[3, 4].map(n => `<button class="${lobby.total === n ? 'marcada' : ''}" data-a="gTotal" data-v="${n}">${n} jugadores</button>`).join('')}</div>`}${boton('gEmpezar', 'Empezar', '', 'principal')}` : ''}
+    <button class="ajustes" data-a="inicio">Salir</button></div>`;
+}
+
+function abrirMesa(codigo, jefe) {
+  mesa = crearMesa({
+    codigo, anfitrion: jefe, id: perfil().id,
+    datos: () => ({ nombre: perfil().nombre, faccion: lobby.faccion, quitadas: mazoGuardado(lobby.faccion), }),
+    avisos: {
+      alGente: n => { if (!jefe) lobby.nombres = n; salaEspera(); },
+      alLlena: () => { if (!p) app.querySelector('p:not(.codigo)').textContent = 'La sala está llena o la partida ya empezó.'; },
+      alAccion: (j, accion) => jugarGrupo(j, accion),
+      alEstado: (estado, yo, ev) => { p = estado; viendo = yo; reaccionar(ev); },
+    },
+  });
+  p = null; contraIA = false; torneo = null;
+  salaEspera();
+}
+
+function empezarGrupo() {
+  const invitados = mesa.gente();
+  if (!invitados.length) return;
+  const total = lobby.modo === 'equipos' ? 4 : Math.max(lobby.total, invitados.length + 1);
+  const orden = lobby.modo === 'equipos' ? [2, 1, 3] : [1, 2, 3];
+  invitados.forEach((g, i) => { g.puesto = orden[i]; });
+  // gente() devuelve los mismos objetos que usa la mesa, así cada uno conserva su puesto.
+  const de = i => (i === 0 ? { faccion: lobby.faccion, quitadas: mazoGuardado(lobby.faccion), nombre: perfil().nombre } : invitados.find(g => g.puesto === i));
+  const todas = Object.keys(FACCIONES);
+  const facciones = Array.from({ length: total }, (_, i) => de(i)?.faccion ?? todas[Math.floor(Math.random() * todas.length)]);
+  p = crearPartida(facciones, Math.random, facciones.map((_, i) => de(i)?.quitadas ?? {}), lobby.modo);
+  p.id = Math.random().toString(36).slice(2);
+  let ia = 0;
+  p.jugadores.forEach((x, i) => { x.ia = !de(i); x.nombre = x.ia ? `IA ${++ia}` : String(de(i).nombre).replace(/[<>&]/g, ''); if (x.ia) cambiarIA(p, i); });
+  viendo = 0;
+  mesa.difundir(p, { a: 'inicio' });
+  reaccionar({ a: 'inicio' });
+}
+
+// Solo en quien creó: aplica la jugada, la reparte y la muestra.
+function jugarGrupo(j, accion) {
+  const ev = p && aplicarAccion(p, j, accion);
+  if (!ev) return;
+  ev.rival = accion.jugada?.rival;
+  mesa.difundir(p, ev);
+  reaccionar(ev);
+}
+
+function reaccionar(ev) {
+  if (ev.a === 'inicio') { resultado = elegida = aviso = mira = null; ultima = ''; return pintar(); }
+  if (['cambiar', 'lider', 'empieza', 'confirmar'].includes(ev.a)) return pintar();
+  const mio = ev.j === viendo;
+  if (ev.a === 'pasar') sonar('pasar');
+  else if (p.historial.length > ev.antes) sonar('carta');
+  else if (ev.carta) sonarJugada(ev.carta, ev.mesa);
+  ultima = mio ? '' : ev.texto ?? textoGrupo(ev.j, { paso: ev.a === 'pasar', carta: ev.carta, jugada: { rival: ev.rival } });
+  if (!mio) mira = ev.j;
+  if (mio && ev.a === 'poder' && LIDERES[p.jugadores[viendo].lider].poder === 'culebrero') verMano(ev.rival);
+  despuesDeJugada(ev.antes);
 }
 
 function configTorneo() {
@@ -359,6 +439,7 @@ function turnoIA() {
     else if (p.historial.length > antes) sonar('carta'); // la mesa ya se limpió; suena el fin de ronda
     else sonarJugada(jugada.carta, mesa);
     ultima = p.modo ? textoGrupo(quien, jugada) : textoRival(jugada.paso ? null : jugada.carta);
+    mesa?.difundir(p, { a: 'ia', j: quien, antes, mesa: enTablero(), texto: ultima });
     despuesDeJugada(antes);
   }, nivel === 'dificil' ? 300 : 900); // la difícil ya tarda pensando
 }
@@ -506,17 +587,17 @@ function pintar() {
   }
   if (p.fase === 'fin') {
     app.innerHTML = `<div class="centro resultado final">${emblema(tonoDe(p.ganador))}<h1>${p.ganador === null ? 'Empate' : p.modo ? gana(p.ganador) : rival() !== null ? (p.ganador === rival() ? 'Gana ' + nombreRival() : '¡Ganaste!') : 'Gana ' + p.jugadores[p.ganador].nombre}</h1>
-      ${resumen()}${torneo ? `<button data-a="seguirTorneo">${p.ganador === null ? 'Empate: repetir duelo' : 'Ver el cuadro'}</button>` : sesion ? '<button data-a="revancha">Jugar otra vez</button><button class="ajustes" data-a="inicio">Salir</button>' : '<button data-a="inicio">Jugar otra vez</button>'}</div>`;
+      ${resumen()}${torneo ? `<button data-a="seguirTorneo">${p.ganador === null ? 'Empate: repetir duelo' : 'Ver el cuadro'}</button>` : mesa ? `${mesa.invitado ? '' : '<button data-a="gEmpezar">Jugar otra vez</button>'}<button class="ajustes" data-a="inicio">Salir</button>` : sesion ? '<button data-a="revancha">Jugar otra vez</button><button class="ajustes" data-a="inicio">Salir</button>' : '<button data-a="inicio">Jugar otra vez</button>'}</div>`;
     return;
   }
   const yo = p.jugadores[viendo];
   if (p.fase === 'cambio') {
     vistas.clear(); // partida nueva
-    if (sesion && yo.listo) {
-      app.innerHTML = '<div class="centro"><h2>Esperando a tu amigo…</h2></div>';
+    if ((sesion || mesa) && yo.listo) {
+      app.innerHTML = '<div class="centro"><h2>Esperando a los demás…</h2></div>';
       return;
     }
-    app.innerHTML = `<div class="centro"><h2>${(p.modo ? personasEnJuego() === 1 : rival() !== null) ? 'Cambia' : yo.nombre + ': cambia'} hasta 2 cartas</h2>
+    app.innerHTML = `<div class="centro"><h2>${(p.modo ? !variosAqui() : rival() !== null) ? 'Cambia' : yo.nombre + ': cambia'} hasta 2 cartas</h2>
       <p>Toca una carta para cambiarla. Te quedan ${yo.cambios}.</p>
       <p>${FACCIONES[yo.faccion].ventaja}: ${FACCIONES[yo.faccion].explica}</p>
       ${yo.faccion === 'resistencia' && p.jugadores.filter(x => x.faccion === 'resistencia').length === 1 ? `<div class="nivel">${(p.modo ? p.jugadores.map((x, i) => [i, i === viendo ? 'Empiezo yo' : `Empieza ${x.nombre}`]) : [[viendo, 'Empiezo yo'], [1 - viendo, 'Empieza el rival']]).map(([q, t]) => `<button class="${p.inicia === q ? 'marcada' : ''}" data-a="empieza" data-v="${q}">${t}</button>`).join('')}</div>` : ''}
@@ -524,7 +605,7 @@ function pintar() {
       <div class="lideres">${lideresDe(yo.faccion).map(n => `<button class="carta con-arte ${yo.lider === n ? 'elegida' : ''}" data-c="lider:${n}" data-a="lider" data-v="${n}">${imagen({ nombre: n })}<span>${n}</span></button>`).join('')}</div>
       <p>${LIDERES[yo.lider].ayuda}</p>
       <div class="rejilla">${yo.mano.map(c => carta(c, yo.cambios ? 'cambiar' : '')).join('')}</div>
-      <div class="par">${!sesion && (p.modo ? !p.jugadores.some(x => !x.ia && x.listo) : contraIA || !p.jugadores[1 - viendo].listo) ? '<button class="volver" data-a="volverBando">← Volver</button>' : ''}<button data-a="confirmar">Listo</button></div></div>`;
+      <div class="par">${!sesion && !mesa && (p.modo ? !p.jugadores.some(x => !x.ia && x.listo) : contraIA || !p.jugadores[1 - viendo].listo) ? '<button class="volver" data-a="volverBando">← Volver</button>' : ''}<button data-a="confirmar">Listo</button></div></div>`;
     return;
   }
   const c = yo.mano.find(x => x.id === elegida);
@@ -535,7 +616,7 @@ function pintar() {
   // 'otro' y 'mio' son lados de la mesa (en 1 contra 1 y en 'todos' coinciden con el jugador).
   const mio = miLado(), otro = parejas ? 1 - mio : p.modo ? mira : 1 - viendo;
   // Varias personas y ya no le toca a ninguna: la mano se tapa mientras terminan las IA.
-  const tapada = p.modo && personasEnJuego() > 1 && siguientePersona() === null;
+  const tapada = p.modo && variosAqui() && siguientePersona() === null;
   app.innerHTML = `
     <div class="juego" data-tablero="${p.tablero ?? p.jugadores[p.inicia].faccion}">
       ${parejas ? marcadorEquipo(otro) : p.modo ? `<div class="rivales">${pestanas()}${marcador(otro)}</div>` : marcador(otro)}
@@ -564,14 +645,14 @@ function despuesDeJugada(rondasAntes) {
   const r = p.historial.at(-1);
   if (cerro) {
     const gano = p.fase === 'fin' ? p.ganador : r.ganador;
-    const bien = gano !== null && (p.modo ? !ladoIA(gano) : gano !== rival());
+    const bien = gano !== null && (mesa ? gano === miLado() : p.modo ? !ladoIA(gano) : gano !== rival());
     // Un momento después, para no tapar el sonido de la carta.
     sonar(gano === null ? 'empate' : p.fase === 'fin' ? (bien ? 'victoria' : 'derrota') : bien ? 'ganaRonda' : 'pierdeRonda', 0.35);
   }
   if (p.fase === 'fin') return pintar();
   const quien = cerro && r.ganador !== null ? (!p.modo && rival() !== null ? (r.ganador === rival() ? 'Ronda para ' + nombreRival() : 'Ganaste la ronda') : 'Ronda para ' + (p.modo ? nombreLado(r.ganador) : p.jugadores[r.ganador].nombre)) : 'Ronda empatada';
   const mensaje = cerro ? `<h1>${quien}</h1><p>${p.modo ? marcas(r.puntos) : `${r.puntos[0]} a ${r.puntos[1]}`}</p>${r.notas.map(n => `<p>${n}</p>`).join('')}` : '';
-  if (contraIA || sesion || (p.modo && personasEnJuego() === 1)) { resultado = mensaje || resultado; return pintar(); }
+  if (contraIA || sesion || mesa || (p.modo && personasEnJuego() === 1)) { resultado = mensaje || resultado; return pintar(); }
   if (p.modo) {
     const sigue = siguientePersona();
     if (sigue !== null && (cerro || sigue !== viendo)) return relevo(sigue, mensaje);
@@ -679,16 +760,28 @@ app.addEventListener('click', e => {
     return sesion.elegir(v, mazoGuardado(v));
   }
   // En red, las jugadas van a la sesión y la pantalla se actualiza cuando vuelve el estado.
-  if (sesion && ['cambiar', 'lider', 'empieza', 'confirmar', 'jugar', 'poder', 'pasar'].includes(a)) {
-    if (a === 'cambiar') return sesion.hacer({ a, id: v });
-    if (a === 'lider') return sesion.hacer({ a, nombre: v });
-    if (a === 'empieza') return sesion.hacer({ a, quien: Number(v) });
-    if (a === 'poder') return sesion.hacer({ a, jugada: opcionesLider(p, viendo)[v] });
+  if (a === 'gMenu') return menuGrupoRed();
+  if (a === 'gModo') { lobby = { modo: v, total: v === 'equipos' ? 4 : 3, jefe: true }; return faccionGrupo(); }
+  if (a === 'gUnirse') {
+    const codigo = limpiarCodigo(document.getElementById('codigo').value);
+    if (codigo.length !== LARGO) return;
+    lobby = { codigo, jefe: false };
+    return faccionGrupo();
+  }
+  if (a === 'gFaccion') { lobby.faccion = v; return abrirMesa(lobby.jefe ? nuevoCodigo() : lobby.codigo, lobby.jefe); }
+  if (a === 'gTotal') { lobby.total = Number(v); return salaEspera(); }
+  if (a === 'gEmpezar') return empezarGrupo();
+  const hacer = x => (sesion ? sesion.hacer(x) : mesa.invitado ? mesa.enviar(x) : jugarGrupo(viendo, x));
+  if ((sesion || mesa) && ['cambiar', 'lider', 'empieza', 'confirmar', 'jugar', 'poder', 'pasar'].includes(a)) {
+    if (a === 'cambiar') return hacer({ a, id: v });
+    if (a === 'lider') return hacer({ a, nombre: v });
+    if (a === 'empieza') return hacer({ a, quien: Number(v) });
+    if (a === 'poder') return hacer({ a, jugada: opcionesLider(p, viendo)[v] });
     if (a === 'jugar') {
       const c = p.jugadores[viendo].mano.find(x => x.id === elegida);
-      return c && sesion.hacer({ a, id: c.id, jugada: opciones(p, viendo, c)[v] });
+      return c && hacer({ a, id: c.id, jugada: opciones(p, viendo, c)[v] });
     }
-    return sesion.hacer({ a });
+    return hacer({ a });
   }
   if (a === 'seguir') { resultado = null; ultima = ''; }
   if (a === 'listo') aviso = null;
