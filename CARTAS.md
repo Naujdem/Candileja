@@ -1,6 +1,6 @@
 # Cartas de Candileja (etapa 1)
 
-60 cartas: 24 de Mitos, 24 de Fiesta, 8 especiales y 4 líderes. Las fuerzas son iniciales y se ajustan al probar.
+5 facciones (24 unidades cada una; Fiesta 32), sin contar las de reserva, 8 especiales y 3 líderes por facción. Fuerzas ajustadas con simulaciones.
 
 Filas: **C** cuerpo a cuerpo, **D** distancia, **A** asedio, **C/D** se elige al jugarla.
 
@@ -33,19 +33,19 @@ Ventaja **Noche de espantos:** al terminar cada ronda, una de tus unidades al az
 | La Patasola | 1 | 10 | C | Héroe |
 | La Llorona | 1 | 4 | D | Espía |
 | El Sombrerón | 1 | 2 | C | Espía |
-| El Silbón | 1 | 8 | D | Quema |
+| El Silbón | 1 | 7 | D | Quema |
 | La Madre de Agua | 1 | 3 | D | Médico |
 | La Candileja | 1 | 6 | A | Quema |
-| Brujas | 3 | 4 | D | Vínculo |
+| Brujas | 3 | 3 | D | Vínculo |
 | Duendes | 3 | 2 | C | Reunión |
 | Perro Negro | 2 | 4 | C | Vínculo |
 | El Hojarasquín | 1 | 2 | C | Moral |
-| El Guando | 1 | 6 | A | |
+| El Guando | 1 | 5 | A | |
 | La Tunda | 1 | 5 | C | Espía |
-| La Muelona | 1 | 5 | C | |
+| La Muelona | 1 | 4 | C | |
 | La Mula de Tres Patas | 1 | 5 | A | |
 | El Cura sin Cabeza | 1 | 5 | D | |
-| El Riviel | 1 | 8 | A | |
+| El Riviel | 1 | 6 | A | |
 | El Poira | 1 | 4 | C/D | |
 
 ### Reserva de Mitos
@@ -72,7 +72,7 @@ Ventaja **Remate de fiesta:** al ganar una ronda robas 1 carta.
 | El Congo Grande | 1 | 10 | C | Héroe |
 | El Castillo de Pólvora | 1 | 10 | A | Héroe |
 | El Cacique | 1 | 6 | D | Dinastía |
-| Hijo del Cacique | 4 | 3 | D | |
+| Hijo del Cacique | 4 | 4 | D | |
 | Sancocho | 1 | 5 | A | Médico |
 | La Tambora | 1 | 3 | D | Moral |
 | Arepas | 3 | 3 | C | Vínculo |
@@ -80,9 +80,9 @@ Ventaja **Remate de fiesta:** al ganar una ronda robas 1 carta.
 | El Tintero | 1 | 1 | C | Espía |
 | La Chismosa | 1 | 4 | D | Espía |
 | El Colado | 1 | 2 | C | Espía |
-| La Marimonda | 1 | 3 | C/D | Médico |
+| La Marimonda | 1 | 4 | C/D | Médico |
 | El Gaitero | 1 | 6 | D | Moral |
-| El Campeón de Tejo | 1 | 7 | A | |
+| El Campeón de Tejo | 1 | 8 | A | |
 | El Trapiche | 1 | 8 | A | |
 | Ají Bravo | 1 | 3 | C | Quema |
 | Acordeón, Caja Vallenata, Guacharaca | 1 c/u | 4 | D | Reunión (grupo vallenato) |
@@ -122,11 +122,11 @@ Ventaja **Primer golpe:** decides quién empieza. Líderes: La Cacica Gaitana (q
 | La Mensajera | 1 | 4 | D | Espía |
 | El Arriero | 1 | 1 | D | Espía |
 | Curandera del Palenque | 1 | 1 | D | Médico |
-| Boga del Magdalena | 1 | 6 | C/D |  |
-| Macheteros | 1 | 5 | C |  |
-| Honderos | 1 | 5 | D |  |
+| Boga del Magdalena | 1 | 7 | C/D |  |
+| Macheteros | 1 | 6 | C |  |
+| Honderos | 1 | 6 | D |  |
 | Lanceros del Llano | 1 | 8 | C |  |
-| Catapulta de Guadua | 1 | 7 | A |  |
+| Catapulta de Guadua | 1 | 8 | A |  |
 | Derrumbe del Cerro | 1 | 6 | A |  |
 
 ### Reserva de Resistencia
@@ -154,16 +154,16 @@ Ventaja **Retoño:** al empezar la tercera ronda vuelve 1 unidad (no héroe ni e
 | La Anaconda | 1 | 10 | D | Héroe |
 | Chigüiros | 3 | 3 | C | Reunión |
 | Guacamayas | 3 | 3 | D | Vínculo |
-| Titíes | 3 | 2 | C/D | |
+| Titíes | 3 | 3 | C/D | |
 | Oso de Anteojos | 1 | 5 | C | |
-| Rana Dorada | 1 | 2 | C | |
+| Rana Dorada | 1 | 4 | C | |
 | Frailejón | 1 | 1 | A | Médico |
 | El Colibrí | 1 | 1 | D | Espía |
 | La Zarigüeya | 1 | 2 | C | Espía |
 | El Búho Currucutú | 1 | 4 | D | Espía |
 | El Caimán Llanero | 1 | 8 | C |  |
-| La Danta | 1 | 6 | C |  |
-| El Delfín Rosado | 1 | 5 | C/D |  |
+| La Danta | 1 | 7 | C/A |  |
+| El Delfín Rosado | 1 | 5 | C/A |  |
 | El Puma | 1 | 6 | C/D |  |
 | La Palma de Cera | 1 | 7 | A |  |
 | El Volcán Galeras | 1 | 8 | A |  |
@@ -246,7 +246,7 @@ No están en el mazo base: se agregan en **Armar mazo**. Aún sin dibujos.
 | La Bruja Mayor | Mitos | Duplica tu fila C |
 | El Polvorero | Fiesta | Duplica tu fila A |
 
-Cada jugador elige uno de los líderes de su facción antes de empezar. Usarlo gasta el turno, no una carta. El Diablo solo trae Helada, Neblina o Aguacero; la Abuela no recupera héroes.
+Cada jugador elige uno de los líderes de su facción antes de empezar. Usarlo gasta el turno, no una carta. El Diablo solo trae Helada, Neblina o Aguacero; la Abuela y la Guardabosques no recuperan héroes ni espías.
 
 ## Reglas de desempate y detalle
 
@@ -254,5 +254,5 @@ Cada jugador elige uno de los líderes de su facción antes de empezar. Usarlo g
 - Una fila solo se duplica una vez.
 - Orden de la fuerza: clima, vínculo, moral y chiva.
 - El espía queda en el lado rival y, al terminar la ronda, va al descarte de ese lado.
-- El mazo completo tiene las 24 cartas de la facción y las 8 especiales. En **Armar mazo** se pueden quitar cartas, pero deben quedar al menos 18 unidades. La IA siempre usa el mazo completo.
+- El mazo completo tiene todas las cartas base de la facción y las 8 especiales. En **Armar mazo** se pueden quitar cartas, pero deben quedar al menos 18 unidades. La IA siempre usa el mazo completo.
 - Si una ronda termina empatada, los dos pierden una vida.
