@@ -85,18 +85,37 @@ function elegirDificultad() {
     </div>`;
 }
 
-// Un cuadro con escudo por cada facción. valor(v) es lo que recibe el botón.
-const bandos = (accion, valor = v => v) => `<div class="bandos">${Object.entries(FACCIONES).map(([v, x]) =>
-  `<button data-a="${accion}" data-v="${valor(v)}">${escudo(v)}<b>${x.nombre}</b><small>${x.ventaja}</small></button>`).join('')}</div>`;
-
-// modo: 'ia' (partida rápida) o 'dos' (dos en un celular).
-function elegirBando(modo) {
+// Un cuadro con escudo por cada facción. Tocar solo la marca; se elige con "Listo".
+let prefijo = ''; // lo que va antes de la facción en el botón "Listo"
+function pantallaBandos(titulo, accion, atras, antes, marcada) {
+  prefijo = antes;
   app.innerHTML = `
     <div class="centro menu">
-      <h2>${modo === 'ia' ? 'Elige tu facción' : 'Facción del jugador 1'}</h2>
-      ${bandos('nueva', v => `${modo}:${v}`)}
-      <button class="ajustes" data-a="${modo === 'ia' ? 'rapida' : 'multijugador'}">← Volver</button>
+      ${titulo}
+      <div class="bandos">${Object.entries(FACCIONES).map(([v, x]) =>
+        `<button data-a="marcar" data-v="${v}">${escudo(v)}<b>${x.nombre}</b><small>${x.ventaja}</small></button>`).join('')}</div>
+      <p class="explica" role="status">Toca una facción para ver su ventaja.</p>
+      <div class="par">${atras}<button class="principal" data-a="${accion}" data-listo disabled>Listo</button></div>
     </div>`;
+  if (marcada) marcar(marcada);
+}
+
+function marcar(faccion) {
+  for (const b of app.querySelectorAll('.bandos button')) {
+    b.classList.toggle('marcada', b.dataset.v === faccion);
+    b.setAttribute('aria-pressed', b.dataset.v === faccion);
+  }
+  const { ventaja, explica } = FACCIONES[faccion];
+  app.querySelector('.explica').textContent = `${ventaja}: ${explica}`;
+  const listo = app.querySelector('[data-listo]');
+  listo.dataset.v = prefijo + faccion;
+  listo.disabled = false;
+}
+
+// modo: 'ia' (partida rápida) o 'dos' (dos en un celular).
+function elegirBando(modo, marcada) {
+  pantallaBandos(`<h2>${modo === 'ia' ? 'Elige tu facción' : 'Facción del jugador 1'}</h2>`, 'nueva',
+    `<button class="ajustes" data-a="${modo === 'ia' ? 'rapida' : 'multijugador'}">← Volver</button>`, `${modo}:`, marcada);
 }
 
 function nueva(v) {
@@ -150,10 +169,9 @@ function enRed(enlazar) {
   });
 }
 
-function elegirFaccion() {
-  app.innerHTML = `<div class="centro"><h1>¡Conectados!</h1><h2>Elige tu facción</h2>
-    ${bandos('faccionRed')}
-    <button class="ajustes" data-a="inicio">Salir</button></div>`;
+function elegirFaccion(marcada) {
+  pantallaBandos('<h1>¡Conectados!</h1><h2>Elige tu facción</h2>', 'faccionRed',
+    '<button class="ajustes" data-a="inicio">Salir</button>', '', marcada);
 }
 
 // Llega el estado de la partida (de este celular o del otro) y lo que acaba de pasar.
@@ -347,7 +365,7 @@ function pintar() {
       <div class="lideres">${lideresDe(yo.faccion).map(n => `<button class="carta con-arte ${yo.lider === n ? 'elegida' : ''}" data-c="lider:${n}" data-a="lider" data-v="${n}">${imagen({ nombre: n })}<span>${n}</span></button>`).join('')}</div>
       <p>${LIDERES[yo.lider].ayuda}</p>
       <div class="rejilla">${yo.mano.map(c => carta(c, yo.cambios ? 'cambiar' : '')).join('')}</div>
-      <button data-a="confirmar">Listo</button></div>`;
+      <div class="par">${!sesion && (contraIA || !p.jugadores[1 - viendo].listo) ? '<button class="ajustes" data-a="volverBando">← Volver</button>' : ''}<button data-a="confirmar">Listo</button></div></div>`;
     return;
   }
   const c = yo.mano.find(x => x.id === elegida);
@@ -432,8 +450,12 @@ app.addEventListener('click', e => {
   if (a === 'red') return enRed(conectar);
   if (a === 'internet') return enRed(conectarInternet);
   if (a === 'revancha') return elegirFaccion();
+  if (a === 'marcar') return marcar(v);
+  // Se eligió la facción por error: la partida aún no empieza, se vuelve a escoger.
+  if (a === 'volverBando') return elegirBando(contraIA ? 'ia' : 'dos', p.jugadores[viendo].faccion);
+  if (a === 'otraFaccion') { sesion.retirar(); return elegirFaccion(v); }
   if (a === 'faccionRed') {
-    app.innerHTML = '<div class="centro"><h2>Esperando a tu amigo…</h2><button class="ajustes" data-a="inicio">Salir</button></div>';
+    app.innerHTML = `<div class="centro"><h2>Esperando a tu amigo…</h2><div class="par"><button class="ajustes" data-a="otraFaccion" data-v="${v}">← Volver</button><button class="ajustes" data-a="inicio">Salir</button></div></div>`;
     return sesion.elegir(v, mazoGuardado(v));
   }
   // En red, las jugadas van a la sesión y la pantalla se actualiza cuando vuelve el estado.

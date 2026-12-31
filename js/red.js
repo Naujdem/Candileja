@@ -68,12 +68,18 @@ export function crearSesion({ anfitrion, enviar, alEstado, previa }) {
       mio = { faccion, quitadas };
       empezar();
     },
+    // Se arrepiente de la facción antes de que empiece la partida.
+    retirar() {
+      if (anfitrion) mio = null;
+      else { eleccion = null; enviar({ tipo: 'retiro' }); }
+    },
     hacer(accion) {
       if (anfitrion) actuar(yo, accion);
       else enviar({ tipo: 'accion', accion });
     },
     recibir(m) {
       if (anfitrion && m.tipo === 'hola' && (!p || p.fase === 'fin')) { suyo = m; empezar(); }
+      if (anfitrion && m.tipo === 'retiro') suyo = null;
       if (anfitrion && m.tipo === 'accion') actuar(1 - yo, m.accion);
       if (!anfitrion && m.tipo === 'estado') {
         p = m.estado; yo = m.tu;
