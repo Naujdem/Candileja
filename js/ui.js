@@ -8,6 +8,7 @@ import { jugarDificil } from './ia-dificil.js';
 import { dibujo, icono, iconos, escudo, NOMBRE_FILA, dibujoMenu } from './arte.js';
 import { sonar } from './sonido.js';
 import * as efectos from './efectos.js';
+import { REGLAS } from './reglas.js';
 import { conectar, cerrar, entregar } from './conexion.js';
 import { crearMesaWifi } from './grupo-wifi.js';
 import { crearSesion } from './red.js';
@@ -99,8 +100,9 @@ function portada() {
       <h1>Candileja</h1>
       ${tarjeta('rapida', 'Un solo jugador', 'Partida rápida y modos de juego', 'persona', 'principal')}
       ${tarjeta('multijugador', 'Multijugador', 'Con otras personas', 'personas')}
+      ${tarjeta('reglas', 'Cómo jugar', 'Las reglas en un minuto', 'vela')}
       <div class="pie"><button class="ajustes" data-a="mazo">${dibujoMenu('cartas')} Armar mazo</button><button class="ajustes" data-a="ajustes">${dibujoMenu('ajustes')} Ajustes</button></div>
-      <small>Versión 37</small>
+      <small>Versión 38</small>
     </div>`;
 }
 
@@ -848,6 +850,7 @@ app.addEventListener('click', e => {
     return menuSolo();
   }
   if (a === 'portada') return portada();
+  if (a === 'reglas') return pantalla('Cómo jugar', REGLAS, 'portada');
   if (a === 'rapida') return elegirDificultad();
   if (a === 'solo') return menuSolo();
   if (a === 'rapidaIA') return elegirBando('ia');

@@ -495,3 +495,9 @@ p.codigo { padding: 8px 18px 8px 26px; font: bold 32px var(--titulo); letter-spa
 /* Letrero de "Tu turno": no tapa los toques */
 .cartel-turno { position: fixed; top: 40%; left: 50%; z-index: 24; translate: -50% -50%; padding: 12px 28px; white-space: nowrap; font: bold 28px var(--titulo); color: #ffd58f; background: #1b1410f2; border: 2px solid var(--oro); border-radius: 14px; box-shadow: 0 0 28px #ff9a2f99; pointer-events: none; animation: turno 1.3s forwards; }
 @keyframes turno { 0% { opacity: 0; scale: .6; } 15% { opacity: 1; scale: 1.08; } 25%, 80% { opacity: 1; scale: 1; } 100% { opacity: 0; } }
+
+/* Cómo jugar */
+details.regla { flex: 0 0 auto; width: min(100%, 360px); padding: 0 12px; text-align: left; font-size: 14px; color: #f3e9d8; background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; }
+.regla summary { padding: 12px 0; font: bold 16px var(--titulo); color: #ffd58f; cursor: pointer; }
+.regla ul { padding: 0 0 12px 18px; line-height: 1.45; }
+.regla li { margin-bottom: 4px; }
