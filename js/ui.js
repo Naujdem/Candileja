@@ -558,7 +558,7 @@ function turnoIA() {
   clearTimeout(reloj);
   if (resultado || p.fase !== 'juego' || !leToca()) return;
   reloj = setTimeout(() => {
-    if (enPausa() || document.querySelector('.cartel-ronda, .destello-lider')) return turnoIA(); // la IA espera al letrero
+    if (enPausa() || document.querySelector('.cartel-ronda, .destello-lider, .fx')) return turnoIA(); // la IA espera a los letreros y animaciones
     const antes = p.historial.length, cartasAntes = enTablero();
     const quien = p.turno;
     const jugada = p.modo ? jugarIAGrupo(p, quien, nivel === 'dificil') : nivel === 'dificil' ? jugarDificil(p, IA) : jugarIA(p, IA);

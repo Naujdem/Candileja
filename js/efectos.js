@@ -68,6 +68,36 @@ function habilidades() {
   }
 }
 
+// Habilidades que traen otras cartas: Médico, Reunión y Dinastía. Miran toda la mesa, no solo una fila.
+function llamadas() {
+  const nuevas = [...app.querySelectorAll('.fila')].filter(f => foto.filas.has(claveFila(f)))
+    .flatMap(enMesa).filter(c => !foto.fuerzas.has(c.dataset.c));
+  const llega = h => nuevas.filter(c => c.dataset.h === h);
+  // Entran una detrás de otra, con un anillo del color de la habilidad.
+  const entran = (cartas, tipo) => cartas.forEach((c, i) => {
+    const espera = `${200 + i * 110}ms`;
+    c.classList.add(tipo);
+    c.style.animationDelay = espera;
+    capa(c, `anillo-${tipo}`);
+    c.lastChild.style.animationDelay = espera;
+  });
+
+  const reunidas = llega('Reunión').length > 1 ? llega('Reunión') : [];
+  entran(reunidas, 'llamada');
+
+  for (const c of llega('Dinastía')) {
+    capa(c, 'corona', '♛');
+    entran(nuevas.filter(x => x.querySelector('span').textContent === 'Hijo del Cacique'), 'llamada');
+  }
+
+  // El médico solo se marca si de verdad revivió a alguien (llegan al menos dos cartas a la vez).
+  const medicos = llega('Médico');
+  if (medicos.length && nuevas.length > 1) {
+    for (const c of medicos) capa(c, 'medico', '✚');
+    entran(nuevas.filter(c => !medicos.includes(c) && !reunidas.includes(c)), 'revive');
+  }
+}
+
 // Letrero al empezar: quién empieza. En la ronda 1 la vela se enciende; después se apaga.
 function anunciar(numero, empieza) {
   const aviso = Object.assign(document.createElement('div'), { className: `cartel-ronda${numero === 1 ? ' inicio' : ''}`, role: 'status' });
@@ -122,7 +152,10 @@ export function animar(ronda, viendo, empieza) {
   for (const [k, v] of velas()) {
     [...v.children].slice(prendidas(v), foto.velas.get(k) ?? 0).forEach(i => i.classList.add('apagandose'));
   }
-  if (foto.ronda === ronda && !sinMovimiento()) habilidades();
+  if (foto.ronda === ronda && !sinMovimiento()) {
+    habilidades();
+    llamadas();
+  }
   // Si cambió quien mira, las filas cambian de sitio y la copia saldría en otro lado.
   if (foto.viendo === viendo && !sinMovimiento()) {
     const barrida = foto.ronda !== ronda;
