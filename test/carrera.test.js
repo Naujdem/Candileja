@@ -32,17 +32,17 @@ test('estampitas: cada ruta da 5 distintas y están en el álbum rival', () => {
     const pagina = paginaAlbum(ORDEN[(i + 1) % 5]).map(c => c.nombre);
     assert.ok(nombres.every(n => pagina.includes(n)));
   }
-  assert.equal(paginaAlbum('comunes').length, 8);
+  assert.equal(paginaAlbum('comunes').length, 9);
 });
 
 test('una ruta completa junta todas las cartas de la facción', () => {
   for (const f of ORDEN) {
     const todas = cartasGanadas(f, FINAL + 1);
-    assert.equal(todas.length, 17, f);
+    assert.equal(todas.length, 18, f);
     assert.ok(todas.every(Boolean), f);
     const mazo = mazoCarrera(f, 0, todas);
     assert.deepEqual(Object.keys(mazo).filter(n => n !== '*' && mazo[n] !== 0), [], f);
-    assert.equal(premiosDe(f, FINAL).length, 1, f);
+    assert.equal(premiosDe(f, FINAL).length, 2, f);
   }
 });
 

@@ -184,3 +184,9 @@ test('sin cartas, todavía se puede usar el líder', () => {
   jugar(p, { fila: 'C' });
   assert.equal(p.jugadores[0].paso, false);
 });
+
+test('el Vendaval pone clima en distancia y asedio a la vez', () => {
+  const p = mesa('Vendaval');
+  assert.ok(jugarCarta(p, 0, p.jugadores[0].mano[0].id));
+  assert.deepEqual([...p.climas].sort(), ['A', 'D']);
+});

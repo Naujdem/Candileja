@@ -13,7 +13,7 @@ test('el clima no afecta a una carta Aclimatada', () => {
 });
 
 test('Naturaleza: la reserva queda fuera del mazo base y hay tres líderes', () => {
-  assert.equal(contarMazo('naturaleza').total, 33);
+  assert.equal(contarMazo('naturaleza').total, 34);
   assert.equal(lideresDe('naturaleza').length, 3);
 });
 

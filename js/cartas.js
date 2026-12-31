@@ -75,7 +75,7 @@ const NEUTRALES = [['La Papayera', 1, 2, 'C', 'Cuerno']];
 
 // [nombre, copias, efecto]. Van en los dos mazos.
 const ESPECIALES = [
-  ['Helada del Páramo', 1, 'helada'], ['Neblina', 1, 'neblina'], ['Aguacero', 1, 'aguacero'], ['Veranillo', 1, 'veranillo'],
+  ['Helada del Páramo', 1, 'helada'], ['Neblina', 1, 'neblina'], ['Aguacero', 1, 'aguacero'], ['Vendaval', 1, 'vendaval'], ['Veranillo', 1, 'veranillo'],
   ['Chiva con Papayera', 2, 'chiva'], ['Candelazo', 1, 'candelazo'], ['Máscara', 1, 'mascara'],
 ];
 
@@ -111,10 +111,10 @@ export const GRUPOS = {
   'Marimba de Chonta': 'pacifico', 'Cununos': 'pacifico',
 };
 
-export const CLIMAS = { helada: 'C', neblina: 'D', aguacero: 'A' };
+export const CLIMAS = { helada: 'C', neblina: 'D', aguacero: 'A', vendaval: 'DA' }; // el Vendaval cae en dos filas
 
 export const AYUDA = {
-  'Transformación': 'Mientras haya Aguacero se vuelve caimán y su fuerza pasa a 9.',
+  'Transformación': 'Mientras llueva en asedio (Aguacero o Vendaval) se vuelve caimán y su fuerza pasa a 9.',
   'Héroe': 'No la afecta ninguna carta ni habilidad.',
   'Aparición': 'Cuando sale de la mesa (quemada o al acabar la ronda), deja un Espanto de fuerza 6 en su fila.',
   'Ñapa': 'Si al jugarla vas perdiendo la ronda, robas 1 carta.',
@@ -132,6 +132,7 @@ export const AYUDA = {
   helada: 'Las unidades de cuerpo a cuerpo de ambos lados quedan en 1.',
   neblina: 'Las unidades a distancia de ambos lados quedan en 1.',
   aguacero: 'Las unidades de asedio de ambos lados quedan en 1.',
+  vendaval: 'Las unidades a distancia y de asedio de ambos lados quedan en 1.',
   veranillo: 'Quita todos los climas.',
   chiva: 'Duplica la fuerza de una fila tuya.',
   candelazo: 'Destruye la unidad más fuerte de la mesa (todas si empatan).',

@@ -7,16 +7,16 @@ import { accionMazo, mazoGuardado, resumenMazo, liderGuardado } from '../js/mazo
 test('las cartas quitadas no salen en la partida', () => {
   const p = crearPartida(['mitos', 'fiesta'], Math.random, [{ 'Brujas': 2, 'Neblina': 1 }]);
   const nombres = j => [...p.jugadores[j].mazo, ...p.jugadores[j].mano].map(c => c.nombre);
-  assert.equal(nombres(0).length, 30);
+  assert.equal(nombres(0).length, 31);
   assert.equal(nombres(0).filter(n => n === 'Brujas').length, 1);
   assert.ok(!nombres(0).includes('Neblina'));
-  assert.equal(nombres(1).length, 41);
+  assert.equal(nombres(1).length, 42);
 });
 
 test('un mazo guardado por debajo del mínimo se ignora', () => {
   const quitadas = { 'Brujas': 3, 'Duendes': 3, 'El Guando': 1 };
   assert.ok(!contarMazo('mitos', quitadas).valido);
-  assert.equal(crearMazo('mitos', 'a', quitadas).length, 33);
+  assert.equal(crearMazo('mitos', 'a', quitadas).length, 34);
 });
 
 test('cada toque mueve una copia y respeta el mínimo de unidades', () => {

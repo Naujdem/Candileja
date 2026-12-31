@@ -4,7 +4,7 @@ import { crearMazo } from '../js/cartas.js';
 import { crearPartida, elegirInicio, confirmarCambio, opciones, jugarCarta, pasar, opcionesLider } from '../js/motor.js';
 import { cambiarIA, jugarIA } from '../js/ia.js';
 
-test('el mazo de Resistencia tiene 33 cartas', () => assert.equal(crearMazo('resistencia', 'r').length, 33));
+test('el mazo de Resistencia tiene 34 cartas', () => assert.equal(crearMazo('resistencia', 'r').length, 34));
 
 test('Resistencia decide quién empieza', () => {
   const p = crearPartida(['resistencia', 'mitos']);

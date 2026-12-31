@@ -1,6 +1,6 @@
 # Cartas de Candileja
 
-5 facciones con 3 líderes cada una. Cada mazo base lleva 24 unidades propias (Fiesta 32), La Papayera y 8 especiales; las cartas de reserva van aparte. Fuerzas ajustadas con simulaciones.
+5 facciones con 3 líderes cada una. Cada mazo base lleva 24 unidades propias (Fiesta 32), La Papayera y 9 especiales; las cartas de reserva van aparte. Fuerzas ajustadas con simulaciones.
 
 Filas: **C** cuerpo a cuerpo, **D** distancia, **A** asedio, **C/D** se elige al jugarla.
 
@@ -8,7 +8,7 @@ Filas: **C** cuerpo a cuerpo, **D** distancia, **A** asedio, **C/D** se elige al
 
 | Habilidad | Efecto |
 |---|---|
-| Transformación | Mientras haya Aguacero vale 9 |
+| Transformación | Con Aguacero o Vendaval vale 9 |
 | Héroe | No la afecta ninguna carta ni habilidad |
 | Espía | Va al lado rival y robas 2 cartas |
 | Médico | Revive una unidad (no héroe) de tu descarte y la juegas. Si es otro médico, también revive |
@@ -238,6 +238,7 @@ No están en el mazo base: se agregan en **Armar mazo**.
 | Helada del Páramo | 1 | Las unidades de C de ambos lados quedan en 1 |
 | Neblina | 1 | Lo mismo en D |
 | Aguacero | 1 | Lo mismo en A |
+| Vendaval | 1 | Lo mismo en D y A a la vez |
 | Veranillo | 1 | Quita todos los climas |
 | Chiva con Papayera | 2 | Duplica la fuerza de una fila tuya |
 | Candelazo | 1 | Destruye la unidad más fuerte de la mesa (todas si hay empate) |
@@ -271,5 +272,5 @@ Cada jugador elige uno de los líderes de su facción antes de empezar. Usarlo g
 - Una fila solo se duplica una vez (Chiva, líder o Cuerno).
 - Orden de la fuerza: clima, vínculo, moral, emboscada, posteridad y, al final, el doble (Chiva, líder o Cuerno).
 - El espía queda en el lado rival y, al terminar la ronda, va al descarte de ese lado.
-- El mazo completo tiene todas las cartas base de la facción, La Papayera y las 8 especiales. En **Armar mazo** se pueden quitar cartas, pero deben quedar al menos 23 unidades (31 en Fiesta). La IA siempre usa el mazo completo.
+- El mazo completo tiene todas las cartas base de la facción, La Papayera y las 9 especiales. En **Armar mazo** se pueden quitar cartas, pero deben quedar al menos 23 unidades (31 en Fiesta). La IA siempre usa el mazo completo.
 - Si una ronda termina empatada, los dos pierden una vida, salvo que uno sea de Legado y la gane.

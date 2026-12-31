@@ -98,7 +98,7 @@ const esHeroe = c => c.heroe;
 const comun = c => esUnidad(c) && !esHeroe(c);
 const mejor = lista => [...lista].sort((a, b) => b.fuerza - a.fuerza)[0];
 
-// El Hombre Caimán cambia de forma mientras el Aguacero está en la mesa.
+// El Hombre Caimán cambia de forma mientras la lluvia (Aguacero o Vendaval) está en la mesa.
 export const transformado = (p, l, c) => c.habilidad === 'Transformación' && climasDe(p, l).includes('A');
 
 // Fuerza real de una carta en la mesa: clima, luego vínculo, moral y chiva.
@@ -187,7 +187,7 @@ export function opcionesLider(p, j) {
   const { poder } = LIDERES[jug.lider];
   const uno = p.modo === 'uno';
   if (poder === 'diablo') return jug.mazo.filter(c => CLIMAS[c.efecto]).flatMap(c => {
-    const falta = rival => alcance(p, rival).some(x => !climasDe(p, x).includes(CLIMAS[c.efecto]));
+    const falta = rival => alcance(p, rival).some(x => [...CLIMAS[c.efecto]].some(f => !climasDe(p, x).includes(f)));
     if (uno) return aQuien(p, j).filter(falta).map(rival => ({ carta: c.id, rival }));
     return falta() ? [{ carta: c.id }] : [];
   });
@@ -212,7 +212,7 @@ export function opcionesLider(p, j) {
 function ponerClima(p, fila, rival) {
   for (const l of p.lados ? alcance(p, rival) : [0]) {
     const climas = climasDe(p, l);
-    if (!climas.includes(fila)) climas.push(fila);
+    for (const f of fila) if (!climas.includes(f)) climas.push(f);
   }
 }
 

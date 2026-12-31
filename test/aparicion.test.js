@@ -15,7 +15,7 @@ function partida() {
 test('la reserva empieza fuera del mazo y se puede agregar y quitar', () => {
   const anima = carta('El Ánima Sola');
   assert.equal(copiasEnMazo(anima, {}), 0);
-  assert.equal(contarMazo('mitos').total, 33);
+  assert.equal(contarMazo('mitos').total, 34);
   assert.ok(!crearMazo('mitos', 'x').some(c => c.reserva));
   accionMazo('faccion', 'mitos');
   accionMazo('poner', anima.nombre);

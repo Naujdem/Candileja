@@ -53,7 +53,7 @@ export function premiosDe(faccion, i) {
     5: [comunes[2]], 7: [comunes[3]], 9: [h[1], 'Candelazo'],
     10: [comunes[4]], 12: [comunes[5]], 14: [comunes[6], 'Máscara'],
     15: [comunes[7]], 17: [comunes[8]], 19: [h[2], 'Chiva con Papayera'],
-    [FINAL]: comunes.slice(9),
+    [FINAL]: [...comunes.slice(9), 'Vendaval'],
   };
   return plan[i] ?? [];
 }

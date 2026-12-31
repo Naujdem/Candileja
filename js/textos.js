@@ -20,6 +20,7 @@ export const TEXTOS = {
   'El Cura sin Cabeza': [M, 'Fantasma de un sacerdote decapitado que ronda iglesias y calles solitarias.', 'Muchos pueblos coloniales tienen su propia versión.'],
   'El Riviel': [M, 'Alma en pena del Pacífico que navega de noche con una luz y hace naufragar canoas.', 'Explica los temores de navegar a oscuras.'],
   'El Hombre Caimán': [M, 'Pescador de Plato, Magdalena, que se volvió caimán para espiar a las bañistas y no pudo recuperar del todo su forma.', 'Es la leyenda que inspiró la canción Se va el caimán.'],
+  'Vendaval': ['tradición', 'Viento fuerte y repentino que llega con lluvia.', 'En Colombia es temido porque levanta techos y tumba árboles.'],
   'El Poira': [M, 'Nombre que los pijaos dieron al espíritu del río, emparentado con el Mohán.', 'Conserva la huella indígena en los relatos del Tolima.'],
   'El Ánima Sola': [M, 'Alma que pena en el purgatorio sin que nadie rece por ella.', 'La devoción popular le ofrece velas y oraciones.'],
   'El Gritón': [M, 'Espanto que lanza gritos en la noche y se acerca si alguien le contesta.', 'La lección es clara: de noche no se responde a voces desconocidas.'],

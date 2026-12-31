@@ -18,7 +18,7 @@ export const REGLAS = [
   ]),
   tema('Filas y climas', [
     'Hay tres filas: <b>cuerpo a cuerpo, distancia y asedio</b>.',
-    '<b>Helada</b> (cuerpo a cuerpo), <b>Neblina</b> (distancia) y <b>Aguacero</b> (asedio) dejan en 1 las unidades de esa fila.',
+    '<b>Helada</b> (cuerpo a cuerpo), <b>Neblina</b> (distancia) y <b>Aguacero</b> (asedio) dejan en 1 las unidades de esa fila. <b>Vendaval</b> afecta distancia y asedio a la vez.',
     '<b>Veranillo</b> quita los climas.',
   ]),
   tema('Cartas especiales', [
@@ -28,7 +28,7 @@ export const REGLAS = [
   ]),
   tema('Habilidades', [
     '<b>Héroe:</b> no la afecta nada.',
-    '<b>Transformación:</b> con Aguacero, el Hombre Caimán vale 9.',
+    '<b>Transformación:</b> con lluvia en asedio, el Hombre Caimán vale 9.',
     '<b>Espía:</b> va al lado rival y robas 2 cartas.',
     '<b>Médico:</b> revive una unidad de tu descarte.',
     '<b>Vínculo:</b> las cartas iguales en una fila multiplican su fuerza.',

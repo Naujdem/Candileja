@@ -1076,7 +1076,7 @@ function destinos(c) {
       if (o.objetivo) return j === mio && mesaDe(p, j).filas[f].some(x => x.id === o.objetivo);
       // En equipos hay una sola mesa rival: con el Espía salen botones para escoger cuál de los dos.
       if (o.fila) return o.fila === f && (espia ? j !== mio && (!p.modo || p.modo === 'equipos' || o.rival === j) : j === mio);
-      if (CLIMAS[c.efecto] && f !== CLIMAS[c.efecto]) return false; // cada clima, en su fila
+      if (CLIMAS[c.efecto] && !CLIMAS[c.efecto].includes(f)) return false; // cada clima, en su fila
       // En grupo, soltar en la mesa de un rival lo escoge; en la propia, salen los botones.
       return !p.modo || o.rival === undefined || j === mio || o.rival === j;
     });
