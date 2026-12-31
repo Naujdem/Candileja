@@ -12,7 +12,7 @@ export const FILTROS = {
   C: ['Cuerpo a cuerpo', () => icono('C'), c => c.filas.includes('C')],
   D: ['Distancia', () => icono('D'), c => c.filas.includes('D')],
   A: ['Asedio', () => icono('A'), c => c.filas.includes('A')],
-  heroes: ['Héroes', () => '★', c => c.habilidad === 'Héroe'],
+  heroes: ['Héroes', () => '★', c => c.heroe],
   habilidad: ['Con habilidad', () => dibujoMenu('rayo'), c => c.habilidad && c.habilidad !== 'Héroe'],
   especiales: ['Especiales', () => '✦', c => c.efecto],
 };
@@ -31,7 +31,7 @@ export function resumenMazo(f, quitadas = {}) {
   for (const c of catalogo(f)) {
     const n = copiasEnMazo(c, quitadas);
     for (const fila of c.filas) r[fila] += n;
-    if (c.habilidad === 'Héroe') r.heroes += n;
+    if (c.heroe) r.heroes += n;
   }
   return r;
 }
@@ -48,7 +48,7 @@ function guardar(f, quitadas) {
 }
 
 const carta = (c, n, accion) => `
-  <button class="carta ${dibujo(c.nombre) ? 'con-arte' : ''} ${c.habilidad === 'Héroe' ? 'heroe' : ''} ${c.efecto ? 'especial' : ''}"
+  <button class="carta ${dibujo(c.nombre) ? 'con-arte' : ''} ${c.heroe ? 'heroe' : ''} ${c.efecto ? 'especial' : ''}"
     data-c="mazo:${c.nombre}" data-a="${accion}" data-v="${c.nombre}" aria-label="${accion === 'quitar' ? 'Quitar' : 'Poner'} ${c.nombre}, hay ${n}">
     <b>${c.efecto ? '✦' : c.fuerza}</b>${dibujo(c.nombre) ? `<img src="${dibujo(c.nombre)}" alt="">` : ''}<span>${c.nombre}</span>
     <small>${c.efecto ? 'Especial' : iconos(c.filas) + (c.habilidad ? ' ' + c.habilidad : '')}</small>

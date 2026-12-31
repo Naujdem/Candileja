@@ -2,7 +2,7 @@
 // [nombre, copias, fuerza, filas, habilidad, reserva]
 // Las de reserva empiezan fuera del mazo y se agregan en "Armar mazo".
 const MITOS = [
-  ['El Mohán', 1, 10, 'C', 'Héroe'], ['La Madremonte', 1, 10, 'D', 'Héroe'], ['La Patasola', 1, 10, 'C', 'Héroe'],
+  ['El Mohán', 1, 10, 'C', 'Héroe'], ['La Madremonte', 1, 9, 'D', 'Héroe+Moral'], ['La Patasola', 1, 10, 'C', 'Héroe'],
   ['La Llorona', 1, 4, 'D', 'Espía'], ['El Sombrerón', 1, 2, 'C', 'Espía'], ['El Silbón', 1, 7, 'D', 'Quema'],
   ['La Madre de Agua', 1, 3, 'D', 'Médico'], ['La Candileja', 1, 6, 'A', 'Quema'],
   ['Brujas', 3, 3, 'D', 'Vínculo'], ['Duendes', 3, 2, 'C', 'Reunión'], ['Perro Negro', 2, 4, 'C', 'Vínculo'],
@@ -15,7 +15,7 @@ const MITOS = [
 ];
 
 const FIESTA = [
-  ['Reina del Bambuco', 1, 10, 'D', 'Héroe'], ['El Congo Grande', 1, 10, 'C', 'Héroe'], ['El Castillo de Pólvora', 1, 10, 'A', 'Héroe'],
+  ['Reina del Bambuco', 1, 10, 'D', 'Héroe'], ['El Congo Grande', 1, 8, 'C', 'Héroe+Moral'], ['El Castillo de Pólvora', 1, 10, 'A', 'Héroe'],
   ['El Cacique', 1, 6, 'D', 'Dinastía'], ['Hijo del Cacique', 4, 4, 'D'], ['Sancocho', 1, 5, 'A', 'Médico'],
   ['La Tambora', 1, 3, 'D', 'Moral'], ['Arepas', 3, 3, 'C', 'Vínculo'], ['Hormigas Culonas', 3, 2, 'C', 'Reunión'],
   ['El Tintero', 1, 1, 'C', 'Espía'], ['La Chismosa', 1, 4, 'D', 'Espía'], ['El Colado', 1, 2, 'C', 'Espía'],
@@ -31,7 +31,7 @@ const FIESTA = [
 ];
 
 const RESISTENCIA = [
-  ['Benkos Biohó', 1, 10, 'C', 'Héroe'], ['El Cacique Calarcá', 1, 10, 'D', 'Héroe'], ['El Cacique Tundama', 1, 10, 'A', 'Héroe'],
+  ['Benkos Biohó', 1, 8, 'C', 'Héroe+Moral'], ['El Cacique Calarcá', 1, 10, 'D', 'Héroe'], ['El Cacique Tundama', 1, 10, 'A', 'Héroe'],
   ['Cimarrones del Palenque', 3, 3, 'CD', 'Reunión'], ['Comuneros', 3, 4, 'C', 'Vínculo'], ['Guerreros Pijaos', 3, 5, 'CD'],
   ['José Antonio Galán', 1, 6, 'C', 'Moral'], ['Manuela Beltrán', 1, 5, 'D', 'Quema'],
   ['Vigía del Monte', 1, 2, 'C', 'Espía'], ['La Mensajera', 1, 4, 'D', 'Espía'], ['El Arriero', 1, 1, 'D', 'Espía'],
@@ -44,7 +44,7 @@ const RESISTENCIA = [
 ];
 
 const NATURALEZA = [
-  ['El Jaguar', 1, 10, 'C', 'Héroe'], ['El Cóndor de los Andes', 1, 10, 'A', 'Héroe'], ['La Anaconda', 1, 10, 'D', 'Héroe'],
+  ['El Jaguar', 1, 10, 'C', 'Héroe'], ['El Cóndor de los Andes', 1, 10, 'A', 'Héroe'], ['La Anaconda', 1, 8, 'D', 'Héroe+Médico'],
   ['Chigüiros', 3, 3, 'C', 'Reunión'], ['Guacamayas', 3, 3, 'D', 'Vínculo'], ['Titíes', 3, 3, 'CD'],
   ['Oso de Anteojos', 1, 5, 'C'], ['Rana Dorada', 1, 4, 'C'], ['Frailejón', 1, 1, 'A', 'Médico'],
   ['El Colibrí', 1, 1, 'D', 'Espía'], ['La Zarigüeya', 1, 2, 'C', 'Espía'], ['El Búho Currucutú', 1, 4, 'D', 'Espía'],
@@ -57,7 +57,7 @@ const NATURALEZA = [
 ];
 
 const LEGADO = [
-  ['Antonio Nariño', 1, 10, 'C', 'Héroe'], ['Simón Bolívar', 1, 10, 'C', 'Héroe'], ['Débora Arango', 1, 10, 'D', 'Héroe'],
+  ['Antonio Nariño', 1, 10, 'C', 'Héroe'], ['Simón Bolívar', 1, 9, 'C', 'Héroe+Médico'], ['Débora Arango', 1, 10, 'D', 'Héroe'],
   ['El Pueblo', 3, 4, 'C', 'Vínculo'], ['Expedición Botánica', 3, 3, 'CD', 'Reunión'], ['Jorge Eliécer Gaitán', 1, 6, 'C', 'Moral'],
   ['Gabriel García Márquez', 1, 3, 'D', 'Médico'], ['Manuel Elkin Patarroyo', 1, 2, 'D', 'Médico'],
   ['Policarpa Salavarrieta', 1, 4, 'D', 'Espía'], ['El Pregonero', 1, 2, 'C', 'Espía'], ['El Tertuliano', 1, 1, 'D', 'Espía'],
@@ -69,6 +69,9 @@ const LEGADO = [
   ['Virginia Gutiérrez de Pineda', 1, 7, 'D', '', true], ['Orlando Fals Borda', 1, 7, 'C', '', true], ['El Observatorio', 1, 6, 'A', '', true],
   ['La Cartilla', 1, 2, 'D', 'Moral', true], ['La Comisión Corográfica', 1, 4, 'CD', '', true],
 ];
+
+// Unidades neutrales: van en todos los mazos.
+const NEUTRALES = [['La Papayera', 1, 2, 'C', 'Cuerno']];
 
 // [nombre, copias, efecto]. Van en los dos mazos.
 const ESPECIALES = [
@@ -121,6 +124,7 @@ export const AYUDA = {
   'Médico': 'Revive una unidad de tu descarte.',
   'Vínculo': 'Las iguales en la fila multiplican su fuerza.',
   'Moral': '+1 a las demás unidades de su fila.',
+  'Cuerno': 'Duplica las demás unidades de su fila.',
   'Reunión': 'Trae de la mano y del mazo sus copias y las cartas de su grupo.',
   'Dinastía': 'Trae a todos sus hijos de la mano y del mazo.',
   'Quema': 'Si la fila rival de enfrente suma 10 o más, destruye su unidad más fuerte.',
@@ -143,17 +147,20 @@ export const FACCIONES = {
 
 // Todas las cartas que puede llevar el mazo de una facción: las suyas y las especiales.
 export const catalogo = faccion => [
-  ...FACCIONES[faccion].cartas.map(([nombre, copias, fuerza, filas, habilidad = '', reserva = false]) =>
-    ({ nombre, copias, fuerza, filas: filas.split(''), habilidad, reserva })),
+  // 'Héroe+Moral' es un héroe que además tiene habilidad.
+  ...[...FACCIONES[faccion].cartas, ...NEUTRALES].map(([nombre, copias, fuerza, filas, texto = '', reserva = false]) => {
+    const [primera, segunda] = texto.split('+');
+    return { nombre, copias, fuerza, filas: filas.split(''), habilidad: segunda ?? primera, heroe: primera === 'Héroe', reserva };
+  }),
   ...ESPECIALES.map(([nombre, copias, efecto]) =>
     ({ nombre, copias, fuerza: 0, filas: [], habilidad: '', efecto })),
 ];
 
 // Armar mazo. Solo se guardan las copias quitadas: { nombre: cuántas }.
 // Sin dato guardado, las de reserva están fuera y las demás dentro.
-export const MIN_UNIDADES = 22;
+export const MIN_UNIDADES = 23;
 // Fiesta tiene más unidades base: con el mínimo general podía botar todo lo flojo y ganaba demasiado.
-export const minUnidades = faccion => faccion === 'fiesta' ? 30 : MIN_UNIDADES;
+export const minUnidades = faccion => faccion === 'fiesta' ? 31 : MIN_UNIDADES;
 export const copiasEnMazo = (carta, quitadas) => Math.max(0, carta.copias - (quitadas[carta.nombre] ?? (carta.reserva ? carta.copias : 0)));
 
 export function contarMazo(faccion, quitadas = {}) {

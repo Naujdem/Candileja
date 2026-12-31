@@ -512,7 +512,7 @@ function sonarJugada(c, antes) {
   const quema = (c.efecto === 'candelazo' || c.habilidad === 'Quema') && enTablero() < antes + (c.efecto ? 0 : 1);
   if (quema) return sonar('quema');
   if (c.efecto) return sonar(CLIMAS[c.efecto] ? 'clima' : c.efecto === 'veranillo' ? 'sol' : 'especial');
-  sonar(c.habilidad === 'Héroe' ? 'heroe' : c.habilidad === 'Espía' ? 'espia' : 'carta');
+  sonar(c.heroe ? 'heroe' : c.habilidad === 'Espía' ? 'espia' : 'carta');
 }
 
 // Si le toca a la IA, espera un momento para que se vea la jugada.
@@ -545,7 +545,7 @@ function relevo(j, mensaje = '') {
 const imagen = c => dibujo(c.nombre) ? `<img src="${dibujo(c.nombre)}" alt="">` : '';
 
 const carta = (c, accion = '', fuerza = c.fuerza) => `
-  <button class="carta ${dibujo(c.nombre) ? 'con-arte' : ''} ${c.habilidad === 'Héroe' ? 'heroe' : ''} ${c.efecto ? 'especial' : ''} ${elegida === c.id ? 'elegida' : ''}" data-c="${c.id}" ${accion ? `data-a="${accion}" data-v="${c.id}"` : ''}>
+  <button class="carta ${dibujo(c.nombre) ? 'con-arte' : ''} ${c.heroe ? 'heroe' : ''} ${c.efecto ? 'especial' : ''} ${elegida === c.id ? 'elegida' : ''}" data-c="${c.id}" ${accion ? `data-a="${accion}" data-v="${c.id}"` : ''}>
     <b class="${fuerza > c.fuerza ? 'sube' : fuerza < c.fuerza ? 'baja' : ''}">${c.efecto ? '✦' : fuerza}</b>${imagen(c)}<span>${c.nombre}</span>
     <small>${c.efecto ? 'Especial' : iconos(c.filas) + (c.habilidad ? ' ' + c.habilidad : '')}</small>
   </button>`;
@@ -566,7 +566,7 @@ function ficha(id, boton) {
 function fichaCarta(c, ahora) {
   return `${imagen(c)}<h2>${c.nombre}</h2>
     <p>${c.efecto ? 'Carta especial' : `Fuerza ${ahora}${ahora != c.fuerza ? ` (normal ${c.fuerza})` : ''} · ${c.filas.map(f => `${icono(f)} ${NOMBRE_FILA[f]}`).join(' o ')}`}</p>
-    <p>${c.habilidad ? `<b>${c.habilidad}:</b> ` : ''}${AYUDA[c.efecto || c.habilidad] ?? 'Sin habilidad.'}</p>`;
+    <p>${c.habilidad ? `<b>${c.habilidad}:</b> ` : ''}${AYUDA[c.efecto || c.habilidad] ?? 'Sin habilidad.'}</p>${c.heroe && c.habilidad !== 'Héroe' ? `<p><b>Héroe:</b> ${AYUDA['Héroe']}</p>` : ''}`;
 }
 
 const lado = (j, orden) => orden.map(f => {
@@ -659,7 +659,7 @@ function informe(c) {
   if (c) {
     const pista = !miTurno ? 'Espera tu turno.' : !opciones(p, viendo, c).length ? 'Ahora no se puede jugar.'
       : porEscoger?.id === c.id ? 'Escoge abajo.' : 'Arrástrala al tablero.';
-    return caja(c.nombre, AYUDA[c.efecto || c.habilidad] ?? 'Sin habilidad.', pista);
+    return caja(c.nombre, (c.heroe && c.habilidad !== 'Héroe' ? 'Héroe. ' : '') + (AYUDA[c.efecto || c.habilidad] ?? 'Sin habilidad.'), pista);
   }
   const titulo = miTurno ? 'Tu turno' : yo.paso ? 'Ya pasaste' : p.modo ? `Turno de ${p.jugadores[p.turno].nombre}…` : contraIA ? 'La IA está pensando…' : 'Turno de tu amigo…';
   return caja(titulo, ultima);

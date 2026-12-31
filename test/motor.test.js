@@ -17,8 +17,8 @@ const jugarPrimera = p => {
 };
 
 test('cada mazo tiene sus cartas completas', () => {
-  assert.equal(crearMazo('mitos', 'a').length, 32);
-  assert.equal(crearMazo('fiesta', 'b').length, 40);
+  assert.equal(crearMazo('mitos', 'a').length, 33);
+  assert.equal(crearMazo('fiesta', 'b').length, 41);
 });
 
 test('solo se pueden cambiar 2 cartas y no vuelve la misma', () => {
@@ -29,7 +29,7 @@ test('solo se pueden cambiar 2 cartas y no vuelve la misma', () => {
     assert.notEqual(p.jugadores[0].mano[0].id, id);
   }
   assert.ok(!cambiarCarta(p, 0, p.jugadores[0].mano[0].id));
-  assert.equal(p.jugadores[0].mano.length + p.jugadores[0].mazo.length, 32);
+  assert.equal(p.jugadores[0].mano.length + p.jugadores[0].mazo.length, 33);
 });
 
 test('turnos: se alternan y quien pasa no vuelve a jugar', () => {
@@ -75,7 +75,7 @@ test('1000 partidas con jugadas al azar terminan sin perder ni duplicar cartas',
     }
     assert.equal(p.fase, 'fin');
     const ids = p.jugadores.flatMap(j => [...j.mazo, ...j.mano, ...j.descarte, ...Object.values(j.filas).flat()]).map(c => c.id);
-    assert.equal(ids.length, 72);
-    assert.equal(new Set(ids).size, 72);
+    assert.equal(ids.length, 74);
+    assert.equal(new Set(ids).size, 74);
   }
 });

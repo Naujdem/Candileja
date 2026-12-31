@@ -18,7 +18,7 @@ test('Emboscada suma 4 solo mientras el rival tenga más cartas en la fila', () 
 });
 
 test('Resistencia: la reserva queda fuera del mazo base y hay tres líderes', () => {
-  assert.equal(contarMazo('resistencia').total, 32);
+  assert.equal(contarMazo('resistencia').total, 33);
   assert.equal(lideresDe('resistencia').length, 3);
 });
 

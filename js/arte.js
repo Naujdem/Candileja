@@ -6,7 +6,7 @@ const ARTE = {
   'El Guando': 'guando', 'La Tunda': 'tunda', 'La Muelona': 'muelona', 'La Mula de Tres Patas': 'mula',
   'El Cura sin Cabeza': 'cura', 'El Riviel': 'riviel', 'El Poira': 'poira',
   'Helada del Páramo': 'helada', 'Neblina': 'neblina', 'Aguacero': 'aguacero', 'Veranillo': 'veranillo',
-  'Chiva con Papayera': 'chiva', 'Candelazo': 'candelazo', 'Máscara': 'mascara',
+  'Chiva con Papayera': 'chiva', 'Candelazo': 'candelazo', 'Máscara': 'mascara', 'La Papayera': 'papayera',
   'Reina del Bambuco': 'reina', 'El Congo Grande': 'congo', 'El Castillo de Pólvora': 'castillo', 'El Cacique': 'cacique',
   'Hijo del Cacique': 'hijo', 'Sancocho': 'sancocho', 'La Tambora': 'tambora', 'Arepas': 'arepas', 'Hormigas Culonas': 'hormigas',
   'El Tintero': 'tintero', 'La Chismosa': 'chismosa', 'El Colado': 'colado', 'La Marimonda': 'marimonda', 'El Gaitero': 'gaitero',

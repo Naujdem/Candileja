@@ -4,7 +4,7 @@ import { crearMazo } from '../js/cartas.js';
 import { crearPartida, confirmarCambio, pasar } from '../js/motor.js';
 import { cambiarIA, jugarIA } from '../js/ia.js';
 
-test('el mazo de Legado tiene 32 cartas', () => assert.equal(crearMazo('legado', 'l').length, 32));
+test('el mazo de Legado tiene 33 cartas', () => assert.equal(crearMazo('legado', 'l').length, 33));
 
 test('el Legado gana los empates', () => {
   const p = crearPartida(['legado', 'mitos']);

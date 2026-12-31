@@ -169,6 +169,15 @@ test('Antonia Santos: anula el líder rival; si él no tiene cartas, pasa solo',
   assert.equal(opcionesLider(p, 1).length, 0);
 });
 
+test('Cuerno: duplica las demás de su fila y no se suma a la chiva', () => {
+  const p = mesa();
+  poner(p, 0, 'C', 'La Muelona');
+  poner(p, 0, 'C', 'La Papayera');
+  assert.equal(puntos(p, 0), 10); // 4x2 + 2
+  p.jugadores[0].dobles.C = true;
+  assert.equal(puntos(p, 0), 12); // 4x2 + 2x2
+});
+
 test('sin cartas, todavía se puede usar el líder', () => {
   const p = conLider('La Reina del Carnaval', 'La Muelona');
   p.jugadores[0].mano.pop();

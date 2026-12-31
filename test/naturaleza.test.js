@@ -4,7 +4,7 @@ import { crearMazo } from '../js/cartas.js';
 import { crearPartida, confirmarCambio, pasar, FILAS } from '../js/motor.js';
 import { cambiarIA, jugarIA } from '../js/ia.js';
 
-test('el mazo de Naturaleza tiene 32 cartas', () => assert.equal(crearMazo('naturaleza', 'n').length, 32));
+test('el mazo de Naturaleza tiene 33 cartas', () => assert.equal(crearMazo('naturaleza', 'n').length, 33));
 
 test('Retoño devuelve 1 unidad en la tercera ronda', () => {
   const p = crearPartida(['naturaleza', 'mitos']);

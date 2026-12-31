@@ -16,7 +16,7 @@ test('Posteridad suma 3 por cada ronda ya jugada, también con clima', () => {
 });
 
 test('Legado: la reserva queda fuera del mazo base y hay tres líderes', () => {
-  assert.equal(contarMazo('legado').total, 32);
+  assert.equal(contarMazo('legado').total, 33);
   assert.equal(lideresDe('legado').length, 3);
 });
 

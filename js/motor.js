@@ -94,7 +94,7 @@ export function elegirInicio(p, j, quien) {
 }
 
 const esUnidad = c => !c.efecto;
-const esHeroe = c => c.habilidad === 'Héroe';
+const esHeroe = c => c.heroe;
 const comun = c => esUnidad(c) && !esHeroe(c);
 const mejor = lista => [...lista].sort((a, b) => b.fuerza - a.fuerza)[0];
 
@@ -109,7 +109,8 @@ export function fuerzaDe(p, l, fila, c) {
   if (c.habilidad === 'Emboscada' && todosLosLados(p).some(x => x !== l && mesaDe(p, x).filas[fila].length > enFila.length)) f += 4;
   // Posteridad: pesa más con cada ronda que queda atrás.
   if (c.habilidad === 'Posteridad') f += 3 * p.historial.length;
-  if (mesaDe(p, l).dobles[fila]) f *= 2;
+  // Una fila solo se duplica una vez: chiva, líder o una unidad con Cuerno (que no se duplica a sí misma).
+  if (mesaDe(p, l).dobles[fila] || enFila.some(x => x.habilidad === 'Cuerno' && x.id !== c.id)) f *= 2;
   return f;
 }
 export const puntosFila = (p, l, fila) => mesaDe(p, l).filas[fila].reduce((s, c) => s + fuerzaDe(p, l, fila, c), 0);

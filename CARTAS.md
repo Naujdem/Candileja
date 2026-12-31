@@ -13,6 +13,7 @@ Filas: **C** cuerpo a cuerpo, **D** distancia, **A** asedio, **C/D** se elige al
 | Médico | Revive una unidad (no héroe) de tu descarte y la juegas. Si es otro médico, también revive |
 | Vínculo | Las cartas iguales en la fila multiplican su fuerza por el número de copias |
 | Moral | +1 a las demás unidades de su fila |
+| Cuerno | Duplica las demás unidades de su fila |
 | Reunión | Trae todas sus copias de la mano y del mazo |
 | Dinastía | El Cacique trae a todos sus hijos de la mano y del mazo |
 | Aparición | Cuando sale de la mesa (quemada o al acabar la ronda), deja un Espanto de fuerza 6 en su fila |
@@ -29,7 +30,7 @@ Ventaja **Noche de espantos:** al terminar cada ronda, una de tus unidades al az
 | Carta | Copias | Fuerza | Fila | Habilidad |
 |---|---|---|---|---|
 | El Mohán | 1 | 10 | C | Héroe |
-| La Madremonte | 1 | 10 | D | Héroe |
+| La Madremonte | 1 | 9 | D | Héroe, Moral |
 | La Patasola | 1 | 10 | C | Héroe |
 | La Llorona | 1 | 4 | D | Espía |
 | El Sombrerón | 1 | 2 | C | Espía |
@@ -69,7 +70,7 @@ Ventaja **Remate de fiesta:** al ganar una ronda robas 1 carta.
 | Carta | Copias | Fuerza | Fila | Habilidad |
 |---|---|---|---|---|
 | Reina del Bambuco | 1 | 10 | D | Héroe |
-| El Congo Grande | 1 | 10 | C | Héroe |
+| El Congo Grande | 1 | 8 | C | Héroe, Moral |
 | El Castillo de Pólvora | 1 | 10 | A | Héroe |
 | El Cacique | 1 | 6 | D | Dinastía |
 | Hijo del Cacique | 4 | 4 | D | |
@@ -110,7 +111,7 @@ Ventaja **Primer golpe:** decides quién empieza. Líderes: La Cacica Gaitana (q
 
 | Carta | Copias | Fuerza | Fila | Habilidad |
 |---|---|---|---|---|
-| Benkos Biohó | 1 | 10 | C | Héroe |
+| Benkos Biohó | 1 | 8 | C | Héroe, Moral |
 | El Cacique Calarcá | 1 | 10 | D | Héroe |
 | El Cacique Tundama | 1 | 10 | A | Héroe |
 | Cimarrones del Palenque | 3 | 3 | C/D | Reunión |
@@ -151,7 +152,7 @@ Ventaja **Retoño:** al empezar la tercera ronda vuelve 1 unidad (no héroe ni e
 |---|---|---|---|---|
 | El Jaguar | 1 | 10 | C | Héroe |
 | El Cóndor de los Andes | 1 | 10 | A | Héroe |
-| La Anaconda | 1 | 10 | D | Héroe |
+| La Anaconda | 1 | 8 | D | Héroe, Médico |
 | Chigüiros | 3 | 3 | C | Reunión |
 | Guacamayas | 3 | 3 | D | Vínculo |
 | Titíes | 3 | 3 | C/D | |
@@ -189,7 +190,7 @@ Ventaja **Memoria:** ganas las rondas empatadas. Líderes: El Cronista (quita to
 | Carta | Copias | Fuerza | Fila | Habilidad |
 |---|---|---|---|---|
 | Antonio Nariño | 1 | 10 | C | Héroe |
-| Simón Bolívar | 1 | 10 | C | Héroe |
+| Simón Bolívar | 1 | 9 | C | Héroe, Médico |
 | Débora Arango | 1 | 10 | D | Héroe |
 | El Pueblo | 3 | 4 | C | Vínculo |
 | Expedición Botánica | 3 | 3 | C/D | Reunión |
@@ -223,6 +224,12 @@ No están en el mazo base: se agregan en **Armar mazo**. Aún sin dibujos.
 | La Cartilla | 1 | 2 | D | Moral |
 | La Comisión Corográfica | 1 | 4 | C/D | |
 
+## Neutral (va en todos los mazos)
+
+| Carta | Copias | Fuerza | Fila | Habilidad |
+|---|---|---|---|---|
+| La Papayera | 1 | 2 | C | Cuerno |
+
 ## Especiales (sirven en los dos mazos)
 
 | Carta | Copias | Efecto |
@@ -251,8 +258,8 @@ Cada jugador elige uno de los líderes de su facción antes de empezar. Usarlo g
 ## Reglas de desempate y detalle
 
 - Los héroes no se pueden revivir, recoger ni destruir.
-- Una fila solo se duplica una vez.
+- Una fila solo se duplica una vez (Chiva, líder o Cuerno).
 - Orden de la fuerza: clima, vínculo, moral y chiva.
 - El espía queda en el lado rival y, al terminar la ronda, va al descarte de ese lado.
-- El mazo completo tiene todas las cartas base de la facción y las 8 especiales. En **Armar mazo** se pueden quitar cartas, pero deben quedar al menos 22 unidades (30 en Fiesta). La IA siempre usa el mazo completo.
+- El mazo completo tiene todas las cartas base de la facción, La Papayera y las 8 especiales. En **Armar mazo** se pueden quitar cartas, pero deben quedar al menos 23 unidades (31 en Fiesta). La IA siempre usa el mazo completo.
 - Si una ronda termina empatada, los dos pierden una vida.

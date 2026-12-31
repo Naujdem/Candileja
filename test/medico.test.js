@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crearPartida, confirmarCambio, opciones, opcionesLider, jugarCarta } from '../js/motor.js';
 
-const carta = (id, habilidad, fuerza) => ({ id, nombre: id, fuerza, filas: ['D'], habilidad });
+const carta = (id, habilidad, fuerza) => ({ id, nombre: id, fuerza, filas: ['D'], habilidad, heroe: habilidad === 'Héroe' });
 
 test('un médico revivido también revive', () => {
   const p = crearPartida(['legado', 'mitos']);
