@@ -270,7 +270,7 @@ function etiqueta(c, o) {
   }
   if (o.revivir) {
     const x = jug.descarte.find(y => y.id === o.revivir);
-    return `Revivir ${x.nombre} (${x.fuerza})${x.filas.length > 1 ? ' en ' + o.filaRevivida : ''}${c.filas.length > 1 ? ' · médico en ' + o.fila : ''}`;
+    return `Revivir ${x.nombre} (${x.fuerza})${x.filas.length > 1 ? ' en ' + NOMBRE_FILA[o.filaRevivida] : ''}${c.filas.length > 1 ? ' · médico en ' + NOMBRE_FILA[o.fila] : ''}`;
   }
   if (c.efecto === 'chiva') return `Duplicar ${NOMBRE_FILA[o.fila]}`;
   return o.fila ? `Jugar en ${NOMBRE_FILA[o.fila]}` : 'Jugar';
@@ -291,13 +291,28 @@ function accionesLider() {
   return `<div class="opciones">${lista.map((o, i) => `<button data-a="poder" data-v="${i}">${texto(o)}</button>`).join('')}</div>`;
 }
 
+let porEscoger = null; // { id, cuales }: lo que quedó por decidir al soltar una carta
+
 function acciones(c) {
   if (elegida === 'lider') return accionesLider();
-  if (!c || p.turno !== viendo) return '<span>Elige una carta</span>';
+  if (!c || porEscoger?.id !== c.id || p.turno !== viendo) return '';
   const lista = opciones(p, viendo, c);
-  return lista.length
-    ? `<div class="opciones">${lista.map((o, i) => `<button data-a="jugar" data-v="${i}">${etiqueta(c, o)}</button>`).join('')}</div>`
-    : '<span>Ahora no se puede jugar</span>';
+  return `<div class="opciones">${porEscoger.cuales.map(i => `<button data-a="jugar" data-v="${i}">${etiqueta(c, lista[i])}</button>`).join('')}</div>`;
+}
+
+// El recuadro de abajo: la carta elegida o cómo va el turno.
+function informe(c) {
+  const yo = p.jugadores[viendo];
+  const caja = (titulo, texto = '', pista = '') => `<p><em>${titulo}</em>${texto}${pista ? ` <small>${pista}</small>` : ''}</p>`;
+  if (elegida === 'lider') return caja(yo.lider, LIDERES[yo.lider].ayuda);
+  const miTurno = p.turno === viendo && !yo.paso;
+  if (c) {
+    const pista = !miTurno ? 'Espera tu turno.' : !opciones(p, viendo, c).length ? 'Ahora no se puede jugar.'
+      : porEscoger?.id === c.id ? 'Escoge abajo.' : 'Arrástrala al tablero.';
+    return caja(c.nombre, AYUDA[c.efecto || c.habilidad] ?? 'Sin habilidad.', pista);
+  }
+  const titulo = miTurno ? 'Tu turno' : yo.paso ? 'Ya pasaste' : contraIA ? 'La IA está pensando…' : 'Turno de tu amigo…';
+  return caja(titulo, ultima);
 }
 
 function resumen() {
@@ -347,10 +362,10 @@ function pintar() {
       <div class="tablero">${lado(1 - viendo, [...FILAS].reverse())}<hr>${lado(viendo, FILAS)}</div>
       ${marcador(viendo)}
       <div class="mano">${yo.mano.map(x => carta(x, 'elegir')).join('') || '<p>Sin cartas</p>'}</div>
-      <div class="aviso ${elegida ? 'detalle' : ''}">${elegida === 'lider' ? `${imagen({ nombre: yo.lider })}<p><em>${yo.lider}</em>${LIDERES[yo.lider].ayuda}</p>` : c ? `${imagen(c)}<p><em>${c.nombre}</em>${AYUDA[c.efecto || c.habilidad] ?? 'Sin habilidad.'}</p>` : rival() !== null ? (p.turno === rival() ? (contraIA ? 'La IA está pensando…' : ultima || 'Turno de tu amigo…') : ultima || 'Tu turno') : ''}</div>
+      <div class="aviso ${elegida ? 'detalle' : ''}" role="status">${informe(c)}</div>
       <div class="botones">
-        ${acciones(c)}
         <button class="ajustes" data-a="ajustes" aria-label="Ajustes">⚙</button>
+        ${acciones(c)}
         <button class="pasar" data-a="pasar" ${p.turno === viendo && !yo.paso ? '' : 'disabled'}>Pasar</button>
       </div>
     </div>`;
@@ -456,7 +471,7 @@ app.addEventListener('click', e => {
     if (contraIA) return pintar();
     return relevo(p.fase === 'juego' ? p.turno : 1 - viendo);
   }
-  if (a === 'elegir') elegida = elegida === v ? null : v;
+  if (a === 'elegir') { elegida = elegida === v ? null : v; porEscoger = null; }
   if (a === 'jugar') {
     const c = p.jugadores[viendo].mano.find(x => x.id === elegida);
     const mesa = enTablero();
@@ -547,12 +562,13 @@ addEventListener('pointerup', e => {
   if (jugadas.some(o => o.objetivo === sobre)) jugadas = jugadas.filter(o => o.objetivo === sobre);
   soltarArrastre();
   if (!jugadas.length) return;
+  const todas = opciones(p, viendo, c).map(o => JSON.stringify(o));
+  const cuales = jugadas.map(o => todas.indexOf(JSON.stringify(o)));
   elegida = id;
+  porEscoger = { id, cuales };
   pintar();
   // Si hay una sola forma, se juega; si hay varias (médico, máscara), se escoge con los botones.
-  if (jugadas.length > 1) return;
-  const i = opciones(p, viendo, c).findIndex(o => JSON.stringify(o) === JSON.stringify(jugadas[0]));
-  app.querySelector(`[data-a="jugar"][data-v="${i}"]`)?.click();
+  if (cuales.length === 1) app.querySelector(`[data-a="jugar"][data-v="${cuales[0]}"]`)?.click();
 });
 
 addEventListener('pointercancel', soltarArrastre);
