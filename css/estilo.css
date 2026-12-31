@@ -363,3 +363,12 @@ button:active:not(:disabled) { transform: scale(.97); box-shadow: none; filter: 
 .interruptor i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #b9a58c; transition: left .15s; }
 .interruptor[aria-checked="true"] i { background: #f29a2e; }
 .interruptor[aria-checked="true"] i::after { left: 22px; background: #fff3da; }
+
+/* Iconos de trazo y tarjetas de menú */
+.trazo { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; flex: 0 0 auto; }
+.menu button.tarjeta { display: flex; align-items: center; gap: 14px; width: min(100%, 320px); min-height: 68px; padding: 10px 16px; text-align: left; border-radius: 14px; }
+.tarjeta .trazo { width: 30px; height: 30px; color: var(--oro); }
+.tarjeta.principal .trazo { color: #5a2a10; }
+.tarjeta span { line-height: 1.25; }
+.menu .pie { width: min(100%, 320px); }
+.botones .ajustes .trazo { width: 24px; height: 24px; vertical-align: middle; }
