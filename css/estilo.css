@@ -701,3 +701,4 @@ body:has(.carta.volando) .tuto-globo { opacity: 0; }
 .elecciones { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .horizontal .escoge { top: 50%; gap: 6px; }
 .horizontal .cementerio-fila .carta { flex-basis: 80px; min-height: 112px; }
+.mesa.vuelo.de-mano .carta span { display: flex; }
