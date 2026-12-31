@@ -1,6 +1,6 @@
-# Cartas de Candileja (etapa 1)
+# Cartas de Candileja
 
-5 facciones (24 unidades cada una; Fiesta 32), sin contar las de reserva, 8 especiales y 3 líderes por facción. Fuerzas ajustadas con simulaciones.
+5 facciones con 3 líderes cada una. Cada mazo base lleva 24 unidades propias (Fiesta 32), La Papayera y 8 especiales; las cartas de reserva van aparte. Fuerzas ajustadas con simulaciones.
 
 Filas: **C** cuerpo a cuerpo, **D** distancia, **A** asedio, **C/D** se elige al jugarla.
 
@@ -51,7 +51,7 @@ Ventaja **Noche de espantos:** al terminar cada ronda, una de tus unidades al az
 
 ### Reserva de Mitos
 
-No están en el mazo base: se agregan en **Armar mazo**. Aún sin dibujos.
+No están en el mazo base: se agregan en **Armar mazo**.
 
 | Carta | Copias | Fuerza | Fila | Habilidad |
 |---|---|---|---|---|
@@ -93,7 +93,7 @@ Ventaja **Remate de fiesta:** al ganar una ronda robas 1 carta.
 
 ### Reserva de Fiesta
 
-No están en el mazo base: se agregan en **Armar mazo**. Aún sin dibujos.
+No están en el mazo base: se agregan en **Armar mazo**.
 
 | Carta | Copias | Fuerza | Fila | Habilidad |
 |---|---|---|---|---|
@@ -107,7 +107,7 @@ No están en el mazo base: se agregan en **Armar mazo**. Aún sin dibujos.
 
 ## Resistencia
 
-Ventaja **Primer golpe:** decides quién empieza. Líderes: La Cacica Gaitana (quema el cuerpo a cuerpo rival si suma 10) y Pedro Romero (duplica tu fila C) y Antonia Santos (anula el líder rival). Aún sin dibujos.
+Ventaja **Primer golpe:** decides quién empieza.
 
 | Carta | Copias | Fuerza | Fila | Habilidad |
 |---|---|---|---|---|
@@ -132,7 +132,7 @@ Ventaja **Primer golpe:** decides quién empieza. Líderes: La Cacica Gaitana (q
 
 ### Reserva de Resistencia
 
-No están en el mazo base: se agregan en **Armar mazo**. Aún sin dibujos.
+No están en el mazo base: se agregan en **Armar mazo**.
 
 | Carta | Copias | Fuerza | Fila | Habilidad |
 |---|---|---|---|---|
@@ -146,7 +146,7 @@ No están en el mazo base: se agregan en **Armar mazo**. Aún sin dibujos.
 
 ## Naturaleza
 
-Ventaja **Retoño:** al empezar la tercera ronda vuelve 1 unidad (no héroe ni espía) de tu descarte. Líderes: La Guardabosques (recupera una carta), La Gran Ceiba (duplica tu fila A) y El Baquiano (duplica tu fila C). Aún sin dibujos.
+Ventaja **Retoño:** al empezar la tercera ronda vuelve 1 unidad (no héroe ni espía) de tu descarte.
 
 | Carta | Copias | Fuerza | Fila | Habilidad |
 |---|---|---|---|---|
@@ -171,7 +171,7 @@ Ventaja **Retoño:** al empezar la tercera ronda vuelve 1 unidad (no héroe ni e
 
 ### Reserva de Naturaleza
 
-No están en el mazo base: se agregan en **Armar mazo**. Aún sin dibujos.
+No están en el mazo base: se agregan en **Armar mazo**.
 
 | Carta | Copias | Fuerza | Fila | Habilidad |
 |---|---|---|---|---|
@@ -185,7 +185,7 @@ No están en el mazo base: se agregan en **Armar mazo**. Aún sin dibujos.
 
 ## Legado
 
-Ventaja **Memoria:** ganas las rondas empatadas. Líderes: El Cronista (quita todos los climas) y La Maestra (duplica tu fila D) y El Ingeniero (duplica tu fila A). Aún sin dibujos.
+Ventaja **Memoria:** ganas las rondas empatadas.
 
 | Carta | Copias | Fuerza | Fila | Habilidad |
 |---|---|---|---|---|
@@ -212,7 +212,7 @@ Ventaja **Memoria:** ganas las rondas empatadas. Líderes: El Cronista (quita to
 
 ### Reserva de Legado
 
-No están en el mazo base: se agregan en **Armar mazo**. Aún sin dibujos.
+No están en el mazo base: se agregan en **Armar mazo**.
 
 | Carta | Copias | Fuerza | Fila | Habilidad |
 |---|---|---|---|---|
@@ -230,7 +230,7 @@ No están en el mazo base: se agregan en **Armar mazo**. Aún sin dibujos.
 |---|---|---|---|---|
 | La Papayera | 1 | 2 | C | Cuerno |
 
-## Especiales (sirven en los dos mazos)
+## Especiales (van en todos los mazos)
 
 | Carta | Copias | Efecto |
 |---|---|---|
@@ -248,10 +248,19 @@ No están en el mazo base: se agregan en **Armar mazo**. Aún sin dibujos.
 |---|---|---|
 | El Diablo | Mitos | Juega un clima desde tu mazo |
 | La Abuela Cuentera | Mitos | Recupera a la mano una carta de tu descarte |
+| La Bruja Mayor | Mitos | Duplica tu fila C |
 | La Reina del Carnaval | Fiesta | Duplica tu fila D |
 | El Culebrero | Fiesta | Mira 3 cartas al azar de la mano rival |
-| La Bruja Mayor | Mitos | Duplica tu fila C |
 | El Polvorero | Fiesta | Duplica tu fila A |
+| La Cacica Gaitana | Resistencia | Si el cuerpo a cuerpo rival suma 10 o más, destruye su unidad más fuerte |
+| Pedro Romero | Resistencia | Duplica tu fila C |
+| Antonia Santos | Resistencia | Anula el líder rival, si aún no lo ha usado |
+| La Guardabosques | Naturaleza | Recupera a la mano una carta de tu descarte |
+| La Gran Ceiba | Naturaleza | Duplica tu fila A |
+| El Baquiano | Naturaleza | Duplica tu fila C |
+| El Cronista | Legado | Quita todos los climas |
+| La Maestra | Legado | Duplica tu fila D |
+| El Ingeniero | Legado | Duplica tu fila A |
 
 Cada jugador elige uno de los líderes de su facción antes de empezar. Usarlo gasta el turno, no una carta. El Diablo solo trae Helada, Neblina o Aguacero; la Abuela y la Guardabosques no recuperan héroes ni espías.
 
@@ -259,7 +268,7 @@ Cada jugador elige uno de los líderes de su facción antes de empezar. Usarlo g
 
 - Los héroes no se pueden revivir, recoger ni destruir.
 - Una fila solo se duplica una vez (Chiva, líder o Cuerno).
-- Orden de la fuerza: clima, vínculo, moral y chiva.
+- Orden de la fuerza: clima, vínculo, moral, emboscada, posteridad y, al final, el doble (Chiva, líder o Cuerno).
 - El espía queda en el lado rival y, al terminar la ronda, va al descarte de ese lado.
 - El mazo completo tiene todas las cartas base de la facción, La Papayera y las 8 especiales. En **Armar mazo** se pueden quitar cartas, pero deben quedar al menos 23 unidades (31 en Fiesta). La IA siempre usa el mazo completo.
-- Si una ronda termina empatada, los dos pierden una vida.
+- Si una ronda termina empatada, los dos pierden una vida, salvo que uno sea de Legado y la gane.
