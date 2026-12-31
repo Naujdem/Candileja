@@ -4,7 +4,12 @@ import { dibujo, escudo } from './arte.js';
 
 export const ORDEN = ['mitos', 'fiesta', 'resistencia', 'naturaleza', 'legado'];
 export const TERRITORIO = { mitos: 'Las noches del Tolima Grande', fiesta: 'La costa en carnaval', resistencia: 'Los palenques', naturaleza: 'Selva, llano y páramo', legado: 'La sabana letrada' };
-export const territorioDe = f => ORDEN[(ORDEN.indexOf(f) + 1) % ORDEN.length];
+// i es el duelo de la ruta: 0 a 19 son los cuatro territorios y 20 la final (contra tu espejo).
+export const FINAL = 20;
+export const territorioDe = (f, i = 0) => ORDEN[(ORDEN.indexOf(f) + 1 + Math.floor(i / 5)) % ORDEN.length];
+// Cada territorio recorta menos al rival, porque tu mazo ya creció.
+export const dueloDe = i => i === FINAL ? { nombre: 'La final', regla: 'Contra tu espejo, con el mazo completo', nivel: 'dificil', lider: true, jefe: true }
+  : { ...DUELOS[i % 5], extra: (DUELOS[i % 5].extra ?? 0) + 2 * Math.floor(i / 5) };
 
 export const DUELOS = [
   { nombre: 'Duelo', regla: 'El rival aún no usa líder', nivel: 'normal', extra: 0 },
@@ -30,19 +35,26 @@ export function mazoCarrera(faccion, extra = 0, ganadas = []) {
   }
   dentro['La Papayera'] = 1;
   for (const n of ESPECIALES) dentro[n] = 1;
-  for (const n of ganadas) dentro[n] = (dentro[n] ?? 0) + 1;
+  for (const n of ganadas) dentro[n] = Math.min((dentro[n] ?? 0) + 1, cartas.find(c => c.nombre === n).copias);
   const quitadas = Object.fromEntries(cartas.map(c => [c.nombre, c.copias - (dentro[c.nombre] ?? 0)]));
   return { ...quitadas, '*': true }; // '*' permite menos del mínimo de "Armar mazo"
 }
 
-// Premios del primer territorio: dos cartas en los duelos 1 y 3; el jefe da un héroe y una especial.
+// 13 cartas propias (3 héroes, con los jefes 1, 2 y 4) y 4 especiales, una por jefe.
 // Salen del progreso, así que no hay que guardarlos aparte.
 export function premiosDe(faccion, i) {
   const inicial = mazoCarrera(faccion);
   const fuera = catalogo(faccion).filter(c => !c.efecto && c.nombre !== 'La Papayera')
     .flatMap(c => Array(inicial[c.nombre]).fill(c));
-  const comunes = fuera.filter(c => !c.heroe), heroe = fuera.find(c => c.heroe);
-  return ({ 0: [comunes[0]?.nombre], 2: [comunes[1]?.nombre], 4: [heroe.nombre, 'Neblina'] })[i] ?? [];
+  const comunes = fuera.filter(c => !c.heroe).map(c => c.nombre), h = fuera.filter(c => c.heroe).map(c => c.nombre);
+  const plan = {
+    0: [comunes[0]], 2: [comunes[1]], 4: [h[0], 'Neblina'],
+    5: [comunes[2]], 7: [comunes[3]], 9: [h[1], 'Candelazo'],
+    10: [comunes[4]], 12: [comunes[5]], 14: [comunes[6], 'Máscara'],
+    15: [comunes[7]], 17: [comunes[8]], 19: [h[2], 'Chiva con Papayera'],
+    [FINAL]: comunes.slice(9),
+  };
+  return plan[i] ?? [];
 }
 export const cartasGanadas = (faccion, duelos = progreso()[faccion] ?? 0) =>
   Array.from({ length: duelos }, (_, i) => premiosDe(faccion, i)).flat();
@@ -56,16 +68,16 @@ export function ganarDuelo(faccion, i) {
   try { localStorage.setItem('carrera', JSON.stringify(todo)); } catch {}
 }
 
-const boton = (a, v, titulo, detalle, cerrado = false) =>
-  `<button class="tarjeta" data-a="${a}" data-v="${v}" ${cerrado ? 'disabled style="opacity:.45"' : ''}><span>${titulo}<small>${detalle}</small></span></button>`;
-
 // Estampita rival de cada duelo. La del jefe (un héroe) además se usa al jugar esa facción.
 export function estampaDe(faccion, i) {
-  const rival = territorioDe(faccion), inicial = mazoCarrera(rival);
+  if (i === FINAL) return null;
+  const rival = territorioDe(faccion, i), inicial = mazoCarrera(rival);
   const fuera = catalogo(rival).filter(c => !c.efecto && c.nombre !== 'La Papayera' && inicial[c.nombre] === c.copias);
-  return i === 4 ? fuera.filter(c => c.heroe)[1].nombre : fuera.filter(c => !c.heroe).at(-1 - i).nombre;
+  return i % 5 === 4 ? fuera.filter(c => c.heroe)[1].nombre : fuera.filter(c => !c.heroe).at(-1 - (i % 5)).nombre;
 }
-export const cartasDeJefes = faccion => ORDEN.filter(f => territorioDe(f) === faccion && (progreso()[f] ?? 0) >= 5).map(f => estampaDe(f, 4));
+export const cartasDeJefes = faccion => ORDEN.flatMap(f => [4, 9, 14, 19]
+  .filter(i => territorioDe(f, i) === faccion && (progreso()[f] ?? 0) > i).map(i => estampaDe(f, i)));
+export const premioTexto = (f, i) => [...premiosDe(f, i), ...(i === FINAL ? [] : ['estampita de ' + estampaDe(f, i)])].join(', ');
 
 export function estampas() {
   const tengo = new Set();
@@ -75,7 +87,7 @@ export function estampas() {
     const mazo = mazoCarrera(f);
     catalogo(f).filter(c => c.copias > mazo[c.nombre]).forEach(c => tengo.add(c.nombre));
     cartasGanadas(f, n).forEach(x => tengo.add(x));
-    for (let i = 0; i < n; i++) tengo.add(estampaDe(f, i));
+    for (let i = 0; i < Math.min(n, FINAL); i++) tengo.add(estampaDe(f, i));
   }
   return tengo;
 }
@@ -102,17 +114,23 @@ export function estampa(tab, nombre) {
   return `${ESTILO}<img class="grande" src="${dibujo(nombre)}" alt=""><h2>${nombre}</h2><p>${c.efecto ? AYUDA[c.efecto] ?? 'Carta especial' : `Fuerza ${c.fuerza}${c.heroe ? ' · Héroe' : ''}${AYUDA[c.habilidad] ? '<br>' + AYUDA[c.habilidad] : ''}`}</p>`;
 }
 
-const textoPremio = (f, i, ganado) => {
-  const p = premiosDe(f, i);
-  return `<br>${ganado ? 'Ganado' : 'Premio'}: ${[...p, 'estampita de ' + estampaDe(f, i)].join(', ')}`;
-};
+const boton = (a, v, titulo, detalle, cerrado = false) =>
+  `<button class="tarjeta" data-a="${a}" data-v="${v}" ${cerrado ? 'disabled style="opacity:.45"' : ''}><span>${titulo}<small>${detalle}</small></span></button>`;
 
 export const menuCarrera = () => '<button data-a="album" data-v="mitos">📖 Álbum de estampitas</button><h2>Elige tu facción</h2>' + ORDEN.map(f =>
-  boton('carreraVer', f, FACCIONES[f].nombre, `${progreso()[f] ?? 0} de 5 duelos`)).join('');
+  boton('carreraVer', f, FACCIONES[f].nombre, `${progreso()[f] ?? 0} de 21 duelos`)).join('');
 
 export function mapaCarrera(faccion) {
-  const ganados = progreso()[faccion] ?? 0, rival = territorioDe(faccion);
-  return `<h2>${TERRITORIO[rival]}</h2><p>Contra ${FACCIONES[rival].nombre}</p>` +
-    DUELOS.map((d, i) => boton('carreraDuelo', `${faccion}:${i}`, `${i < ganados ? '🕯️ ' : ''}${i + 1}. ${d.nombre}`, d.regla + textoPremio(faccion, i, i < ganados), i > ganados)).join('') +
-    (ganados === DUELOS.length ? '<p>¡Recuperaste la primera vela!</p>' : '');
+  const ganados = progreso()[faccion] ?? 0;
+  const fila = i => {
+    const d = dueloDe(i), ganado = i < ganados;
+    return boton('carreraDuelo', `${faccion}:${i}`, `${ganado ? '🕯️ ' : ''}${i === FINAL ? '' : (i % 5 + 1) + '. '}${d.nombre}`,
+      `${d.regla}<br>${ganado ? 'Ganado' : 'Premio'}: ${premioTexto(faccion, i)}`, i > ganados);
+  };
+  const actual = Math.min(Math.floor(ganados / 5), 4);
+  // El territorio en curso va arriba; los ya ganados quedan debajo para repetirlos.
+  return (ganados > FINAL ? '<p>¡Ruta completa! El país vuelve a tener luz.</p>' : `<p>Velas recuperadas: ${actual} de 4</p>`) +
+    Array.from({ length: actual + 1 }, (_, k) => actual - k).map(t => t === 4 ? '<h2>La final</h2>' + fila(FINAL)
+      : `<h2>${TERRITORIO[territorioDe(faccion, t * 5)]}</h2><p>Contra ${FACCIONES[territorioDe(faccion, t * 5)].nombre}</p>` +
+        [0, 1, 2, 3, 4].map(d => fila(t * 5 + d)).join('')).join('');
 }

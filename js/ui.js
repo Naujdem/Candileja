@@ -20,7 +20,7 @@ import { crearMesa } from './grupo-red.js';
 import { aplicarAccion } from './red.js';
 import { enTorneo, salirTorneo, menuTorneoRed, accionTorneo, terminarDuelo, volverDuelo, torneoEnCurso, refrescarTorneo, reenlazado } from './torneo-red.js';
 import { CUPOS, crearTorneo, anotarDuelo, miCruce, nombreRonda } from './torneo.js';
-import { DUELOS, territorioDe, mazoCarrera, premiosDe, cartasGanadas, progreso, ganarDuelo, menuCarrera, mapaCarrera, album, estampa, cartasDeJefes, estampaDe } from './carrera.js';
+import { dueloDe, territorioDe, mazoCarrera, cartasGanadas, progreso, ganarDuelo, menuCarrera, mapaCarrera, album, estampa, cartasDeJefes, premioTexto } from './carrera.js';
 import { iniciarVista, abrirAjustes, enPausa, mostrar } from './vista.js';
 
 const velas = n => `<span class="velas" role="img" aria-label="Vidas: ${n} de 2">${[0, 1].map(i => `<i class="${i < n ? '' : 'apagada'}"></i>`).join('')}</span>`;
@@ -105,7 +105,7 @@ function portada() {
       ${tarjeta('multijugador', 'Multijugador', 'Con otras personas', 'personas')}
       ${tarjeta('reglas', 'Cómo jugar', 'Las reglas en un minuto', 'vela')}
       <div class="pie"><button class="ajustes" data-a="mazo">${dibujoMenu('cartas')} Armar mazo</button><button class="ajustes" data-a="ajustes">${dibujoMenu('ajustes')} Ajustes</button></div>
-      <small>Versión 44</small>
+      <small>Versión 45</small>
     </div>`;
 }
 
@@ -159,7 +159,7 @@ const pantalla = (titulo, cuerpo, atras) => { app.innerHTML = `<div class="centr
 let carrera = null; // duelo de carrera en juego: { faccion, i, nivel }
 const verMapa = f => { carrera = p = null; clearTimeout(reloj); pantalla('Modo carrera', mapaCarrera(f), 'carrera'); };
 function dueloCarrera(f, i) {
-  const d = DUELOS[i], facciones = [f, territorioDe(f)];
+  const d = dueloDe(i), facciones = [f, territorioDe(f, i)];
   clearTimeout(reloj);
   carrera = { faccion: f, i, nivel: d.nivel };
   contraIA = true; torneo = null;
@@ -769,7 +769,7 @@ function pintar() {
   }
   if (p.fase === 'fin') {
     app.innerHTML = `<div class="centro resultado final">${emblema(tonoDe(p.ganador))}<h1>${p.ganador === null ? 'Empate' : p.modo ? gana(p.ganador) : rival() !== null ? (p.ganador === rival() ? 'Gana ' + nombreRival() : '¡Ganaste!') : 'Gana ' + p.jugadores[p.ganador].nombre}</h1>
-      ${resumen()}${carrera ? `${p.ganador === 0 && carrera.i >= (progreso()[carrera.faccion] ?? 0) ? `<p>Ganaste: ${[...premiosDe(carrera.faccion, carrera.i), 'estampita de ' + estampaDe(carrera.faccion, carrera.i)].join(', ')}</p>` : ''}<button data-a="seguirCarrera">${p.ganador === 0 ? 'Ver el territorio' : 'Repetir duelo'}</button><button class="ajustes" data-a="inicio">Salir</button>` : enTorneo() ? `<button data-a="seguirTR">${p.ganador === null ? 'Empate: repetir duelo' : 'Ver el cuadro'}</button>` : torneo ? `<button data-a="seguirTorneo">${p.ganador === null ? 'Empate: repetir duelo' : 'Ver el cuadro'}</button>` : mesa ? `${mesa.invitado ? '' : '<button data-a="gEmpezar">Jugar otra vez</button>'}<button class="ajustes" data-a="inicio">Salir</button>` : sesion ? '<button data-a="revancha">Jugar otra vez</button><button class="ajustes" data-a="inicio">Salir</button>' : '<button data-a="inicio">Jugar otra vez</button>'}</div>`;
+      ${resumen()}${carrera ? `${p.ganador === 0 && carrera.i >= (progreso()[carrera.faccion] ?? 0) ? `<p>Ganaste: ${premioTexto(carrera.faccion, carrera.i)}</p>` : ''}<button data-a="seguirCarrera">${p.ganador === 0 ? 'Ver el territorio' : 'Repetir duelo'}</button><button class="ajustes" data-a="inicio">Salir</button>` : enTorneo() ? `<button data-a="seguirTR">${p.ganador === null ? 'Empate: repetir duelo' : 'Ver el cuadro'}</button>` : torneo ? `<button data-a="seguirTorneo">${p.ganador === null ? 'Empate: repetir duelo' : 'Ver el cuadro'}</button>` : mesa ? `${mesa.invitado ? '' : '<button data-a="gEmpezar">Jugar otra vez</button>'}<button class="ajustes" data-a="inicio">Salir</button>` : sesion ? '<button data-a="revancha">Jugar otra vez</button><button class="ajustes" data-a="inicio">Salir</button>' : '<button data-a="inicio">Jugar otra vez</button>'}</div>`;
     return;
   }
   const yo = p.jugadores[viendo];
