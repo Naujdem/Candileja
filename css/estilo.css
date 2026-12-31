@@ -334,3 +334,32 @@ html:has(.juego), body:has(.juego) { overflow: hidden; overscroll-behavior: none
 .equipo .jugador.activo { border-color: var(--oro); box-shadow: 0 0 10px #e9ad4f99; }
 .equipo .jugador span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .equipo .jugador small { display: block; font-size: 10px; opacity: .75; }
+
+/* ---------- Botones: dorado para la acción principal, los demás planos ---------- */
+button, .ajustes, .botones .pasar, .botones .ajustes, .nivel button, .filtros button { background: #362820; border: 1px solid #e9ad4f40; box-shadow: none; }
+button:active:not(:disabled) { transform: scale(.97); box-shadow: none; filter: brightness(1.2); }
+.menu .principal, .par .principal, .armar .pie [data-a="inicio"], button:is([data-a="confirmar"], [data-a="seguir"], [data-a="seguirTorneo"], [data-a="revancha"]) { background: linear-gradient(180deg, #ffcd75, #f29a2e); border-color: #ffe2ac; color: #2a1b10; font-weight: bold; }
+.nivel button.marcada, .filtros button.marcada { background: #6e3a1d; border-color: var(--oro); outline: 0; }
+.menu button.marcada { outline: 0; border: 2px solid var(--oro); }
+.bandos button { background: var(--panel); border: 2px solid var(--borde); }
+.bandos button.marcada { background: linear-gradient(180deg, #5a331d, #3a2316); border-color: var(--oro); }
+.pestanas button.marcada { background: #6e3a1d; border-color: #f3e9d8; }
+.pestanas button.turno { border-color: var(--oro); box-shadow: 0 0 10px var(--oro); }
+.lider { border: 2px solid #ffb347; }
+
+/* Volver: pequeño, arriba a la izquierda */
+.centro { position: relative; }
+.centro:has(.volver) { padding-top: calc(56px + env(safe-area-inset-top, 0px)); }
+.centro button.volver { position: absolute; top: calc(8px + env(safe-area-inset-top, 0px)); left: 8px; flex: none; width: auto; min-width: 0; min-height: 40px; padding: 8px 10px; font-size: 14px; background: none; border-color: transparent; color: #d8c3a4; }
+
+/* Ventana de ajustes */
+.ajustes-ventana { align-items: stretch; text-align: center; }
+.ajustes-ventana p { font-size: 12px; color: #b9a58c; }
+.segmentos { display: flex; gap: 3px; padding: 3px; background: #1b1410; border: 1px solid var(--borde); border-radius: 12px; }
+.ficha .segmentos button { flex: 1; min-width: 0; min-height: 40px; padding: 6px 2px; background: none; border-color: transparent; border-radius: 9px; font-size: 13px; }
+.ficha .segmentos button.marcada { background: #6e3a1d; border-color: var(--oro); outline: 0; }
+.ficha button.interruptor { display: flex; justify-content: space-between; align-items: center; min-height: 48px; margin: 4px 0; }
+.interruptor i { position: relative; width: 44px; height: 24px; border-radius: 12px; background: #1b1410; border: 1px solid var(--borde); }
+.interruptor i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #b9a58c; transition: left .15s; }
+.interruptor[aria-checked="true"] i { background: #f29a2e; }
+.interruptor[aria-checked="true"] i::after { left: 22px; background: #fff3da; }
