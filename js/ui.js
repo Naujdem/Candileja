@@ -1,7 +1,8 @@
 // Pantalla. Contra la IA, dos jugadores en el mismo celular o cada uno en el suyo.
 import { FACCIONES, AYUDA, CLIMAS, LIDERES, lideresDe, catalogo } from './cartas.js';
 import { pantallaMazo, accionMazo, mazoGuardado } from './mazo.js';
-import { FILAS, crearPartida, cambiarCarta, confirmarCambio, jugarCarta, pasar, puntos, puntosFila, fuerzaDe, opciones, elegirLider, elegirInicio, opcionesLider, usarLider } from './motor.js';
+import { FILAS, crearPartida, cambiarCarta, confirmarCambio, jugarCarta, pasar, puntos, puntosFila, fuerzaDe, opciones, elegirLider, elegirInicio, opcionesLider, usarLider, mesaDe, climasDe } from './motor.js';
+import { jugarIAGrupo } from './ia-grupo.js';
 import { cambiarIA, jugarIA } from './ia.js';
 import { jugarDificil } from './ia-dificil.js';
 import { dibujo, icono, iconos, escudo, NOMBRE_FILA } from './arte.js';
@@ -19,7 +20,19 @@ const velas = n => `<span class="velas" role="img" aria-label="Vidas: ${n} de 2"
 const vistas = new Set(); // cartas que ya se mostraron en la mesa: solo se animan las nuevas
 const emblema = tono => `<div class="emblema ${tono}">${'<i></i>'.repeat(tono === 'gano' ? 10 : 0)}<img src="arte/candileja.svg" alt=""></div>`;
 // Cómo le fue a quien mira la pantalla.
-const tonoDe = ganador => (ganador === null ? 'empate' : ganador === rival() ? 'perdio' : 'gano');
+const tonoDe = ganador => (ganador === null ? 'empate' : (p.modo ? p.jugadores[ganador].ia : ganador === rival()) ? 'perdio' : 'gano');
+// Modos de grupo ('todos' y 'uno').
+const MODOS = { todos: 'Todos contra todos', uno: 'Todos contra uno' };
+let modoGrupo = 'todos', total = 3, gente = 1, mira = null, volverGrupo = 'modos';
+const personasEnJuego = () => p.jugadores.filter(x => !x.ia).length;
+const leToca = () => (p.modo ? !!p.jugadores[p.turno].ia : contraIA && p.turno === IA);
+// La siguiente persona que puede jugar, contando desde quien tiene el turno (null si ya no queda).
+const siguientePersona = () => {
+  const n = p.jugadores.length;
+  for (let k = 0; k < n; k++) { const i = (p.turno + k) % n; if (!p.jugadores[i].ia && !p.jugadores[i].paso) return i; }
+  return null;
+};
+const contra = rivalElegido => (rivalElegido === undefined ? '' : rivalElegido === viendo ? ' en tu mesa' : ` → ${p.jugadores[rivalElegido].nombre}`);
 const app = document.getElementById('app');
 const IA = 1; // contra la IA, ella es el jugador 2
 const NIVELES = { normal: 'Normal', dificil: 'Difícil' };
@@ -53,7 +66,7 @@ function portada() {
       <button class="principal" data-a="rapida">Un solo jugador<small>Partida rápida y modos de juego</small></button>
       <button data-a="multijugador">Multijugador<small>Con otras personas</small></button>
       <div class="pie"><button class="ajustes" data-a="mazo">🂠 Armar mazo</button><button class="ajustes" data-a="ajustes">⚙ Ajustes</button></div>
-      <small>Versión 17</small>
+      <small>Versión 18</small>
     </div>`;
 }
 
@@ -97,13 +110,50 @@ function menuSolo() {
 
 function menuLocal() {
   torneo = null;
-  pantalla('Local', boton('dosRapida', 'Partida rápida', 'Dos jugadores', 'principal') + boton('torneoLocal', 'Torneo', 'De 2 a 8 personas'), 'multijugador');
+  pantalla('Local', boton('dosRapida', 'Partida rápida', 'Dos jugadores', 'principal') + boton('torneoLocal', 'Torneo', 'De 2 a 8 personas') + botonesGrupo('local'), 'multijugador');
 }
 
 function menuModos() {
   torneo = null;
   const pronto = t => `<button disabled>${t}<small>Pronto</small></button>`;
-  pantalla('Modos de juego', boton('torneo', 'Torneo', 'Eliminación directa') + ['Todos contra todos', 'Todos contra uno', 'Duelo en equipo'].map(pronto).join(''), 'solo');
+  pantalla('Modos de juego', boton('torneo', 'Torneo', 'Eliminación directa') + botonesGrupo('modos') + pronto('Duelo en equipo'), 'solo');
+}
+
+const botonesGrupo = desde => Object.entries(MODOS).map(([v, t]) =>
+  `<button data-a="grupo" data-v="${desde}:${v}">${t}<small>${v === 'todos' ? 'Las especiales caen a todos' : 'Escoges a quién atacar'}</small></button>`).join('');
+
+function configGrupo() {
+  const fila = (a, lista, actual) => `<div class="nivel">${lista.map(([v, t]) => `<button class="${v === actual ? 'marcada' : ''}" data-a="${a}" data-v="${v}">${t}</button>`).join('')}</div>`;
+  const local = volverGrupo === 'local';
+  pantalla(MODOS[modoGrupo], `<p>Jugadores</p>${fila('total', [[3, 3], [4, 4]], total)}
+    ${local ? `<p>Personas (el resto es IA)</p>${fila('gente', Array.from({ length: total - 1 }, (_, i) => [i + 2, i + 2]), gente)}` : ''}
+    ${gente < total ? `<p>Dificultad de la IA</p>${fila('nivelGrupo', Object.entries(NIVELES), nivel)}` : ''}
+    <p>Gana quien se lleve 2 de 3 rondas; si nadie llega, quien sume más puntos.</p>
+    ${boton('bandoGrupo', 'Continuar', '', 'principal')}`, volverGrupo);
+}
+
+function bandoGrupo() {
+  const n = bandos.length;
+  pantallaBandos(`<h2>${gente > 1 ? `Facción del jugador ${n + 1}` : 'Elige tu facción'}</h2>`, 'guardarGrupo',
+    `<button class="ajustes" data-a="${n ? 'grupoAtras' : 'configGrupo'}">← Volver</button>`, '');
+}
+
+function nuevaGrupo() {
+  clearTimeout(reloj);
+  contraIA = false; torneo = null;
+  aviso = resultado = elegida = mira = null;
+  ultima = '';
+  const todas = Object.keys(FACCIONES);
+  const facciones = Array.from({ length: total }, (_, i) => bandos[i] ?? todas[Math.floor(Math.random() * todas.length)]);
+  p = crearPartida(facciones, Math.random, facciones.map((f, i) => (i < gente ? mazoGuardado(f) : {})), modoGrupo);
+  p.jugadores.forEach((x, i) => {
+    x.ia = i >= gente;
+    x.nombre = x.ia ? `IA ${i - gente + 1}` : gente === 1 ? 'Tú' : `Jugador ${i + 1}`;
+  });
+  p.jugadores.forEach((x, i) => { if (x.ia) cambiarIA(p, i); });
+  if (gente > 1) return relevo(0);
+  viendo = 0;
+  pintar();
 }
 
 function configTorneo() {
@@ -257,9 +307,16 @@ const textoRival = c => !c ? `${conArticulo()} pasó`
   : c.lider ? `${conArticulo()} usó su líder: ${c.nombre}`
   : `${conArticulo()} jugó ${c.nombre}${c.efecto ? '' : ` (${c.fuerza})`}`;
 
-const verMano = () => mostrar(`<h2>El rival tiene</h2>${p.visto.map(x => `<p>${x.nombre}${x.efecto ? '' : ` (${x.fuerza})`}</p>`).join('')}`);
+const textoGrupo = (j, m) => {
+  const quien = p.jugadores[j].nombre;
+  if (m.paso) return `${quien} pasó`;
+  const a = m.jugada.rival === undefined || m.jugada.rival === j ? '' : ` → ${p.jugadores[m.jugada.rival].nombre}`;
+  return m.carta.lider ? `${quien} usó su líder: ${m.carta.nombre}${a}` : `${quien} jugó ${m.carta.nombre}${a}`;
+};
 
-const enTablero = () => p.jugadores.reduce((s, x) => s + FILAS.reduce((n, f) => n + x.filas[f].length, 0), 0);
+const verMano = de => mostrar(`<h2>${p.modo ? p.jugadores[de].nombre : 'El rival'} tiene</h2>${p.visto.map(x => `<p>${x.nombre}${x.efecto ? '' : ` (${x.fuerza})`}</p>`).join('')}`);
+
+const enTablero = () => (p.lados ?? p.jugadores).reduce((s, x) => s + FILAS.reduce((n, f) => n + x.filas[f].length, 0), 0);
 
 // Sonido de la jugada. "antes" es cuántas cartas había en la mesa.
 function sonarJugada(c, antes) {
@@ -273,16 +330,18 @@ function sonarJugada(c, antes) {
 // Si le toca a la IA, espera un momento para que se vea la jugada.
 function turnoIA() {
   clearTimeout(reloj);
-  if (!contraIA || resultado || p.fase !== 'juego' || p.turno !== IA) return;
+  if (resultado || p.fase !== 'juego' || !leToca()) return;
   reloj = setTimeout(() => {
     if (enPausa()) return turnoIA();
     const antes = p.historial.length, mesa = enTablero();
-    const jugada = nivel === 'dificil' ? jugarDificil(p, IA) : jugarIA(p, IA);
+    const quien = p.turno;
+    const jugada = p.modo ? jugarIAGrupo(p, quien, nivel === 'dificil') : nivel === 'dificil' ? jugarDificil(p, IA) : jugarIA(p, IA);
     if (!jugada) return;
+    if (p.modo && quien !== viendo) mira = quien; // se muestra la mesa de quien acaba de jugar
     if (jugada.paso) sonar('pasar');
     else if (p.historial.length > antes) sonar('carta'); // la mesa ya se limpió; suena el fin de ronda
     else sonarJugada(jugada.carta, mesa);
-    ultima = textoRival(jugada.paso ? null : jugada.carta);
+    ultima = p.modo ? textoGrupo(quien, jugada) : textoRival(jugada.paso ? null : jugada.carta);
     despuesDeJugada(antes);
   }, nivel === 'dificil' ? 300 : 900); // la difícil ya tarda pensando
 }
@@ -311,7 +370,7 @@ function ficha(id, boton) {
     const c = Object.keys(FACCIONES).flatMap(catalogo).find(x => x.nombre === id.slice(5));
     return fichaCarta(c, c.fuerza);
   }
-  const c = p.jugadores.flatMap(j => [...j.mano, ...j.descarte, ...Object.values(j.filas).flat()]).find(x => x.id === id);
+  const c = p.jugadores.flatMap(j => [...j.mano, ...j.descarte]).concat((p.lados ?? p.jugadores).flatMap(l => Object.values(l.filas).flat())).find(x => x.id === id);
   return fichaCarta(c, boton.querySelector('b').textContent);
 }
 
@@ -322,12 +381,18 @@ function fichaCarta(c, ahora) {
 }
 
 const lado = (j, orden) => orden.map(f => {
-  const jug = p.jugadores[j];
-  const clima = p.climas.includes(f);
+  const jug = mesaDe(p, j);
+  const clima = climasDe(p, j).includes(f);
   return `<div class="fila ${clima ? `clima clima-${f}` : ''}" data-j="${j}" data-f="${f}">
     <div class="marca">${icono(f)}<b>${puntosFila(p, j, f)}</b><small>${clima ? '☁' : ''}${jug.dobles[f] ? '×2' : ''}</small></div>
     <div class="mesa" aria-label="${NOMBRE_FILA[f]}">${jug.filas[f].map(c => carta(c, '', fuerzaDe(p, j, f, c))).join('')}</div></div>`;
 }).join('');
+
+const rondas = j => `<span role="img" aria-label="Rondas ganadas: ${p.lados[j].ganadas} de 2">${'★'.repeat(p.lados[j].ganadas)}${'☆'.repeat(Math.max(0, 2 - p.lados[j].ganadas))}</span>`;
+
+// Una pestaña por rival; la del que tiene el turno brilla.
+const pestanas = () => `<div class="pestanas">${p.jugadores.map((x, i) => (i === viendo ? '' :
+  `<button class="${i === mira ? 'marcada' : ''} ${p.turno === i ? 'turno' : ''}" data-a="mira" data-v="${i}">${x.nombre}<small>${puntos(p, i)} pts ${'★'.repeat(p.lados[i].ganadas)}${x.paso ? ' · pasó' : ''}</small></button>`)).join('')}</div>`;
 
 const marcador = j => {
   const x = p.jugadores[j];
@@ -335,14 +400,15 @@ const marcador = j => {
   return `<div class="marcador ${p.turno === j && p.fase === 'juego' ? 'activo' : ''}">
     <button class="lider ${x.liderUsado ? 'usado' : ''} ${propio && elegida === 'lider' ? 'elegida' : ''}" data-c="lider:${x.lider}" ${propio ? 'data-a="elegir" data-v="lider"' : ''} aria-label="Líder: ${x.lider}${x.liderUsado ? ', usado' : ''}">${imagen({ nombre: x.lider })}</button>
     <span>${sesion ? (propio ? 'Tú' : 'Tu amigo') : x.nombre} · ${FACCIONES[x.faccion].nombre}${x.paso ? ' · <em>pasó</em>' : ''}</span>
-    <span class="datos">${velas(x.vidas)} · 🂠 ${x.mano.length} · <b>${puntos(p, j)}</b></span></div>`;
+    <span class="datos">${p.modo ? rondas(j) : velas(x.vidas)} · 🂠 ${x.mano.length} · <b>${puntos(p, j)}</b></span></div>`;
 };
 
 // Texto del botón para cada forma de jugar la carta elegida.
-function etiqueta(c, o) {
+const etiqueta = (c, o) => etiquetaBase(c, o) + contra(o.rival);
+function etiquetaBase(c, o) {
   const jug = p.jugadores[viendo];
   if (o.objetivo) {
-    const x = Object.values(jug.filas).flat().find(y => y.id === o.objetivo);
+    const x = Object.values(mesaDe(p, viendo).filas).flat().find(y => y.id === o.objetivo);
     return `Recoger ${x.nombre}`;
   }
   if (o.revivir) {
@@ -365,7 +431,7 @@ function accionesLider() {
     if (poder === 'abuela') return `Recuperar ${jug.descarte.find(c => c.id === o.carta).nombre}`;
     return { carnaval: 'Duplicar Distancia', romero: 'Duplicar Cuerpo', ceiba: 'Duplicar Asedio', abuela: 'Recuperar', gaitana: 'Atacar' }[poder] ?? 'Mirar 3 cartas';
   };
-  return `<div class="opciones">${lista.map((o, i) => `<button data-a="poder" data-v="${i}">${texto(o)}</button>`).join('')}</div>`;
+  return `<div class="opciones">${lista.map((o, i) => `<button data-a="poder" data-v="${i}">${texto(o)}${contra(o.rival)}</button>`).join('')}</div>`;
 }
 
 let porEscoger = null; // { id, cuales }: lo que quedó por decidir al soltar una carta
@@ -388,11 +454,12 @@ function informe(c) {
       : porEscoger?.id === c.id ? 'Escoge abajo.' : 'Arrástrala al tablero.';
     return caja(c.nombre, AYUDA[c.efecto || c.habilidad] ?? 'Sin habilidad.', pista);
   }
-  const titulo = miTurno ? 'Tu turno' : yo.paso ? 'Ya pasaste' : contraIA ? 'La IA está pensando…' : 'Turno de tu amigo…';
+  const titulo = miTurno ? 'Tu turno' : yo.paso ? 'Ya pasaste' : p.modo ? `Turno de ${p.jugadores[p.turno].nombre}…` : contraIA ? 'La IA está pensando…' : 'Turno de tu amigo…';
   return caja(titulo, ultima);
 }
 
 function resumen() {
+  if (p.modo) return p.historial.map(r => `<p>Ronda ${r.ronda}: ${r.puntos.map((n, i) => `${p.jugadores[i].nombre} ${n}`).join(' · ')} — ${r.ganador === null ? 'empate' : 'gana ' + p.jugadores[r.ganador].nombre}</p>`).join('');
   return p.historial.map(r => `<p>Ronda ${r.ronda}: ${r.puntos[0]} a ${r.puntos[1]} — ${r.ganador === null ? 'empate' : rival() !== null ? (r.ganador === rival() ? 'gana ' + nombreRival() : 'ganas tú') : 'gana ' + p.jugadores[r.ganador].nombre}</p>`).join('');
 }
 
@@ -408,7 +475,7 @@ function pintar() {
     return;
   }
   if (p.fase === 'fin') {
-    app.innerHTML = `<div class="centro resultado final">${emblema(tonoDe(p.ganador))}<h1>${p.ganador === null ? 'Empate' : rival() !== null ? (p.ganador === rival() ? 'Gana ' + nombreRival() : '¡Ganaste!') : 'Gana ' + p.jugadores[p.ganador].nombre}</h1>
+    app.innerHTML = `<div class="centro resultado final">${emblema(tonoDe(p.ganador))}<h1>${p.ganador === null ? 'Empate' : p.modo ? 'Gana ' + p.jugadores[p.ganador].nombre : rival() !== null ? (p.ganador === rival() ? 'Gana ' + nombreRival() : '¡Ganaste!') : 'Gana ' + p.jugadores[p.ganador].nombre}</h1>
       ${resumen()}${torneo ? `<button data-a="seguirTorneo">${p.ganador === null ? 'Empate: repetir duelo' : 'Ver el cuadro'}</button>` : sesion ? '<button data-a="revancha">Jugar otra vez</button><button class="ajustes" data-a="inicio">Salir</button>' : '<button data-a="inicio">Jugar otra vez</button>'}</div>`;
     return;
   }
@@ -419,26 +486,30 @@ function pintar() {
       app.innerHTML = '<div class="centro"><h2>Esperando a tu amigo…</h2></div>';
       return;
     }
-    app.innerHTML = `<div class="centro"><h2>${rival() !== null ? 'Cambia' : yo.nombre + ': cambia'} hasta 2 cartas</h2>
+    app.innerHTML = `<div class="centro"><h2>${(p.modo ? personasEnJuego() === 1 : rival() !== null) ? 'Cambia' : yo.nombre + ': cambia'} hasta 2 cartas</h2>
       <p>Toca una carta para cambiarla. Te quedan ${yo.cambios}.</p>
       <p>${FACCIONES[yo.faccion].ventaja}: ${FACCIONES[yo.faccion].explica}</p>
-      ${yo.faccion === 'resistencia' && p.jugadores[1 - viendo].faccion !== 'resistencia' ? `<div class="nivel">${[[viendo, 'Empiezo yo'], [1 - viendo, 'Empieza el rival']].map(([q, t]) => `<button class="${p.inicia === q ? 'marcada' : ''}" data-a="empieza" data-v="${q}">${t}</button>`).join('')}</div>` : ''}
+      ${yo.faccion === 'resistencia' && p.jugadores.filter(x => x.faccion === 'resistencia').length === 1 ? `<div class="nivel">${(p.modo ? p.jugadores.map((x, i) => [i, i === viendo ? 'Empiezo yo' : `Empieza ${x.nombre}`]) : [[viendo, 'Empiezo yo'], [1 - viendo, 'Empieza el rival']]).map(([q, t]) => `<button class="${p.inicia === q ? 'marcada' : ''}" data-a="empieza" data-v="${q}">${t}</button>`).join('')}</div>` : ''}
       <p>Elige tu líder:</p>
       <div class="lideres">${lideresDe(yo.faccion).map(n => `<button class="carta con-arte ${yo.lider === n ? 'elegida' : ''}" data-c="lider:${n}" data-a="lider" data-v="${n}">${imagen({ nombre: n })}<span>${n}</span></button>`).join('')}</div>
       <p>${LIDERES[yo.lider].ayuda}</p>
       <div class="rejilla">${yo.mano.map(c => carta(c, yo.cambios ? 'cambiar' : '')).join('')}</div>
-      <div class="par">${!sesion && (contraIA || !p.jugadores[1 - viendo].listo) ? '<button class="ajustes" data-a="volverBando">← Volver</button>' : ''}<button data-a="confirmar">Listo</button></div></div>`;
+      <div class="par">${!sesion && (p.modo ? !p.jugadores.some(x => !x.ia && x.listo) : contraIA || !p.jugadores[1 - viendo].listo) ? '<button class="ajustes" data-a="volverBando">← Volver</button>' : ''}<button data-a="confirmar">Listo</button></div></div>`;
     return;
   }
   const c = yo.mano.find(x => x.id === elegida);
   const manoAntes = app.querySelector('.mano');
   const [izquierda, arriba] = [manoAntes?.scrollLeft ?? 0, manoAntes?.scrollTop ?? 0];
+  if (p.modo && (mira === null || mira === viendo)) mira = p.jugadores.findIndex((_, i) => i !== viendo);
+  const otro = p.modo ? mira : 1 - viendo;
+  // Varias personas y ya no le toca a ninguna: la mano se tapa mientras terminan las IA.
+  const tapada = p.modo && personasEnJuego() > 1 && siguientePersona() === null;
   app.innerHTML = `
     <div class="juego">
-      ${marcador(1 - viendo)}
-      <div class="tablero">${lado(1 - viendo, [...FILAS].reverse())}<hr>${lado(viendo, FILAS)}</div>
+      ${p.modo ? `<div class="rivales">${pestanas()}${marcador(otro)}</div>` : marcador(otro)}
+      <div class="tablero">${lado(otro, [...FILAS].reverse())}<hr>${lado(viendo, FILAS)}</div>
       ${marcador(viendo)}
-      <div class="mano">${yo.mano.map(x => carta(x, 'elegir')).join('') || '<p>Sin cartas</p>'}</div>
+      <div class="mano">${tapada ? '<p>Cartas tapadas</p>' : yo.mano.map(x => carta(x, 'elegir')).join('') || '<p>Sin cartas</p>'}</div>
       <div class="aviso ${elegida ? 'detalle' : ''}" role="status">${informe(c)}</div>
       <div class="botones">
         <button class="ajustes" data-a="ajustes" aria-label="Ajustes">⚙</button>
@@ -461,14 +532,20 @@ function despuesDeJugada(rondasAntes) {
   const r = p.historial.at(-1);
   if (cerro) {
     const gano = p.fase === 'fin' ? p.ganador : r.ganador;
-    const bien = gano !== null && gano !== rival();
+    const bien = gano !== null && (p.modo ? !p.jugadores[gano].ia : gano !== rival());
     // Un momento después, para no tapar el sonido de la carta.
     sonar(p.fase === 'fin' ? (bien ? 'victoria' : 'derrota') : bien ? 'ganaRonda' : 'pierdeRonda', 0.35);
   }
   if (p.fase === 'fin') return pintar();
-  const quien = cerro && r.ganador !== null ? (rival() !== null ? (r.ganador === rival() ? 'Ronda para ' + nombreRival() : 'Ganaste la ronda') : 'Ronda para ' + p.jugadores[r.ganador].nombre) : 'Ronda empatada';
-  const mensaje = cerro ? `<h1>${quien}</h1><p>${r.puntos[0]} a ${r.puntos[1]}</p>${r.notas.map(n => `<p>${n}</p>`).join('')}` : '';
-  if (contraIA || sesion) { resultado = mensaje || resultado; return pintar(); }
+  const quien = cerro && r.ganador !== null ? (!p.modo && rival() !== null ? (r.ganador === rival() ? 'Ronda para ' + nombreRival() : 'Ganaste la ronda') : 'Ronda para ' + p.jugadores[r.ganador].nombre) : 'Ronda empatada';
+  const mensaje = cerro ? `<h1>${quien}</h1><p>${p.modo ? r.puntos.map((n, i) => `${p.jugadores[i].nombre} ${n}`).join(' · ') : `${r.puntos[0]} a ${r.puntos[1]}`}</p>${r.notas.map(n => `<p>${n}</p>`).join('')}` : '';
+  if (contraIA || sesion || (p.modo && personasEnJuego() === 1)) { resultado = mensaje || resultado; return pintar(); }
+  if (p.modo) {
+    const sigue = siguientePersona();
+    if (sigue !== null && (cerro || sigue !== viendo)) return relevo(sigue, mensaje);
+    if (cerro) resultado = mensaje; // ya solo juegan las IA
+    return pintar();
+  }
   if (cerro || p.turno !== viendo) relevo(p.turno, mensaje); else pintar();
 }
 
@@ -521,6 +598,19 @@ app.addEventListener('click', e => {
     return cuadro();
   }
   if (a === 'local') return menuLocal();
+  if (a === 'grupo') {
+    [volverGrupo, modoGrupo] = v.split(':');
+    gente = volverGrupo === 'local' ? 2 : 1;
+    return configGrupo();
+  }
+  if (a === 'configGrupo') return configGrupo();
+  if (a === 'total') { total = Number(v); gente = Math.min(gente, total); return configGrupo(); }
+  if (a === 'gente') { gente = Number(v); return configGrupo(); }
+  if (a === 'nivelGrupo') { nivel = v; return configGrupo(); }
+  if (a === 'bandoGrupo') { bandos = []; return bandoGrupo(); }
+  if (a === 'grupoAtras') { bandos.pop(); return bandoGrupo(); }
+  if (a === 'guardarGrupo') { bandos.push(v); return bandos.length < gente ? bandoGrupo() : nuevaGrupo(); }
+  if (a === 'mira') { mira = Number(v); porEscoger = null; return pintar(); }
   if (a === 'dosRapida') return elegirBando('dos');
   if (a === 'torneoLocal') { personas = 2; return configTorneo(); }
   if (a === 'personas') { personas = Number(v); return configTorneo(); }
@@ -532,7 +622,7 @@ app.addEventListener('click', e => {
   if (a === 'revancha') return elegirFaccion();
   if (a === 'marcar') return marcar(v);
   // Se eligió la facción por error: la partida aún no empieza, se vuelve a escoger.
-  if (a === 'volverBando') return torneo ? cuadro() : elegirBando(contraIA ? 'ia' : 'dos', p.jugadores[viendo].faccion);
+  if (a === 'volverBando') return p.modo ? configGrupo() : torneo ? cuadro() : elegirBando(contraIA ? 'ia' : 'dos', p.jugadores[viendo].faccion);
   if (a === 'otraFaccion') { sesion.retirar(); return elegirFaccion(v); }
   if (a === 'faccionRed') {
     app.innerHTML = `<div class="centro"><h2>Esperando a tu amigo…</h2><div class="par"><button class="ajustes" data-a="otraFaccion" data-v="${v}">← Volver</button><button class="ajustes" data-a="inicio">Salir</button></div></div>`;
@@ -556,18 +646,20 @@ app.addEventListener('click', e => {
   if (a === 'empieza') elegirInicio(p, viendo, Number(v));
   if (a === 'poder') {
     const j = viendo, { poder } = LIDERES[p.jugadores[j].lider];
-    if (usarLider(p, j, opcionesLider(p, j)[v])) {
+    const jugada = opcionesLider(p, j)[v];
+    if (usarLider(p, j, jugada)) {
       sonar('lider');
       ultima = '';
       // El aviso queda por encima: se lee antes de pasar el celular.
-      if (poder === 'culebrero') verMano();
+      if (poder === 'culebrero') verMano(jugada.rival);
       return despuesDeJugada(antes);
     }
   }
   if (a === 'cambiar') cambiarCarta(p, viendo, v);
   if (a === 'confirmar') {
     confirmarCambio(p, viendo);
-    if (contraIA) return pintar();
+    if (contraIA || (p.modo && personasEnJuego() === 1)) return pintar();
+    if (p.modo) return relevo(p.fase === 'juego' ? siguientePersona() : p.jugadores.findIndex(x => !x.ia && !x.listo));
     return relevo(p.fase === 'juego' ? p.turno : 1 - viendo);
   }
   if (a === 'elegir') { elegida = elegida === v ? null : v; porEscoger = null; }
@@ -595,10 +687,11 @@ function destinos(c) {
   return [...app.querySelectorAll('.fila')].map(el => {
     const j = Number(el.dataset.j), f = el.dataset.f;
     const jugadas = lista.filter(o => {
-      if (o.objetivo) return j === viendo && p.jugadores[j].filas[f].some(x => x.id === o.objetivo);
-      if (o.fila) return o.fila === f && j === (espia ? 1 - viendo : viendo);
-      if (CLIMAS[c.efecto]) return f === CLIMAS[c.efecto]; // cada clima, en su fila (de los dos lados)
-      return true; // veranillo y candelazo: en cualquier parte del tablero
+      if (o.objetivo) return j === viendo && mesaDe(p, j).filas[f].some(x => x.id === o.objetivo);
+      if (o.fila) return o.fila === f && (espia ? j !== viendo && (!p.modo || o.rival === j) : j === viendo);
+      if (CLIMAS[c.efecto] && f !== CLIMAS[c.efecto]) return false; // cada clima, en su fila
+      // En grupo, soltar en la mesa de un rival lo escoge; en la propia, salen los botones.
+      return !p.modo || o.rival === undefined || j === viendo || o.rival === j;
     });
     el.classList.add('destino', jugadas.length ? 'si' : 'no');
     el.dataset.senal = jugadas.length ? 'Aquí sí' : miTurno ? 'Aquí no' : 'Espera tu turno';

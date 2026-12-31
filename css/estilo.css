@@ -319,3 +319,11 @@ html:has(.juego), body:has(.juego) { overflow: hidden; overscroll-behavior: none
 .cruce span small { display: block; font-size: 11px; opacity: .7; }
 .cruce .pasa { color: #ffb347; font-weight: bold; }
 .cruce .cae { opacity: .45; }
+
+/* Grupo: una pestaña por rival */
+.rivales { display: flex; flex-direction: column; gap: 4px; }
+.pestanas { display: flex; gap: 4px; }
+.pestanas button { flex: 1; min-width: 0; padding: 4px 2px; font-size: 12px; background: #3b2d23; box-shadow: none; border: 2px solid var(--borde); }
+.pestanas button small { display: block; font-size: 10px; opacity: .75; }
+.pestanas button.marcada { background: #7a3118; border-color: #f3e9d8; }
+.pestanas button.turno { border-color: var(--oro); box-shadow: 0 0 10px var(--oro); }
