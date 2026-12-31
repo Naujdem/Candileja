@@ -51,4 +51,12 @@ export function anotarDuelo(t, ganador, azar = Math.random) {
   return avanzar(t, azar);
 }
 
+// Para el torneo a distancia: anota cualquier cruce pendiente (lado 0 = a, 1 = b).
+export function anotarCruce(t, i, lado, azar = Math.random) {
+  const c = t.rondas.at(-1)[i];
+  if (!c || c.ganador || ![0, 1].includes(lado)) return t;
+  c.ganador = lado ? c.b : c.a;
+  return avanzar(t, azar);
+}
+
 export const nombreRonda = cruces => ({ 1: 'Final', 2: 'Semifinales', 4: 'Cuartos de final' })[cruces];

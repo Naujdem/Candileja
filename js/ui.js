@@ -15,6 +15,7 @@ import { iniciarLobby, invitar, conectado } from './lobby.js';
 import { nuevoCodigo, limpiarCodigo, LARGO } from './sala.js';
 import { crearMesa } from './grupo-red.js';
 import { aplicarAccion } from './red.js';
+import { enTorneo, salirTorneo, menuTorneoRed, accionTorneo, terminarDuelo, volverDuelo } from './torneo-red.js';
 import { CUPOS, crearTorneo, anotarDuelo, miCruce, nombreRonda } from './torneo.js';
 import { iniciarVista, abrirAjustes, enPausa, mostrar } from './vista.js';
 
@@ -65,6 +66,7 @@ function inicio() {
   cerrar();
   cerrarInternet();
   mesa?.cerrar();
+  salirTorneo();
   sesion = canal = torneo = mesa = lobby = null;
   enAmigos = ocupado = false;
   invitar(null);
@@ -80,7 +82,7 @@ function portada() {
       ${tarjeta('rapida', 'Un solo jugador', 'Partida rápida y modos de juego', 'persona', 'principal')}
       ${tarjeta('multijugador', 'Multijugador', 'Con otras personas', 'personas')}
       <div class="pie"><button class="ajustes" data-a="mazo">${dibujoMenu('cartas')} Armar mazo</button><button class="ajustes" data-a="ajustes">${dibujoMenu('ajustes')} Ajustes</button></div>
-      <small>Versión 30</small>
+      <small>Versión 31</small>
     </div>`;
 }
 
@@ -101,6 +103,7 @@ function menuOnline() {
       ${tarjeta('red', 'Cerca', 'Sin internet (zona WiFi)', 'wifi')}
       ${tarjeta('internet', 'Distancia', 'Con internet (código)', 'globo')}
       ${tarjeta('gMenu', 'Distancia en grupo', '3 o 4 con código', 'diana')}
+      ${tarjeta('trMenu', 'Torneo a distancia', '4 u 8 con código', 'copa')}
       ${tarjeta('amigos', 'Amigos', 'Invitar a jugar', 'personas')}
       <button class="volver" data-a="multijugador">← Volver</button>
     </div>`;
@@ -344,6 +347,22 @@ function nueva(v, duelistas) {
   pintar();
 }
 
+let miBando = null;
+const apiTorneo = {
+  pedirFaccion: () => pantallaBandos('<h2>Elige tu facción</h2>', 'tr', '<button class="ajustes" data-a="inicio">Salir</button>', 'faccion:'),
+  contraIA(faccion, duelistas) { personas = 1; nueva(`ia:${faccion}`, duelistas); },
+  enRed(codigo, anfitrion, faccion) {
+    miBando = faccion;
+    enRed(o => jugarCon(o, codigo, anfitrion));
+  },
+  cerrarDuelo() {
+    clearTimeout(reloj);
+    cerrarInternet();
+    sesion = canal = p = null;
+    contraIA = ocupado = false;
+  },
+};
+
 function enRed(enlazar) {
   clearTimeout(reloj);
   contraIA = false;
@@ -372,8 +391,10 @@ function enRed(enlazar) {
       invitar(null);
       sonar('conectado');
       presentarse();
-      elegirFaccion();
+      // En el torneo la facción ya está elegida.
+      if (!enTorneo()) elegirFaccion();
       sesion.reanudar();
+      if (enTorneo() && !previa) sesion.elegir(miBando, mazoGuardado(miBando));
     },
   });
 }
@@ -587,7 +608,7 @@ function pintar() {
   }
   if (p.fase === 'fin') {
     app.innerHTML = `<div class="centro resultado final">${emblema(tonoDe(p.ganador))}<h1>${p.ganador === null ? 'Empate' : p.modo ? gana(p.ganador) : rival() !== null ? (p.ganador === rival() ? 'Gana ' + nombreRival() : '¡Ganaste!') : 'Gana ' + p.jugadores[p.ganador].nombre}</h1>
-      ${resumen()}${torneo ? `<button data-a="seguirTorneo">${p.ganador === null ? 'Empate: repetir duelo' : 'Ver el cuadro'}</button>` : mesa ? `${mesa.invitado ? '' : '<button data-a="gEmpezar">Jugar otra vez</button>'}<button class="ajustes" data-a="inicio">Salir</button>` : sesion ? '<button data-a="revancha">Jugar otra vez</button><button class="ajustes" data-a="inicio">Salir</button>' : '<button data-a="inicio">Jugar otra vez</button>'}</div>`;
+      ${resumen()}${enTorneo() ? `<button data-a="seguirTR">${p.ganador === null ? 'Empate: repetir duelo' : 'Ver el cuadro'}</button>` : torneo ? `<button data-a="seguirTorneo">${p.ganador === null ? 'Empate: repetir duelo' : 'Ver el cuadro'}</button>` : mesa ? `${mesa.invitado ? '' : '<button data-a="gEmpezar">Jugar otra vez</button>'}<button class="ajustes" data-a="inicio">Salir</button>` : sesion ? '<button data-a="revancha">Jugar otra vez</button><button class="ajustes" data-a="inicio">Salir</button>' : '<button data-a="inicio">Jugar otra vez</button>'}</div>`;
     return;
   }
   const yo = p.jugadores[viendo];
@@ -722,6 +743,9 @@ app.addEventListener('click', e => {
   if (a === 'bandoAtras') { bandos.pop(); return bandoTorneo(); }
   if (a === 'crearTorneo') return guardarBando(v);
   if (a === 'duelo') return duelo();
+  if (a === 'trMenu') return menuTorneoRed(apiTorneo);
+  if (a === 'tr') return accionTorneo(v);
+  if (a === 'seguirTR') return terminarDuelo(p.ganador, contraIA);
   if (a === 'seguirTorneo') {
     if (p.ganador === null) return duelo();
     anotarDuelo(torneo, enJuego[p.ganador]);
@@ -753,7 +777,7 @@ app.addEventListener('click', e => {
   if (a === 'revancha') return elegirFaccion();
   if (a === 'marcar') return marcar(v);
   // Se eligió la facción por error: la partida aún no empieza, se vuelve a escoger.
-  if (a === 'volverBando') return p.modo ? configGrupo() : torneo ? cuadro() : elegirBando(contraIA ? 'ia' : 'dos', p.jugadores[viendo].faccion);
+  if (a === 'volverBando') return enTorneo() ? volverDuelo() : p.modo ? configGrupo() : torneo ? cuadro() : elegirBando(contraIA ? 'ia' : 'dos', p.jugadores[viendo].faccion);
   if (a === 'otraFaccion') { sesion.retirar(); return elegirFaccion(v); }
   if (a === 'faccionRed') {
     app.innerHTML = `<div class="centro"><h2>Esperando a tu amigo…</h2><div class="par"><button class="volver" data-a="otraFaccion" data-v="${v}">← Volver</button><button class="ajustes" data-a="inicio">Salir</button></div></div>`;
