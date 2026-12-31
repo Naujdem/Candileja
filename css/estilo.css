@@ -530,3 +530,11 @@ details.regla { flex: 0 0 auto; width: min(100%, 360px); padding: 0 12px; text-a
 .horizontal .mano .carta span { font-size: 9px; line-height: 1.05; min-height: 0; overflow: hidden; }
 .horizontal .mesa .carta img { height: 100%; aspect-ratio: auto; object-fit: cover; border: 0; }
 .horizontal .datos { gap: 3px; white-space: nowrap; }
+
+/* Fuerza e icono de habilidad, pequeños para tapar poco el dibujo */
+.carta.con-arte b, .mesa .carta b { min-width: 17px; height: 17px; line-height: 14px; font-size: 11px; }
+.carta { position: relative; }
+.carta.volando, .carta.fantasma { position: fixed; }
+.carta .hab { position: absolute; top: 21px; left: 2px; width: 15px; height: 15px; display: grid; place-items: center; border: 1px solid var(--oro); border-radius: 50%; background: #7a3118; color: #fff; box-shadow: 0 1px 3px #0009; pointer-events: none; }
+.carta .hab svg { width: 10px; height: 10px; fill: currentColor; }
+.ficha p b svg { width: 15px; height: 15px; vertical-align: -2px; fill: currentColor; }
