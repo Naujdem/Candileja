@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crearMazo, contarMazo, MIN_UNIDADES } from '../js/cartas.js';
 import { crearPartida } from '../js/motor.js';
-import { accionMazo, mazoGuardado, resumenMazo } from '../js/mazo.js';
+import { accionMazo, mazoGuardado, resumenMazo, liderGuardado } from '../js/mazo.js';
 
 test('las cartas quitadas no salen en la partida', () => {
   const p = crearPartida(['mitos', 'fiesta'], Math.random, [{ 'Brujas': 2, 'Neblina': 1 }]);
@@ -19,15 +19,20 @@ test('un mazo guardado por debajo del mínimo se ignora', () => {
   assert.equal(crearMazo('mitos', 'a', quitadas).length, 32);
 });
 
-test('tocar quita copias de una en una, respeta el mínimo y luego las devuelve', () => {
+test('cada toque mueve una copia y respeta el mínimo de unidades', () => {
   const cuantas = () => contarMazo('mitos', mazoGuardado('mitos')).unidades;
-  const tocar = v => accionMazo('copias', v);
-  for (const v of ['Brujas', 'Brujas', 'Brujas', 'Duendes', 'Duendes', 'Duendes']) tocar(v);
+  for (const v of ['Brujas', 'Brujas', 'Brujas', 'Duendes', 'Duendes', 'Duendes']) accionMazo('quitar', v);
   assert.equal(cuantas(), MIN_UNIDADES);
-  tocar('El Guando'); // está completa y no se puede quitar
+  accionMazo('quitar', 'El Guando'); // ya está en el mínimo
   assert.equal(cuantas(), MIN_UNIDADES);
-  tocar('Brujas'); // vuelven todas
-  assert.equal(cuantas(), MIN_UNIDADES + 3);
+  accionMazo('poner', 'Brujas');
+  assert.equal(cuantas(), MIN_UNIDADES + 1);
+});
+
+test('el líder cambia al tocarlo y queda guardado', () => {
+  const primero = liderGuardado('mitos');
+  accionMazo('lidermazo');
+  assert.notEqual(liderGuardado('mitos'), primero);
 });
 
 test('el resumen cuenta por fila y héroes, sin las cartas quitadas', () => {

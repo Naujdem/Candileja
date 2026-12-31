@@ -18,10 +18,10 @@ test('la reserva empieza fuera del mazo y se puede agregar y quitar', () => {
   assert.equal(contarMazo('mitos').total, 32);
   assert.ok(!crearMazo('mitos', 'x').some(c => c.reserva));
   accionMazo('faccion', 'mitos');
-  accionMazo('copias', anima.nombre);
+  accionMazo('poner', anima.nombre);
   assert.equal(copiasEnMazo(anima, mazoGuardado('mitos')), 1);
   assert.ok(crearMazo('mitos', 'x', mazoGuardado('mitos')).some(c => c.nombre === anima.nombre));
-  accionMazo('copias', anima.nombre);
+  accionMazo('quitar', anima.nombre);
   assert.equal(copiasEnMazo(anima, mazoGuardado('mitos')), 0);
 });
 
