@@ -212,6 +212,8 @@ function salaEspera() {
   if (p || enlazando) return;
   const jefe = !mesa.invitado, nombres = jefe ? mesa.gente().map(g => g.nombre) : lobby.nombres;
   const limpio = n => String(n).replace(/[<>&]/g, '');
+  if ((nombres?.length ?? 0) > (mesa.cuantos ?? 0) && jefe) sonar('llega');
+  mesa.cuantos = nombres?.length ?? 0;
   app.innerHTML = `<div class="centro"><h2>Sala</h2>${mesa.wifi ? '' : `<p class="codigo">${mesa.codigo}</p>`}
     <p>${jefe ? `Conectados: ${['Tú', ...nombres].map(limpio).join(', ')}. Los puestos vacíos los juega la IA.` : nombres ? `Conectados: ${nombres.map(limpio).join(', ')} y quien creó. Espera a que empiece.` : 'Buscando la sala…'}</p>
     ${jefe ? `${lobby.modo === 'equipos' ? '<p>El primero en entrar es tu pareja.</p>' : `<div class="nivel">${[3, 4].map(n => `<button class="${lobby.total === n ? 'marcada' : ''}" data-a="gTotal" data-v="${n}">${n} jugadores</button>`).join('')}</div>`}${mesa.wifi && nombres.length < 3 ? boton('gAgregar', 'Agregar un celular') : ''}${boton('gEmpezar', 'Empezar', '', 'principal')}` : ''}
@@ -272,6 +274,7 @@ function ponerFranja(texto) {
 function revisarCaidos() {
   if (!mesa?.wifi || mesa.invitado || !p) return;
   const caidos = mesa.caidos();
+  if (caidos.length && !franja) sonar('caido');
   if (caidos.length) ponerFranja(`Se cortó ${caidos.join(', ')}. Toca para volver a enlazar.`);
   else quitarFranja();
 }
@@ -287,6 +290,7 @@ function abrirMesaWifi(jefe) {
       alEstado: (estado, yo, ev) => { p = estado; viendo = yo; reaccionar(ev); },
       alCorte: () => {
         if (enlazando) return;
+        if (!jefe && !franja) sonar('caido');
         if (!jefe) return ponerFranja('Se cortó la conexión. Toca para volver a enlazar.');
         revisarCaidos();
       },

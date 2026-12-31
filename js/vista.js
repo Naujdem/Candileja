@@ -45,6 +45,15 @@ export function abrirAjustes() {
 }
 
 // Si las cartas de una fila no caben, se montan unas sobre otras.
+// Anima la entrada solo al cambiar de pantalla, no cada vez que se marca una opción.
+let titulo = null;
+function entrada() {
+  const centro = app.querySelector(':scope > .centro');
+  const nuevo = centro ? centro.querySelector('h1, h2')?.textContent ?? '' : null;
+  if (centro && nuevo !== titulo) centro.classList.add('entra');
+  titulo = nuevo;
+}
+
 function solapar() {
   for (const fila of app.querySelectorAll('.mesa')) {
     const cartas = [...fila.children];
@@ -115,7 +124,7 @@ export function iniciarVista(ficha) {
     try { localStorage.setItem('orientacion', 'auto'); } catch {}
     forzar(); aplicar();
   });
-  new MutationObserver(solapar).observe(app, { childList: true });
+  new MutationObserver(() => { solapar(); entrada(); }).observe(app, { childList: true });
   addEventListener('resize', aplicar);
   acostado.addEventListener('change', aplicar);
   aplicar();
