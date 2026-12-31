@@ -14,3 +14,5 @@ test('todas las cartas tienen su dibujo, guardado para jugar sin datos', () => {
 test('todos los líderes tienen su dibujo', () => {
   Object.keys(LIDERES).forEach(revisar);
 });
+
+test('el Espanto de Aparición tiene su dibujo', () => revisar('Espanto'));

@@ -34,6 +34,7 @@ const ARTE = {
   'La Cumbiambera': 'cumbiambera',
   'El Garabato': 'garabato',
   'El Polvorero': 'polvorero',
+  'Espanto': 'espanto',
   // Legado
   'Antonio Nariño': 'narino',
   'Simón Bolívar': 'bolivar',
