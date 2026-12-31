@@ -19,6 +19,7 @@ Filas: **C** cuerpo a cuerpo, **D** distancia, **A** asedio, **C/D** se elige al
 | Ñapa | Si al jugarla vas perdiendo la ronda, robas 1 carta |
 | Aclimatada | El clima no la afecta |
 | Emboscada | +4 mientras la fila rival de enfrente tenga más cartas que la tuya |
+| Posteridad | +3 por cada ronda ya jugada |
 | Quema | Si la fila rival igual a la suya suma 10 o más, destruye la unidad más fuerte de esa fila (todas si empatan; nunca un héroe) |
 
 ## Mitos y leyendas
@@ -183,7 +184,7 @@ No están en el mazo base: se agregan en **Armar mazo**. Aún sin dibujos.
 
 ## Legado
 
-Ventaja **Memoria:** ganas las rondas empatadas. Líderes: El Cronista (mira 3 cartas rivales) y La Maestra (duplica tu fila D). Aún sin dibujos.
+Ventaja **Memoria:** ganas las rondas empatadas. Líderes: El Cronista (mira 3 cartas rivales) y La Maestra (duplica tu fila D) y El Ingeniero (duplica tu fila A). Aún sin dibujos.
 
 | Carta | Copias | Fuerza | Fila | Habilidad |
 |---|---|---|---|---|
@@ -207,6 +208,20 @@ Ventaja **Memoria:** ganas las rondas empatadas. Líderes: El Cronista (mira 3 c
 | Rufino José Cuervo | 1 | 5 | C/D |  |
 | La Imprenta | 1 | 6 | A |  |
 | El Ferrocarril | 1 | 8 | A |  |
+
+### Reserva de Legado
+
+No están en el mazo base: se agregan en **Armar mazo**. Aún sin dibujos.
+
+| Carta | Copias | Fuerza | Fila | Habilidad |
+|---|---|---|---|---|
+| José Asunción Silva | 1 | 3 | D | Posteridad |
+| Manuel Quintín Lame | 1 | 3 | C | Posteridad |
+| Virginia Gutiérrez de Pineda | 1 | 7 | D | |
+| Orlando Fals Borda | 1 | 7 | C | |
+| El Observatorio | 1 | 6 | A | |
+| La Cartilla | 1 | 2 | D | Moral |
+| La Comisión Corográfica | 1 | 4 | C/D | |
 
 ## Especiales (sirven en los dos mazos)
 
