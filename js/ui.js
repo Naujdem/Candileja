@@ -100,7 +100,7 @@ function portada() {
       ${tarjeta('rapida', 'Un solo jugador', 'Partida rápida y modos de juego', 'persona', 'principal')}
       ${tarjeta('multijugador', 'Multijugador', 'Con otras personas', 'personas')}
       <div class="pie"><button class="ajustes" data-a="mazo">${dibujoMenu('cartas')} Armar mazo</button><button class="ajustes" data-a="ajustes">${dibujoMenu('ajustes')} Ajustes</button></div>
-      <small>Versión 35</small>
+      <small>Versión 36</small>
     </div>`;
 }
 
@@ -548,7 +548,7 @@ function turnoIA() {
   clearTimeout(reloj);
   if (resultado || p.fase !== 'juego' || !leToca()) return;
   reloj = setTimeout(() => {
-    if (enPausa()) return turnoIA();
+    if (enPausa() || document.querySelector('.cartel-ronda')) return turnoIA(); // la IA espera al letrero
     const antes = p.historial.length, cartasAntes = enTablero();
     const quien = p.turno;
     const jugada = p.modo ? jugarIAGrupo(p, quien, nivel === 'dificil') : nivel === 'dificil' ? jugarDificil(p, IA) : jugarIA(p, IA);
@@ -767,7 +767,8 @@ function pintar() {
     if (!vistas.has(el.dataset.c)) el.classList.add('nueva');
     vistas.add(el.dataset.c);
   }
-  efectos.animar(p.historial.length, viendo);
+  const propio = p.turno === viendo && (contraIA || sesion || mesa || (p.modo && personasEnJuego() === 1));
+  efectos.animar(p.historial.length, viendo, propio ? 'Empiezas tú' : `Empieza ${!p.modo && (contraIA || sesion) ? nombreRival() : p.jugadores[p.turno].nombre}`);
   efectos.repartir(viendo);
   avisarCambios();
   turnoIA();

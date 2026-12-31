@@ -484,3 +484,10 @@ p.codigo { padding: 8px 18px 8px 26px; font: bold 32px var(--titulo); letter-spa
 .cartel-ronda b { position: absolute; left: 4px; bottom: 100%; width: 14px; height: 30px; border-radius: 50%; background: #d8d0c4; filter: blur(5px); opacity: 0; animation: humo 1s 1.2s ease-out; }
 @keyframes cartel { 0% { opacity: 0; } 10%, 85% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes apagar { 30% { transform: scale(1.15) rotate(-12deg); } 60% { transform: scale(.7) rotate(14deg); } 100% { transform: scale(0); opacity: 0; } }
+
+/* Quién empieza: la vela se enciende en vez de apagarse */
+.cartel-ronda h1 { padding: 0 16px; text-align: center; }
+.cartel-ronda p { font: bold 18px var(--titulo); color: #ffd58f; }
+.cartel-ronda.inicio i::before { animation: encender .7s cubic-bezier(.2, .9, .3, 1.6) backwards; }
+.cartel-ronda.inicio b { display: none; }
+@keyframes encender { from { transform: scale(0); opacity: 0; } }

@@ -12,7 +12,7 @@ const marcadores = () => [
 const velas = () => [...app.querySelectorAll('.velas')].map(v => [`velas ${quien(v)}`, v]);
 const prendidas = v => v.querySelectorAll('i:not(.apagada)').length;
 
-export function olvidar() { foto = null; }
+export function olvidar() { foto = null; anunciada = -1; } // se llama antes de empezar la partida
 
 export function guardar() {
   if (!app.querySelector('.juego')) return; // en otra pantalla se conserva la última foto
@@ -27,17 +27,19 @@ export function guardar() {
   };
 }
 
-// Letrero al empezar la ronda: una vela grande que se apaga.
-function anunciar(numero) {
-  const aviso = Object.assign(document.createElement('div'), { className: 'cartel-ronda', role: 'status' });
-  aviso.innerHTML = `<i aria-hidden="true"><b></b></i><h1>Ronda ${numero}</h1>`;
+// Letrero al empezar: quién empieza. En la ronda 1 la vela se enciende; después se apaga.
+function anunciar(numero, empieza) {
+  const aviso = Object.assign(document.createElement('div'), { className: `cartel-ronda${numero === 1 ? ' inicio' : ''}`, role: 'status' });
+  aviso.innerHTML = `<i aria-hidden="true"><b></b></i><h1></h1><p></p>`;
+  aviso.querySelector('h1').textContent = numero === 1 ? empieza : `Ronda ${numero}`;
+  aviso.querySelector('p').textContent = numero === 1 ? 'Ronda 1' : empieza;
   document.body.append(aviso);
   setTimeout(() => aviso.remove(), 2200);
 }
 
-export function animar(ronda, viendo) {
+export function animar(ronda, viendo, empieza) {
   puesto = { ronda, viendo };
-  if (ronda > anunciada) anunciar(ronda + 1);
+  if (ronda > anunciada) anunciar(ronda + 1, empieza);
   anunciada = ronda; // una partida nueva vuelve a 0
   if (!foto) return;
   for (const [k, b] of marcadores()) {
