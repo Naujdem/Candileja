@@ -69,6 +69,24 @@ export function ganarDuelo(faccion, i) {
   try { localStorage.setItem('carrera', JSON.stringify(todo)); } catch {}
 }
 
+// Código de progreso: versión, duelos ganados por facción (en ORDEN) y un número de control.
+const control = ns => ns.reduce((s, n, k) => (s + (n + 1) * (k + 3) * 7) % 97, 0);
+export function exportar() {
+  const ns = ORDEN.map(f => progreso()[f] ?? 0);
+  return `C1-${ns.join('-')}-${control(ns)}`;
+}
+// Suma el progreso del código al que ya hay: nunca borra duelos ganados.
+export function importar(codigo) {
+  const m = /^C1((?:-\d{1,2}){5})-(\d{1,2})$/.exec(String(codigo).trim().toUpperCase());
+  if (!m) return false;
+  const ns = m[1].slice(1).split('-').map(Number);
+  if (ns.some(n => n > FINAL + 1) || control(ns) !== Number(m[2])) return false;
+  const todo = progreso();
+  ORDEN.forEach((f, k) => { todo[f] = Math.max(todo[f] ?? 0, ns[k]); });
+  try { localStorage.setItem('carrera', JSON.stringify(todo)); } catch { return false; }
+  return true;
+}
+
 // Estampita rival de cada duelo. La del jefe (un héroe) además se usa al jugar esa facción.
 export function estampaDe(faccion, i) {
   if (i === FINAL) return null;
@@ -121,7 +139,11 @@ const boton = (a, v, titulo, detalle, cerrado = false) =>
   `<button class="tarjeta" data-a="${a}" data-v="${v}" ${cerrado ? 'disabled style="opacity:.45"' : ''}><span>${titulo}<small>${detalle}</small></span></button>`;
 
 export const menuCarrera = () => '<button data-a="album" data-v="mitos">📖 Álbum de estampitas</button><h2>Elige tu facción</h2>' + ORDEN.map(f =>
-  boton('carreraVer', f, FACCIONES[f].nombre, `${progreso()[f] ?? 0} de 21 duelos`)).join('');
+  boton('carreraVer', f, FACCIONES[f].nombre, `${progreso()[f] ?? 0} de 21 duelos`)).join('') +
+  `<h2>Guardar mi progreso</h2><p>Copia este código para pasar tu carrera a otro celular.</p>
+  <input readonly value="${exportar()}" aria-label="Tu código"><button data-a="copiarProgreso">Copiar código</button>
+  <input id="progreso" placeholder="Pega aquí un código" aria-label="Código para importar" autocapitalize="characters" autocomplete="off"><button data-a="importarProgreso">Importar</button>
+  <p id="avisoProgreso" role="status"></p>`;
 
 export function mapaCarrera(faccion) {
   const ganados = progreso()[faccion] ?? 0;

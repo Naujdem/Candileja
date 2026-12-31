@@ -20,7 +20,7 @@ import { crearMesa } from './grupo-red.js';
 import { aplicarAccion } from './red.js';
 import { enTorneo, salirTorneo, menuTorneoRed, accionTorneo, terminarDuelo, volverDuelo, torneoEnCurso, refrescarTorneo, reenlazado } from './torneo-red.js';
 import { CUPOS, crearTorneo, anotarDuelo, miCruce, nombreRonda } from './torneo.js';
-import { dueloDe, territorioDe, mazoCarrera, cartasGanadas, progreso, ganarDuelo, menuCarrera, mapaCarrera, album, estampa, cartasDeJefes, premioTexto } from './carrera.js';
+import { dueloDe, territorioDe, mazoCarrera, cartasGanadas, progreso, ganarDuelo, menuCarrera, mapaCarrera, album, estampa, cartasDeJefes, premioTexto, exportar, importar } from './carrera.js';
 import { iniciarVista, abrirAjustes, enPausa, mostrar } from './vista.js';
 
 const velas = n => `<span class="velas" role="img" aria-label="Vidas: ${n} de 2">${[0, 1].map(i => `<i class="${i < n ? '' : 'apagada'}"></i>`).join('')}</span>`;
@@ -860,6 +860,7 @@ function despuesDeJugada(rondasAntes) {
 const SONIDO_BOTON = {
   ajustes: 'abrir', inicio: 'atras', cambiar: 'cambiar', borrar: 'quitar', marcar: 'elegir', azar: 'elegir', lider: 'elegir',
   confirmar: 'listo', nueva: 'listo', faccionRed: 'listo', crearTorneo: 'listo', guardarGrupo: 'listo', duelo: 'listo', invitar: 'listo',
+  album: 'pagina', estampa: 'pagina',
   jugar: null, pasar: null, poder: null, seguir: 'ronda', seguirTorneo: null,
 };
 const DEL_MAZO = ['mazo', 'faccion', 'filtro', 'pestana', 'completo', 'lidermazo', 'quitar', 'poner']; // suenan en mazo.js
@@ -919,6 +920,16 @@ app.addEventListener('click', e => {
     return;
   }
   if (a === 'carreraVer') return verMapa(v);
+  if (a === 'copiarProgreso') {
+    const aviso = app.querySelector('#avisoProgreso');
+    return navigator.clipboard?.writeText(exportar()).then(() => { aviso.textContent = 'Código copiado.'; }, () => { aviso.textContent = 'No se pudo copiar: mantén presionado el código.'; });
+  }
+  if (a === 'importarProgreso') {
+    if (!importar(app.querySelector('#progreso').value)) return void (app.querySelector('#avisoProgreso').textContent = 'Ese código no es válido.');
+    pantalla('Modo carrera', menuCarrera(), 'solo');
+    app.querySelector('#avisoProgreso').textContent = 'Progreso importado.';
+    return;
+  }
   if (a === 'carreraDuelo') { const [f, i] = v.split(':'); return dueloCarrera(f, Number(i)); }
   if (a === 'seguirCarrera') {
     if (p.ganador !== 0) return dueloCarrera(carrera.faccion, carrera.i);
