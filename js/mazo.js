@@ -1,6 +1,6 @@
 // Pantalla "Armar mazo": la colección y el mazo; al tocar una carta pasa de un lado al otro. Se guarda en el celular.
 import { FACCIONES, LIDERES, minUnidades, lideresDe, catalogo, contarMazo, copiasEnMazo } from './cartas.js';
-import { dibujo, icono, iconos, escudo, dibujoMenu } from './arte.js';
+import { dibujo, icono, iconos, escudo, sello, dibujoMenu } from './arte.js';
 import { sonar } from './sonido.js';
 
 const clave = faccion => `mazo-${faccion}`;
@@ -50,7 +50,7 @@ function guardar(f, quitadas) {
 const carta = (c, n, accion) => `
   <button class="carta ${dibujo(c.nombre) ? 'con-arte' : ''} ${c.heroe ? 'heroe' : ''} ${c.efecto ? 'especial' : ''}"
     data-c="mazo:${c.nombre}" data-a="${accion}" data-v="${c.nombre}" aria-label="${accion === 'quitar' ? 'Quitar' : 'Poner'} ${c.nombre}, hay ${n}">
-    <b>${c.efecto ? '✦' : c.fuerza}</b>${dibujo(c.nombre) ? `<img src="${dibujo(c.nombre)}" alt="">` : ''}<span>${c.nombre}</span>
+    <b>${c.efecto ? '✦' : c.fuerza}</b>${sello(c.habilidad)}${dibujo(c.nombre) ? `<img src="${dibujo(c.nombre)}" alt="">` : ''}<span>${c.nombre}</span>
     <small>${c.efecto ? 'Especial' : iconos(c.filas) + (c.habilidad ? ' ' + c.habilidad : '')}</small>
     <i>x${n}</i>
   </button>`;

@@ -5,7 +5,7 @@ import { FILAS, crearPartida, cambiarCarta, confirmarCambio, jugarCarta, pasar, 
 import { jugarIAGrupo } from './ia-grupo.js';
 import { cambiarIA, jugarIA } from './ia.js';
 import { jugarDificil } from './ia-dificil.js';
-import { dibujo, icono, iconos, escudo, NOMBRE_FILA, dibujoMenu } from './arte.js';
+import { dibujo, icono, iconos, escudo, sello, iconoHabilidad, NOMBRE_FILA, dibujoMenu } from './arte.js';
 import { sonar } from './sonido.js';
 import * as efectos from './efectos.js';
 import { REGLAS } from './reglas.js';
@@ -102,7 +102,7 @@ function portada() {
       ${tarjeta('multijugador', 'Multijugador', 'Con otras personas', 'personas')}
       ${tarjeta('reglas', 'Cómo jugar', 'Las reglas en un minuto', 'vela')}
       <div class="pie"><button class="ajustes" data-a="mazo">${dibujoMenu('cartas')} Armar mazo</button><button class="ajustes" data-a="ajustes">${dibujoMenu('ajustes')} Ajustes</button></div>
-      <small>Versión 39</small>
+      <small>Versión 40</small>
     </div>`;
 }
 
@@ -584,7 +584,7 @@ const imagen = c => dibujo(c.nombre) ? `<img src="${dibujo(c.nombre)}" alt="">` 
 
 const carta = (c, accion = '', fuerza = c.fuerza) => `
   <button class="carta ${dibujo(c.nombre) ? 'con-arte' : ''} ${c.heroe ? 'heroe' : ''} ${c.efecto ? 'especial' : ''} ${elegida === c.id ? 'elegida' : ''}" data-c="${c.id}" ${accion ? `data-a="${accion}" data-v="${c.id}"` : ''}>
-    <b class="${fuerza > c.fuerza ? 'sube' : fuerza < c.fuerza ? 'baja' : ''}">${c.efecto ? '✦' : fuerza}</b>${imagen(c)}<span>${c.nombre}</span>
+    <b class="${fuerza > c.fuerza ? 'sube' : fuerza < c.fuerza ? 'baja' : ''}">${c.efecto ? '✦' : fuerza}</b>${sello(c.habilidad)}${imagen(c)}<span>${c.nombre}</span>
     <small>${c.efecto ? 'Especial' : iconos(c.filas) + (c.habilidad ? ' ' + c.habilidad : '')}</small>
   </button>`;
 
@@ -604,7 +604,7 @@ function ficha(id, boton) {
 function fichaCarta(c, ahora) {
   return `${imagen(c)}<h2>${c.nombre}</h2>
     <p>${c.efecto ? 'Carta especial' : `Fuerza ${ahora}${ahora != c.fuerza ? ` (normal ${c.fuerza})` : ''} · ${c.filas.map(f => `${icono(f)} ${NOMBRE_FILA[f]}`).join(' o ')}`}</p>
-    <p>${c.habilidad ? `<b>${c.habilidad}:</b> ` : ''}${AYUDA[c.efecto || c.habilidad] ?? 'Sin habilidad.'}</p>${c.heroe && c.habilidad !== 'Héroe' ? `<p><b>Héroe:</b> ${AYUDA['Héroe']}</p>` : ''}`;
+    <p>${c.habilidad ? `<b>${iconoHabilidad(c.habilidad)} ${c.habilidad}:</b> ` : ''}${AYUDA[c.efecto || c.habilidad] ?? 'Sin habilidad.'}</p>${c.heroe && c.habilidad !== 'Héroe' ? `<p><b>Héroe:</b> ${AYUDA['Héroe']}</p>` : ''}`;
 }
 
 const lado = (j, orden) => orden.map(f => {

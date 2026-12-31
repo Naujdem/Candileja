@@ -137,6 +137,26 @@ const ICONO_FILA = {
 export const icono = f => `<svg class="icono" viewBox="0 0 24 24" role="img" aria-label="${NOMBRE_FILA[f]}">${ICONO_FILA[f]}</svg>`;
 export const iconos = filas => filas.map(icono).join('');
 
+// Iconos de las habilidades: rellenos y simples, para que se lean en una carta pequeña.
+const trazo = d => `<path fill="none" stroke="currentColor" stroke-width="3.5" d="${d}"/>`;
+const ICONO_HABILIDAD = {
+  'Moral': trazo('M12 3v18M3 12h18'), // más
+  'Médico': '<path d="M12 21C0 13 3 3 9 4q2 0 3 3q1-3 3-3c6-1 9 9-3 17Z"/>', // corazón
+  'Espía': '<path fill-rule="evenodd" d="M1 12Q12-1 23 12Q12 25 1 12ZM12 8a4 4 0 1 0 .1 0Z"/>', // ojo
+  'Vínculo': trazo('M8 6a6 6 0 1 0 .1 0M16 6a6 6 0 1 0 .1 0'), // dos anillos
+  'Quema': '<path d="M12 1c1 7 8 8 8 14a8 8 0 0 1-16 0c0-4 3-6 3-9q3 2 3 4q3-3 2-9Z"/>', // llama
+  'Reunión': '<circle cx="12" cy="6" r="5"/><circle cx="6" cy="17" r="5"/><circle cx="18" cy="17" r="5"/>', // tres juntos
+  'Dinastía': '<path d="M2 6l5 5 5-8 5 8 5-5-2 15H4Z"/>', // corona
+  'Cuerno': '<path d="M2 4q1 13 20 9v8Q2 25 2 4Z"/>', // cuerno
+  'Aparición': '<path fill-rule="evenodd" d="M4 23V10a8 8 0 0 1 16 0v13l-4-3-4 3-4-3ZM9 8a2 2 0 1 0 .1 0ZM15 8a2 2 0 1 0 .1 0Z"/>', // espanto
+  'Ñapa': '<path d="M2 7h8V2h4v5h8v5H2ZM4 14h7v9H4ZM13 14h7v9h-7Z"/>', // regalo
+  'Emboscada': '<path d="M12 1l11 21H1ZM10.5 8v7h3V8ZM10.5 17v3h3v-3Z" fill-rule="evenodd"/>', // alerta
+  'Aclimatada': '<path d="M1 13a11 11 0 0 1 22 0ZM10.5 13h3v7a4 4 0 0 1-7 2l2-2q2 2 2-1Z"/>', // paraguas
+  'Posteridad': '<path d="M4 1h16v4l-6 7 6 7v4H4v-4l6-7-6-7Z"/>', // reloj de arena
+};
+export const iconoHabilidad = h => ICONO_HABILIDAD[h] ? `<svg viewBox="0 0 24 24" role="img" aria-label="${h}">${ICONO_HABILIDAD[h]}</svg>` : '';
+export const sello = h => ICONO_HABILIDAD[h] ? `<em class="hab">${iconoHabilidad(h)}</em>` : '';
+
 // Iconos de los menús, dibujados con trazo.
 const ICONO_MENU = {
   persona: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
