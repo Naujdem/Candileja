@@ -372,3 +372,14 @@ button:active:not(:disabled) { transform: scale(.97); box-shadow: none; filter: 
 .tarjeta span { line-height: 1.25; }
 .menu .pie { width: min(100%, 320px); }
 .botones .ajustes .trazo { width: 24px; height: 24px; vertical-align: middle; }
+
+/* Armar mazo compacto */
+.armar .cabeza { gap: 4px; }
+.armar .cabeza h2 { font-size: 18px; }
+.escudos { display: flex; justify-content: center; gap: 6px; width: 100%; }
+.escudos button { flex: 0 1 60px; min-width: 0; padding: 4px; background: none; border: 2px solid transparent; border-radius: 12px; }
+.escudos button.marcada { border-color: var(--oro); background: #5a331d; }
+.escudos .escudo { display: block; width: 100%; height: 42px; }
+.armar h3 { font: bold 14px var(--titulo); color: #ffe3b3; }
+.barra { width: 100%; padding: 5px 8px; border: 1px solid var(--borde); border-radius: 10px; background: #2c211a; font-size: 13px; line-height: 1.5; }
+.armar .nota { min-height: 1.4em; font-size: 11px; }
