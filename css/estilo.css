@@ -269,3 +269,23 @@ hr { width: 100%; height: 2px; border: 0; background: linear-gradient(90deg, tra
 /* Durante la partida la pantalla no se mueve: solo se desplazan la mano y las filas. */
 html:has(.juego), body:has(.juego) { overflow: hidden; overscroll-behavior: none; }
 .juego { overflow: hidden; }
+
+/* Franja de abajo: recuadro de alto fijo (el tablero no salta) y barra con ajustes y pasar */
+.mano, .mesa { scrollbar-width: none; }
+.mano::-webkit-scrollbar, .mesa::-webkit-scrollbar { display: none; }
+.aviso { height: 70px; flex: 0 0 auto; overflow-y: auto; line-height: 1.3; }
+.aviso p { margin: auto 0; }
+.aviso small { font-size: 12px; font-style: italic; color: #e9ad4f; white-space: nowrap; }
+.aviso.detalle { justify-content: center; text-align: center; padding: 4px 10px; }
+.botones { gap: 8px; min-height: 52px; padding-bottom: 6px; }
+.botones .ajustes { flex: 0 0 52px; margin: 0; align-self: stretch; font-size: 20px; }
+.botones .pasar { flex: 1; align-self: stretch; margin: 0; font-weight: bold; font-size: 16px; }
+.botones .opciones { flex: 3; }
+
+/* Opciones (revivir, recoger, líder): lista pareja, de lado a lado, encima de ⚙ y Pasar */
+.botones { flex-wrap: wrap; }
+.botones .opciones { order: -1; flex: 0 0 100%; flex-direction: column; flex-wrap: nowrap; gap: 8px; max-height: 180px; padding: 2px 2px 4px; }
+.botones .opciones button { flex: 0 0 auto; width: 100%; min-height: 40px; padding: 6px 12px; font-size: 14px; line-height: 1.2; }
+/* Al escoger una carta para revivir o recoger, la lista toma el lugar del recuadro. */
+.juego:has(.opciones [data-a="jugar"]) .aviso { display: none; }
+.botones .opciones:has([data-a="jugar"])::before { content: 'Escoge una opción'; text-align: center; font: bold 14px var(--titulo); color: #ffd58f; }
