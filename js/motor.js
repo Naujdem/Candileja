@@ -306,6 +306,7 @@ export function aplicar(p, j, id, jugada) {
     else p.climas = [];
   }
   if (c.efecto === 'chiva') mesaDe(p, l).dobles[jugada.fila] = true;
+  if (c.efecto === 'candelazo') p.marca = { candelazo: c.id };
   if (c.efecto === 'candelazo') quemar(p, (p.lados ? alcance(p, jugada.rival) : [0, 1]).flatMap(x => enMesa(p, x)));
   if (c.efecto === 'mascara') {
     p.marca = { mascara: jugada.objetivo };

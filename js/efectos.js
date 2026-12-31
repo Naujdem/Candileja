@@ -16,7 +16,8 @@ const enMesa = raiz => [...raiz.querySelectorAll('.mesa .carta:not(.fantasma)')]
 const fuerza = c => Number(c.querySelector('b').textContent);
 const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function olvidar() { foto = null; anunciada = -1; eraTurno = false; } // se llama antes de empezar la partida
+let fogueado = null, pasados = null; // lo que ya se anunció
+export function olvidar() { fogueado = pasados = null; foto = null; anunciada = -1; eraTurno = false; } // se llama antes de empezar la partida
 
 export function guardar() {
   if (!app.querySelector('.juego')) return; // en otra pantalla se conserva la última foto
@@ -118,6 +119,7 @@ function especiales(ronda, marca) {
     }
     if (otraRonda) continue;
     const clima = fila.classList.contains('clima');
+    if (!foto.climas.has(clave) && clima) capa(fila, 'llega-clima');
     if (foto.climas.has(clave) && !clima) capa(fila, 'sol', '☀');
     const masEnfrente = filas.some(o => o.dataset.f === fila.dataset.f && o.dataset.j !== fila.dataset.j && enMesa(o).length > cartas.length);
     for (const c of cartas) {
@@ -130,6 +132,26 @@ function especiales(ronda, marca) {
       if (h === 'Emboscada' && (nueva ? masEnfrente : fuerza(c) - foto.fuerzas.get(c.dataset.c) >= 4)) capa(c, 'sello emboscada', '⚔', 200);
     }
   }
+}
+
+// Fogonazo del Candelazo y aviso de quién pasó. Cada uno sale una sola vez.
+export function avisos(p) {
+  const id = p.marca?.candelazo;
+  if (id && id !== fogueado && !sinMovimiento()) {
+    const luz = Object.assign(document.createElement('div'), { className: 'candelazo-luz' });
+    document.body.append(luz);
+    setTimeout(() => luz.remove(), 900);
+  }
+  fogueado = id ?? null;
+  const ahora = p.jugadores.flatMap((x, j) => (x.paso ? [j] : []));
+  const nuevos = ahora.filter(j => pasados && !pasados.has(j));
+  pasados = new Set(ahora);
+  if (!nuevos.length) return;
+  const aviso = Object.assign(document.createElement('div'), { className: 'cartel-paso', role: 'status' });
+  aviso.textContent = nuevos.map(j => `${p.jugadores[j].nombre} pasó`).join(' · ');
+  document.querySelector('.cartel-paso')?.remove();
+  document.body.append(aviso);
+  setTimeout(() => aviso.remove(), 1500);
 }
 
 // Letrero al empezar: quién empieza. En la ronda 1 la vela se enciende; después se apaga.
