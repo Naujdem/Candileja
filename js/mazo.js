@@ -1,6 +1,6 @@
 // Pantalla "Armar mazo": se toca una carta para quitarla o devolverla. Se guarda en el celular.
 import { FACCIONES, MIN_UNIDADES, catalogo, contarMazo, copiasEnMazo } from './cartas.js';
-import { dibujo, icono, iconos } from './arte.js';
+import { dibujo, icono, iconos, escudo } from './arte.js';
 
 const clave = faccion => `mazo-${faccion}`;
 let faccion = 'mitos', filtro = 'todas', aviso = '';
@@ -57,11 +57,14 @@ export function pantallaMazo() {
     <div class="centro armar">
       <div class="cabeza">
         <h2>Armar mazo</h2>
-        <div class="nivel">${Object.entries(FACCIONES).map(([v, x]) => `<button class="${v === faccion ? 'marcada' : ''}" data-a="faccion" data-v="${v}" aria-pressed="${v === faccion}">${x.nombre}</button>`).join('')}</div>
-        <p><b>${t.total}</b> cartas · ${t.unidades} unidades (mínimo ${MIN_UNIDADES}) · ${t.especiales} especiales</p>
-        <p class="resumen">Fuerza ${t.fuerza} · ${r.heroes} héroes · ${['C', 'D', 'A'].map(f => `${icono(f)} ${r[f]}`).join(' · ')}</p>
+        <div class="escudos">${Object.entries(FACCIONES).map(([v, x]) => `<button class="${v === faccion ? 'marcada' : ''}" data-a="faccion" data-v="${v}" aria-pressed="${v === faccion}" aria-label="${x.nombre}">${escudo(v)}</button>`).join('')}</div>
+        <h3>${FACCIONES[faccion].nombre}</h3>
+        <div class="barra">
+          <p><b>${t.total}</b> cartas · ${t.unidades} unidades (mín. ${MIN_UNIDADES}) · ${t.especiales} especiales</p>
+          <p class="resumen">Fuerza ${t.fuerza} · ${r.heroes} héroes · ${['C', 'D', 'A'].map(f => `${icono(f)} ${r[f]}`).join(' · ')}</p>
+        </div>
         <div class="filtros">${Object.entries(FILTROS).map(([v, [texto]]) => `<button class="${v === filtro ? 'marcada' : ''}" data-a="filtro" data-v="${v}" aria-pressed="${v === filtro}">${texto}</button>`).join('')}</div>
-        <p class="nota" role="status">${aviso || 'Toca para quitar o devolver. Mantén presionada para verla en grande.'}</p>
+        <p class="nota" role="status">${aviso || 'Toca: quitar o devolver · Mantén: ver en grande'}</p>
       </div>
       <div class="rejilla">${vistas.map(c => carta(c, copiasEnMazo(c, quitadas))).join('') || '<p class="vacio">No hay cartas en este filtro.</p>'}</div>
       <div class="pie">
