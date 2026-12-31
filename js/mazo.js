@@ -1,5 +1,5 @@
 // Pantalla "Armar mazo": la colección y el mazo; al tocar una carta pasa de un lado al otro. Se guarda en el celular.
-import { FACCIONES, LIDERES, MIN_UNIDADES, lideresDe, catalogo, contarMazo, copiasEnMazo } from './cartas.js';
+import { FACCIONES, LIDERES, minUnidades, lideresDe, catalogo, contarMazo, copiasEnMazo } from './cartas.js';
 import { dibujo, icono, iconos, escudo, dibujoMenu } from './arte.js';
 import { sonar } from './sonido.js';
 
@@ -80,7 +80,7 @@ export function pantallaMazo() {
             ${dibujo(lider) ? `<img src="${dibujo(lider)}" alt="">` : ''}<span>${lider}</span></button>
           <dl>
             <dt>Cartas</dt><dd>${t.total}</dd>
-            <dt>Unidades (mín. ${MIN_UNIDADES})</dt><dd>${t.unidades}</dd>
+            <dt>Unidades (mín. ${minUnidades(faccion)})</dt><dd>${t.unidades}</dd>
             <dt>Especiales</dt><dd>${t.especiales}</dd>
             <dt>Fuerza</dt><dd>${t.fuerza}</dd>
             <dt>Héroes</dt><dd>${r.heroes}</dd>
@@ -119,8 +119,8 @@ export function accionMazo(a, v) {
     const n = copiasEnMazo(c, quitadas);
     const nuevas = a === 'quitar' ? n - 1 : n + 1;
     if (nuevas < 0 || nuevas > c.copias) return true;
-    if (a === 'quitar' && !c.efecto && contarMazo(faccion, quitadas).unidades <= MIN_UNIDADES) {
-      aviso = `No se puede: el mazo necesita al menos ${MIN_UNIDADES} unidades.`;
+    if (a === 'quitar' && !c.efecto && contarMazo(faccion, quitadas).unidades <= minUnidades(faccion)) {
+      aviso = `No se puede: el mazo necesita al menos ${minUnidades(faccion)} unidades.`;
       sonar('no');
     } else {
       quitadas[v] = c.copias - nuevas;

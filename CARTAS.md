@@ -254,5 +254,5 @@ Cada jugador elige uno de los líderes de su facción antes de empezar. Usarlo g
 - Una fila solo se duplica una vez.
 - Orden de la fuerza: clima, vínculo, moral y chiva.
 - El espía queda en el lado rival y, al terminar la ronda, va al descarte de ese lado.
-- El mazo completo tiene todas las cartas base de la facción y las 8 especiales. En **Armar mazo** se pueden quitar cartas, pero deben quedar al menos 22 unidades. La IA siempre usa el mazo completo.
+- El mazo completo tiene todas las cartas base de la facción y las 8 especiales. En **Armar mazo** se pueden quitar cartas, pero deben quedar al menos 22 unidades (30 en Fiesta). La IA siempre usa el mazo completo.
 - Si una ronda termina empatada, los dos pierden una vida.

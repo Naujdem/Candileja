@@ -41,7 +41,7 @@ Juego de cartas para celular, con mitos, leyendas y cultura de Colombia. Sus reg
   - [x] IA difícil, con selector de nivel en la pantalla de inicio.
   - [x] Sonidos, que se puedan apagar en Ajustes.
   - [x] Armar mazo (pantalla nueva), por sesiones:
-    - [x] 1. Quitar y devolver cartas, mínimo de 22 unidades, guardado en el celular y usado al jugar.
+    - [x] 1. Quitar y devolver cartas, mínimo de 22 unidades (30 en Fiesta), guardado en el celular y usado al jugar.
     - [x] 2. Filtros por fila y tipo, resumen del mazo y mejor vista en horizontal.
 - [ ] 7. **Online**, en este orden:
   - [ ] Partida entre dos celulares con QR por zona WiFi, sin gastar datos (hecha; falta probarla en celulares).
