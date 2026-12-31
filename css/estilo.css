@@ -389,3 +389,36 @@ button:active:not(:disabled) { transform: scale(.97); box-shadow: none; filter: 
 .fila[data-f="C"] .mesa:empty { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23e9ad4f%22%20fill-opacity%3D%22.16%22%3E%3Cpath%20transform%3D%22rotate%2845%2012%2012%29%22%20d%3D%22M12%200l3%204v11h4v3h-5.5v3.5h1V24h-5v-2.5h1V18H5v-3h4V4Z%22/%3E%3C/svg%3E"); }
 .fila[data-f="D"] .mesa:empty { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23e9ad4f%22%20fill-opacity%3D%22.16%22%3E%3Cpath%20d%3D%22M6%202c9%203%209%2017%200%2020v-2c6-3%206-13%200-16Z%22/%3E%3Cpath%20d%3D%22M2%2011h15v-3l6%204-6%204v-3H2Z%22/%3E%3C/svg%3E"); }
 .fila[data-f="A"] .mesa:empty { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23e9ad4f%22%20fill-opacity%3D%22.16%22%3E%3Cpath%20d%3D%22M4%203h4v3h2V3h4v3h2V3h4v7l-2%202v9h-4v-4a2%202%200%200%200-4%200v4H6v-9l-2-2Z%22/%3E%3C/svg%3E"); }
+
+/* Armar mazo: encabezado, resumen con líder, pestañas Colección/Mazo */
+.encabezado { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; touch-action: pan-y; }
+.encabezado .escudo { width: 34px; height: 38px; flex: 0 0 auto; }
+.armar .encabezado h2 { flex: 1; font-size: 17px; }
+.encabezado .flecha { flex: 0 0 40px; height: 40px; padding: 0; font-size: 24px; background: none; border-color: transparent; }
+.armar div.resumen { display: flex; gap: 10px; width: 100%; padding: 6px; border: 1px solid var(--borde); border-radius: 10px; background: #2c211a; }
+.jefe { flex: 0 0 78px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px; }
+.jefe img { width: 100%; aspect-ratio: 1; border-radius: 8px; pointer-events: none; }
+.jefe span { font: bold 11px/1.15 var(--titulo); }
+.jefe { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.resumen dl { flex: 1; display: grid; grid-template-columns: 1fr auto; align-content: center; gap: 1px 8px; font-size: 13px; text-align: left; }
+.resumen dd { margin: 0; text-align: right; font-weight: bold; color: #ffc266; }
+.pestanas-mazo { display: flex; width: 100%; gap: 3px; padding: 3px; border: 1px solid var(--borde); border-radius: 12px; }
+.pestanas-mazo button { flex: 1; padding: 7px; background: none; border-color: transparent; }
+.pestanas-mazo button.marcada { background: #6e3a1d; border-color: var(--oro); }
+.armar .filtros { gap: 4px; overflow: visible; }
+.armar .filtros button { flex: 1; min-width: 0; min-height: 36px; padding: 4px 0; }
+.armar .filtros .icono, .armar .filtros .trazo { width: 18px; height: 18px; margin: 0; vertical-align: -4px; }
+.armar .rejilla { grid-template-columns: repeat(3, 1fr); align-content: start; }
+.armar.ver-mazo .coleccion, .armar.ver-coleccion .deck { display: none; }
+.rejilla h4 { display: none; }
+/* Horizontal: colección, resumen y mazo en tres columnas */
+.horizontal .armar { grid-template-columns: minmax(0, 1fr) minmax(220px, 30%) minmax(0, 1fr); column-gap: 8px; }
+.horizontal .armar .cabeza { grid-column: 2; justify-content: flex-start; }
+.horizontal .armar .pie { grid-column: 2; }
+.horizontal .armar .rejilla, .horizontal .armar.ver-mazo .coleccion, .horizontal .armar.ver-coleccion .deck { display: grid; grid-row: 1 / -1; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
+.horizontal .armar .coleccion { grid-column: 1; }
+.horizontal .armar .deck { grid-column: 3; }
+.horizontal .rejilla h4 { display: block; grid-column: 1 / -1; font: bold 14px var(--titulo); color: #ffe3b3; }
+.horizontal .pestanas-mazo { display: none; }
+.horizontal .jefe { flex-basis: 64px; }
+.horizontal .armar .filtros { flex-wrap: nowrap; }
