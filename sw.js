@@ -1,7 +1,7 @@
 // Deja el juego guardado en el celular para jugar sin datos.
 // Con internet trae la versión nueva; sin internet (o si tarda mucho) usa la guardada.
 // Al subir este número se borra la copia anterior del celular.
-const CACHE = 'candileja-v31';
+const CACHE = 'candileja-v32';
 const ARCHIVOS = [
   './',
   'index.html',
@@ -108,6 +108,34 @@ const ARCHIVOS = [
   'arte/gaitana.svg',
   'arte/romero.svg',
   'arte/antonia-santos.svg',
+  'arte/jaguar.svg',
+  'arte/condor.svg',
+  'arte/anaconda.svg',
+  'arte/chiguiros.svg',
+  'arte/guacamayas.svg',
+  'arte/tities.svg',
+  'arte/oso-anteojos.svg',
+  'arte/rana-dorada.svg',
+  'arte/frailejon.svg',
+  'arte/colibri.svg',
+  'arte/zarigueya.svg',
+  'arte/buho.svg',
+  'arte/caiman.svg',
+  'arte/danta.svg',
+  'arte/delfin.svg',
+  'arte/puma.svg',
+  'arte/palma.svg',
+  'arte/galeras.svg',
+  'arte/venado.svg',
+  'arte/lagartija.svg',
+  'arte/manati.svg',
+  'arte/hormiguero.svg',
+  'arte/guadual.svg',
+  'arte/turpial.svg',
+  'arte/ocelote.svg',
+  'arte/guardabosques.svg',
+  'arte/ceiba.svg',
+  'arte/baquiano.svg',
   'css/estilo.css',
   'js/amigos.js',
   'js/arte.js',
