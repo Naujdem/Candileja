@@ -15,9 +15,9 @@ const jugarEntera = (modo, k, dificil) => {
   }
 };
 
-test('la IA de grupo termina partidas de 3 y 4', () => {
-  for (const modo of ['todos', 'uno']) for (const k of [3, 4]) for (let t = 0; t < 30; t++) jugarEntera(modo, k);
+test('la IA de grupo termina partidas de 3 y 4, y de equipos', () => {
+  for (const [modo, k] of [['todos', 3], ['todos', 4], ['uno', 3], ['uno', 4], ['equipos', 4]]) for (let t = 0; t < 30; t++) jugarEntera(modo, k);
 });
 test('la IA difícil de grupo termina partidas', () => {
-  for (const modo of ['todos', 'uno']) jugarEntera(modo, 4, true);
+  for (const modo of ['todos', 'uno', 'equipos']) jugarEntera(modo, 4, true);
 });

@@ -1,10 +1,12 @@
-// IA para 'todos' y 'uno' (3 o 4 jugadores). La normal mira una jugada; la difícil simula el resto de la partida.
+// IA para 'todos', 'uno' (3 o 4 jugadores) y 'equipos' (2 contra 2). La normal mira una jugada; la difícil simula el resto de la partida.
 import { LIDERES } from './cartas.js';
-import { puntos, opciones, opcionesLider, aplicar, aplicarLider, jugarCarta, usarLider, pasar, mesaDe } from './motor.js';
+import { puntos, opciones, opcionesLider, aplicar, aplicarLider, jugarCarta, usarLider, pasar, mesaDe, ladoDe, rivalesDe } from './motor.js';
 
-const rivales = (p, j) => p.jugadores.map((_, i) => i).filter(i => i !== j);
-const ventajaDe = (p, j) => puntos(p, j) - Math.max(...rivales(p, j).map(i => puntos(p, i)));
-const sumaRivales = (p, j) => rivales(p, j).reduce((s, i) => s + puntos(p, i), 0);
+// Los puntos y las vidas son del lado: en equipos lo comparten los dos.
+const ladosRivales = (p, j) => p.lados.map((_, l) => l).filter(l => l !== ladoDe(p, j));
+const ventajaDe = (p, j) => puntos(p, ladoDe(p, j)) - Math.max(...ladosRivales(p, j).map(l => puntos(p, l)));
+const sumaRivales = (p, j) => ladosRivales(p, j).reduce((s, l) => s + puntos(p, l), 0);
+const rivalesPasaron = (p, j) => rivalesDe(p, j).every(i => p.jugadores[i].paso);
 const filas = f => ({ C: [...f.C], D: [...f.D], A: [...f.A] });
 
 const copiar = (p, azar) => ({
@@ -15,7 +17,7 @@ const copiar = (p, azar) => ({
 
 function evaluar(p, j) {
   const yo = p.jugadores[j];
-  const enMesa = Object.values(mesaDe(p, j).filas).flat();
+  const enMesa = Object.values(mesaDe(p, ladoDe(p, j)).filas).flat();
   const probar = (carta, jugada) => {
     const copia = copiar(p, () => 0);
     if (carta.lider) aplicarLider(copia, j, jugada);
@@ -47,10 +49,11 @@ const mayor = lista => [...lista].sort((a, b) => b.nota - a.nota)[0] ?? null;
 export function decidir(p, j) {
   const yo = p.jugadores[j];
   const ventaja = ventajaDe(p, j);
-  // Última ronda, o alguien ya ganó una: no se puede regalar esta.
-  const obligada = p.ronda === 3 || rivales(p, j).some(i => p.lados[i].ganadas > 0);
+  // Si perder esta ronda puede costar la partida, no se puede regalar.
+  const obligada = p.modo === 'equipos' ? p.lados[ladoDe(p, j)].vidas === 1
+    : p.ronda === 3 || ladosRivales(p, j).some(l => p.lados[l].ganadas > 0);
   const todas = evaluar(p, j);
-  if (rivales(p, j).every(i => p.jugadores[i].paso)) {
+  if (rivalesPasaron(p, j)) {
     if (ventaja > 0) return null;
     const ganan = todas.filter(m => m.queda > 0);
     if (ganan.length) return mayor(ganan);
@@ -101,12 +104,12 @@ function imaginar(p, j, azar) {
 
 function terminar(p, j) {
   for (let n = 0; p.fase === 'juego' && n < 300; n++) if (!ejecutar(p, p.turno, decidir(p, p.turno))) pasar(p, p.turno);
-  return p.ganador === j ? 1 : p.ganador === null ? 0.3 : 0;
+  return p.ganador === ladoDe(p, j) ? 1 : p.ganador === null ? 0.3 : 0;
 }
 
 function decidirDificil(p, j, { ms = 700, muestras = 200 } = {}) {
   const base = decidir(p, j);
-  if (!base && rivales(p, j).every(i => p.jugadores[i].paso)) return null;
+  if (!base && rivalesPasaron(p, j)) return null;
   const clave = m => (m ? `${m.carta.nombre}|${JSON.stringify(m.jugada)}` : 'pasar');
   const candidatas = new Map([[clave(base), base], ['pasar', null]]);
   for (const m of evaluar(p, j).sort((a, b) => b.nota - a.nota)) {

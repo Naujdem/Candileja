@@ -327,3 +327,10 @@ html:has(.juego), body:has(.juego) { overflow: hidden; overscroll-behavior: none
 .pestanas button small { display: block; font-size: 10px; opacity: .75; }
 .pestanas button.marcada { background: #7a3118; border-color: #f3e9d8; }
 .pestanas button.turno { border-color: var(--oro); box-shadow: 0 0 10px var(--oro); }
+
+/* Equipos: los dos de la pareja en un mismo marcador */
+.marcador.equipo { gap: 6px; padding: 3px 6px; }
+.equipo .jugador { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; padding: 2px 4px; border: 1px solid transparent; border-radius: 8px; }
+.equipo .jugador.activo { border-color: var(--oro); box-shadow: 0 0 10px #e9ad4f99; }
+.equipo .jugador span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.equipo .jugador small { display: block; font-size: 10px; opacity: .75; }
