@@ -24,6 +24,10 @@ const FIESTA = [
   ['Acordeón', 1, 4, 'D', 'Reunión'], ['Caja Vallenata', 1, 4, 'D', 'Reunión'], ['Guacharaca', 1, 4, 'D', 'Reunión'],
   ['Marimba de Chonta', 1, 4, 'D', 'Reunión'], ['Cununos', 1, 4, 'D', 'Reunión'],
   ['Las Gaitas', 1, 2, 'D', 'Moral'], ['Achiras', 2, 2, 'C', 'Vínculo'],
+  // Reserva
+  ['El Tendero', 1, 2, 'C', 'Ñapa', true], ['El Raspadero', 1, 1, 'D', 'Ñapa', true],
+  ['La Lechona', 1, 7, 'A', '', true], ['La Bandeja Paisa', 1, 7, 'C', '', true], ['La Vaca Loca', 1, 6, 'C', '', true],
+  ['La Cumbiambera', 1, 2, 'D', 'Moral', true], ['El Garabato', 1, 4, 'CD', '', true],
 ];
 
 const RESISTENCIA = [
@@ -80,6 +84,7 @@ Object.assign(LIDERES, {
   'La Maestra': { faccion: 'legado', poder: 'carnaval', ayuda: 'Duplica tu fila de distancia en esta ronda.' },
 });
 LIDERES['La Bruja Mayor'] = { faccion: 'mitos', poder: 'romero', ayuda: 'Duplica tu fila de cuerpo a cuerpo en esta ronda.' };
+LIDERES['El Polvorero'] = { faccion: 'fiesta', poder: 'ceiba', ayuda: 'Duplica tu fila de asedio en esta ronda.' };
 export const lideresDe = faccion => Object.keys(LIDERES).filter(n => LIDERES[n].faccion === faccion);
 
 // Reunión por grupo: estas cartas se llaman entre sí aunque tengan distinto nombre.
@@ -93,6 +98,7 @@ export const CLIMAS = { helada: 'C', neblina: 'D', aguacero: 'A' };
 export const AYUDA = {
   'Héroe': 'No la afecta ninguna carta ni habilidad.',
   'Aparición': 'Cuando sale de la mesa (quemada o al acabar la ronda), deja un Espanto de fuerza 6 en su fila.',
+  'Ñapa': 'Si al jugarla vas perdiendo la ronda, robas 1 carta.',
   'Espía': 'Va al lado rival y robas 2 cartas.',
   'Médico': 'Revive una unidad de tu descarte.',
   'Vínculo': 'Las iguales en la fila multiplican su fuerza.',

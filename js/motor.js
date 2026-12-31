@@ -248,6 +248,8 @@ function colocar(p, j, c, fila, extra) {
   if (c.habilidad === 'Quema') for (const otro of atacados(p, j, extra.rival)) {
     if (puntosFila(p, otro, fila) >= 10) quemar(p, enMesa(p, otro).filter(x => x.fila === fila));
   }
+  // Ñapa: ya con la carta en la mesa, si algún rival sigue arriba se roba 1.
+  if (c.habilidad === 'Ñapa' && rivalesDe(p, j).some(i => puntos(p, ladoDe(p, i)) > puntos(p, l))) jug.mano.push(...jug.mazo.splice(0, 1));
   if (c.habilidad === 'Médico' && extra.revivir) {
     const [r] = sacar(jug.descarte, x => x.id === extra.revivir);
     if (r) colocar(p, j, r, extra.filaRevivida, { rival: extra.rival });
