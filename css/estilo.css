@@ -496,6 +496,14 @@ p.codigo { padding: 8px 18px 8px 26px; font: bold 32px var(--titulo); letter-spa
 .cartel-turno { position: fixed; top: 40%; left: 50%; z-index: 24; translate: -50% -50%; padding: 12px 28px; white-space: nowrap; font: bold 28px var(--titulo); color: #ffd58f; background: #1b1410f2; border: 2px solid var(--oro); border-radius: 14px; box-shadow: 0 0 28px #ff9a2f99; pointer-events: none; animation: turno 1.3s forwards; }
 @keyframes turno { 0% { opacity: 0; scale: .6; } 15% { opacity: 1; scale: 1.08; } 25%, 80% { opacity: 1; scale: 1; } 100% { opacity: 0; } }
 
+/* Destello al usar el líder: fogonazo, dibujo y qué hace. No tapa los toques */
+.destello-lider { position: fixed; inset: 0; z-index: 26; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; text-align: center; color: #f3e9d8; background: radial-gradient(circle, #7a3a10f2, #0a0705eb 75%); pointer-events: none; animation: cartel 2.6s forwards; }
+.destello-lider::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, #fff6b0, #ff9a2f 45%, transparent 75%); opacity: 0; animation: fogonazo .6s ease-out; }
+.destello-lider img { width: min(45vw, 30vh, 180px); aspect-ratio: 1; object-fit: cover; border: 3px solid var(--oro); border-radius: 16px; box-shadow: 0 0 40px 10px #ff9a2f99; animation: entrar .5s cubic-bezier(.2, .9, .3, 1.5); }
+.destello-lider p { font: bold 18px var(--titulo); color: #ffd58f; }
+.destello-lider small { max-width: 320px; font-size: 15px; }
+@keyframes fogonazo { 15% { opacity: .9; } to { opacity: 0; } }
+
 /* Cómo jugar */
 details.regla { flex: 0 0 auto; width: min(100%, 360px); padding: 0 12px; text-align: left; font-size: 14px; color: #f3e9d8; background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; }
 .regla summary { padding: 12px 0; font: bold 16px var(--titulo); color: #ffd58f; cursor: pointer; }
