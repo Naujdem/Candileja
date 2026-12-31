@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { crearMazo, contarMazo, MIN_UNIDADES } from '../js/cartas.js';
+import { crearMazo, contarMazo, MIN_UNIDADES, minUnidades } from '../js/cartas.js';
 import { crearPartida } from '../js/motor.js';
 import { accionMazo, mazoGuardado, resumenMazo, liderGuardado } from '../js/mazo.js';
 
@@ -41,4 +41,11 @@ test('el resumen cuenta por fila y héroes, sin las cartas quitadas', () => {
   const sin = resumenMazo('mitos', { 'Brujas': 3, 'El Poira': 1 });
   assert.equal(sin.D, completo.D - 4);
   assert.equal(sin.C, completo.C - 1); // El Poira es C/D
+});
+
+test('Fiesta exige 30 unidades; las demás, 22', () => {
+  assert.equal(minUnidades('fiesta'), 30);
+  assert.equal(minUnidades('mitos'), MIN_UNIDADES);
+  assert.equal(contarMazo('fiesta', { Arepas: 3 }).valido, false);
+  assert.equal(contarMazo('fiesta', { Achiras: 2 }).valido, true);
 });
