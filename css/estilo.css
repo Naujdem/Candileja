@@ -303,3 +303,11 @@ html:has(.juego), body:has(.juego) { overflow: hidden; overscroll-behavior: none
 .bandos small { font-size: 11px; color: #b9a58c; }
 .horizontal .bandos { max-width: 760px; flex-wrap: nowrap; gap: 8px; }
 .horizontal .bandos button { flex: 1 1 0; min-width: 0; min-height: 130px; }
+
+/* Marcar facción y confirmar con "Listo" */
+.bandos button.marcada { border-color: var(--oro); background: linear-gradient(180deg, #5a331d, #3a2316); box-shadow: 0 0 14px #e9ad4f99; }
+.explica { min-height: 2.8em; max-width: 340px; font-size: 13px; color: #d8c3a4; }
+.par { display: flex; gap: 10px; width: min(100%, 360px); justify-content: center; }
+.par button, .menu .par button { flex: 1; width: auto; min-height: 48px; }
+.horizontal .bandos button { min-height: 120px; }
+.horizontal .explica { min-height: 1.4em; max-width: 760px; }
