@@ -82,7 +82,7 @@ const ESPECIALES = [
 // Cada facción tiene dos líderes; se elige uno antes de empezar y se usa una vez por partida.
 export const LIDERES = {
   'El Diablo': { faccion: 'mitos', poder: 'diablo', ayuda: 'Juega un clima desde tu mazo.' },
-  'La Abuela Cuentera': { faccion: 'mitos', poder: 'abuela', ayuda: 'Recupera a la mano una carta de tu descarte (no héroes ni espías).' },
+  'La Abuela Cuentera': { faccion: 'mitos', poder: 'abuela', ayuda: 'Recupera a la mano una carta de tu cementerio (no héroes ni espías).' },
   'La Reina del Carnaval': { faccion: 'fiesta', poder: 'carnaval', ayuda: 'Duplica tu fila de distancia en esta ronda.' },
   'El Culebrero': { faccion: 'fiesta', poder: 'culebrero', ayuda: 'Mira 3 cartas al azar de la mano rival.' },
 };
@@ -91,7 +91,7 @@ Object.assign(LIDERES, {
   'Pedro Romero': { faccion: 'resistencia', poder: 'romero', ayuda: 'Duplica tu fila de cuerpo a cuerpo en esta ronda.' },
 });
 Object.assign(LIDERES, {
-  'La Guardabosques': { faccion: 'naturaleza', poder: 'abuela', ayuda: 'Recupera a la mano una carta de tu descarte (no héroes ni espías).' },
+  'La Guardabosques': { faccion: 'naturaleza', poder: 'abuela', ayuda: 'Recupera a la mano una carta de tu cementerio (no héroes ni espías).' },
   'La Gran Ceiba': { faccion: 'naturaleza', poder: 'ceiba', ayuda: 'Duplica tu fila de asedio en esta ronda.' },
 });
 Object.assign(LIDERES, {
@@ -122,7 +122,7 @@ export const AYUDA = {
   'Aclimatada': 'El clima no la afecta.',
   'Posteridad': '+3 por cada ronda ya jugada.',
   'Espía': 'Va al lado rival y robas 2 cartas.',
-  'Médico': 'Revive una unidad de tu descarte.',
+  'Médico': 'Revive una unidad de tu cementerio.',
   'Vínculo': 'Las iguales en la fila multiplican su fuerza.',
   'Moral': '+1 a las demás unidades de su fila.',
   'Cuerno': 'Duplica las demás unidades de su fila.',
@@ -143,7 +143,7 @@ export const FACCIONES = {
   mitos: { nombre: 'Mitos y leyendas', cartas: MITOS, ventaja: 'Noche de espantos', explica: 'al terminar cada ronda, una unidad tuya al azar se queda en la mesa.' },
   fiesta: { nombre: 'Fiesta y cocina', cartas: FIESTA, ventaja: 'Remate de fiesta', explica: 'al ganar una ronda robas 1 carta.' },
   resistencia: { nombre: 'Resistencia', cartas: RESISTENCIA, ventaja: 'Primer golpe', explica: 'decides quién empieza la partida.' },
-  naturaleza: { nombre: 'Naturaleza', cartas: NATURALEZA, ventaja: 'Retoño', explica: 'al empezar la tercera ronda vuelve 1 unidad de tu descarte a la mesa.' },
+  naturaleza: { nombre: 'Naturaleza', cartas: NATURALEZA, ventaja: 'Retoño', explica: 'al empezar la tercera ronda vuelve 1 unidad de tu cementerio a la mesa.' },
   legado: { nombre: 'Legado', cartas: LEGADO, ventaja: 'Memoria', explica: 'ganas las rondas empatadas.' },
 };
 

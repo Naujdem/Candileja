@@ -35,6 +35,7 @@ export const GUION = [
   { en: 'cambiar', carta: 'El Hombre Caimán', t: 'Cambia una carta', x: 'Antes de empezar puedes cambiar 2 cartas. Toca la carta <b>El Hombre Caimán</b> para cambiarla.', foco: ['carta'] },
   { en: 'confirmar', t: '¡Te salió el Veranillo!', x: 'Toca <b>Listo</b> para empezar.', foco: ['[data-a="confirmar"]'] },
   { en: 'sig', t: 'Tres filas', x: 'Cada lado tiene: <b>cuerpo a cuerpo</b> (la más cercana al centro), <b>distancia</b> y <b>asedio</b>. Abajo estás tú.', foco: ['.tablero'] },
+  { en: 'sig', t: 'Mazo y cementerio', x: 'Junto a tu mano hay dos pilas. La del escudo es tu <b>mazo</b>: de ahí robas cartas. La del borde punteado es tu <b>cementerio</b>: ahí caen las cartas que salen de la mesa. El número dice cuántas hay.', foco: ['.pilas'] },
   { en: 'sig', t: 'Velas y puntos', x: 'Cada uno tiene <b>2 velas</b>: perder una ronda apaga una. El número grande es tu total.', foco: ['.juego > .marcador:nth-of-type(3)', '.juego > .marcador:last-of-type'] },
   { en: 'ver', carta: 'La Patasola', t: 'Mira una carta', x: '<b>Mantén presionada</b> la carta <b>La Patasola</b> para verla en grande. Luego toca <b>Cerrar</b>.', foco: ['carta'] },
   { en: 'jugar', carta: 'Brujas', quedan: 1, fila: 'D', t: 'Juega una carta', x: 'Toca la carta <b>Brujas</b> y después <b>arrástrala</b> a tu fila de distancia, la que brilla.', foco: ['carta', 'mia D'] },
@@ -44,13 +45,14 @@ export const GUION = [
   { en: 'sig', t: '¡Clima!', x: 'La <b>Neblina</b> deja en 1 las unidades a distancia de los dos lados. Mira cómo bajaron tus Brujas.', foco: ['mia D', 'suya D'] },
   { en: 'jugar', carta: 'Veranillo', t: 'Veranillo', x: 'La carta <b>Veranillo</b> quita todos los climas. Tócala y arrástrala a cualquier fila.', foco: ['carta', 'mia D'] },
   { en: 'rival', carta: 'El Campeón de Tejo', fila: 'A' },
-  { en: 'jugar', carta: 'La Llorona', fila: 'D', suya: true, t: 'Espía', x: 'La carta <b>La Llorona</b> es una <b>espía</b>: va al lado rival y le suma puntos, pero tú <b>robas 2 cartas</b>. Tócala y arrástrala a la fila de distancia del rival, la que brilla.', foco: ['carta', 'suya D'] },
+  { en: 'jugar', carta: 'La Llorona', fila: 'D', suya: true, t: 'Espía', x: 'La carta <b>La Llorona</b> es una <b>espía</b>: va al lado rival y le suma puntos, pero tú <b>robas 2 cartas</b> de tu mazo. Tócala y arrástrala a la fila de distancia del rival, la que brilla.', foco: ['carta', 'suya D'] },
   { en: 'rival', pasa: true },
   { en: 'sig', t: 'La IA pasó', x: 'Robaste 2 cartas. Quien <b>pasa</b> no juega más en esa ronda; tú puedes seguir.', foco: ['.mano'] },
   { en: 'jugar', carta: 'La Patasola', fila: 'C', t: 'Héroe', x: 'La carta <b>La Patasola</b> es un <b>héroe</b>: ni el clima ni las quemas la afectan. Tócala y arrástrala a tu fila de cuerpo a cuerpo para pasar adelante.', foco: ['carta', 'mia C'] },
   { en: 'pasar', t: 'Ahora pasa', x: 'Ya vas ganando y la IA no juega más. Toca <b>Pasar</b> y guarda tus cartas: no se reparten 10 nuevas.', foco: ['.botones .pasar'] },
   { en: 'seguir', t: 'Ganaste la ronda', x: 'Con <b>Mitos</b>, una unidad tuya al azar se queda en la mesa. Toca <b>Siguiente ronda</b>.', foco: ['[data-a="seguir"]'] },
-  { en: 'jugar', carta: 'La Madre de Agua', fila: 'D', t: 'Médico', x: 'La carta <b>La Madre de Agua</b> es un <b>médico</b>: revive una unidad (no héroe) de tu descarte. Tócala y arrástrala a tu fila de distancia, y volverá la otra Bruja.', foco: ['carta', 'mia D'] },
+  { en: 'cementerio', t: 'Tu cementerio', x: 'Lo que salió de la mesa quedó aquí. Toca tu <b>cementerio</b>, la pila del borde punteado, para verlo. Luego toca <b>Cerrar</b>.', foco: ['.pila.cementerio'] },
+  { en: 'jugar', carta: 'La Madre de Agua', fila: 'D', t: 'Médico', x: 'La carta <b>La Madre de Agua</b> es un <b>médico</b>: revive una unidad (no héroe) de tu cementerio. Tócala y arrástrala a tu fila de distancia, y volverá la otra Bruja.', foco: ['carta', 'mia D'] },
   { en: 'rival', carta: 'El Trapiche', fila: 'A' },
   { en: 'jugar', carta: 'Candelazo', t: 'Candelazo', x: 'La carta <b>Candelazo</b> quema la unidad <b>más fuerte de la mesa</b>, sea de quien sea: ahora es El Trapiche (8). Tócala y arrástrala a cualquier fila.', foco: ['carta', 'suya A'] },
   { en: 'rival', pasa: true },
@@ -95,7 +97,9 @@ export function permite(a, v) {
   if (g.en === 'confirmar') return a === 'confirmar';
   if (g.en === 'jugar') return (a === 'elegir' && idsDe(g.carta).includes(v)) || a === 'jugar';
   if (g.en === 'lider') return (a === 'elegir' && v === 'lider') || a === 'poder';
-  return a === g.en; // 'pasar' y 'seguir'
+  // Abrir el cementerio: el paso avanza cuando se cierre.
+  if (g.en === 'cementerio' && a === 'cementerio') vista = true;
+  return a === g.en; // 'pasar', 'seguir' y 'cementerio'
 }
 
 function cumplido({ p, resultado }) {
@@ -116,13 +120,13 @@ export function pintar(estado) {
   mostrar();
 }
 
-// La ficha de una carta se abrió y se cerró: cuenta como vista.
+// La ficha de una carta o el cementerio se abrió y se cerró: cuenta como visto.
 export function cerroFicha() {
-  if (actual()?.en !== 'ver' || !vista) return;
+  if (!['ver', 'cementerio'].includes(actual()?.en) || !vista) return;
   avanzar();
   repintar();
 }
-export const abrioFicha = () => { vista = true; };
+export const abrioFicha = () => { if (actual()?.en === 'ver') vista = true; };
 
 function elementos(sel) {
   const app = document.getElementById('app');
