@@ -16,6 +16,12 @@ function latir() {
 }
 
 function abrir() {
+  // Sin amigos no hay a quién avisar ni de quién recibir: no se gasta conexión.
+  if (!Object.keys(amigos()).length) {
+    ws?.close();
+    ws = null;
+    return;
+  }
   if (!SUPABASE_URL || (ws && ws.readyState < 2)) return;
   ws = new WebSocket(`${SUPABASE_URL.replace(/^http/, 'ws')}/realtime/v1/websocket?apikey=${encodeURIComponent(SUPABASE_KEY)}&vsn=1.0.0`);
   ws.onopen = () => mandar(TEMA, 'phx_join', { config: { broadcast: { self: false }, private: false } });
