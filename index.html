@@ -17,6 +17,22 @@
   <script src="lib/qrcode.js"></script>
   <script src="lib/jsqr.js"></script>
   <script type="module" src="js/ui.js"></script>
-  <script>navigator.serviceWorker?.register('sw.js');</script>
+  <script>
+    // Avisa cuando llega una versión nueva; quien juega decide cuándo recargar.
+    const sw = navigator.serviceWorker;
+    if (sw) {
+      let habia = !!sw.controller; // la primera instalación no es una novedad
+      sw.addEventListener('controllerchange', () => {
+        if (!habia) return void (habia = true);
+        if (document.querySelector('.nueva')) return;
+        const b = Object.assign(document.createElement('button'), { className: 'banda nueva', textContent: 'Hay versión nueva. Al terminar tu partida, toca aquí.' });
+        b.onclick = () => location.reload();
+        document.body.append(b);
+      });
+      sw.register('sw.js').then(r => document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) r.update().catch(() => {});
+      }));
+    }
+  </script>
 </body>
 </html>
