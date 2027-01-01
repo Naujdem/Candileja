@@ -127,6 +127,7 @@ textarea { width: 100%; margin: 6px 0; font-size: 11px; }
 input.codigo { width: 100%; max-width: 14rem; padding: .4rem; box-sizing: border-box; }
 .banda { position: fixed; top: 0; left: 0; right: 0; z-index: 5; padding: calc(env(safe-area-inset-top) + .3rem) .5rem .3rem; background: #7a2e1d; color: #fff; text-align: center; pointer-events: none; }
 button.banda { width: 100%; border: 0; border-radius: 0; pointer-events: auto; }
+button.banda.nueva { top: auto; bottom: 0; padding: .6rem .5rem calc(env(safe-area-inset-bottom) + .6rem); }
 
 .invitacion { position: fixed; top: 0; left: 0; right: 0; z-index: 30; padding: 12px; background: #222; color: #fff; text-align: center; }
 .invitacion button { margin: 4px; }
