@@ -15,7 +15,7 @@ El país se quedó a oscuras y cada territorio guarda una vela. El jugador sale 
 
 | Facción | Territorio |
 |---|---|
-| Mitos y leyendas | Las noches del Tolima Grande |
+| Mitos y leyendas | Las noches del Huila |
 | Fiesta y cocina | La costa en carnaval |
 | Resistencia | Los palenques |
 | Naturaleza | Selva, llano y páramo |
