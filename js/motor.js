@@ -209,6 +209,22 @@ export function opcionesLider(p, j) {
   return rivalesDe(p, j).filter(i => p.jugadores[i].mano.length).map(rival => ({ rival }));
 }
 
+// Por qué no se puede usar el líder ahora (cuando opcionesLider sale vacía).
+export function motivoLider(p, j) {
+  const { poder } = LIDERES[p.jugadores[j].lider];
+  return {
+    romero: 'Tu cuerpo a cuerpo ya está duplicado',
+    carnaval: 'Tu fila de distancia ya está duplicada',
+    ceiba: 'Tu fila de asedio ya está duplicada',
+    diablo: 'No te queda en el mazo un clima que cambie algo',
+    abuela: 'No hay en tu cementerio una carta que puedas recuperar',
+    gaitana: 'El cuerpo a cuerpo rival no suma 10 o no tiene a quién destruir',
+    despejar: 'No hay clima que quitar',
+    anular: 'El rival ya no tiene líder por anular',
+    culebrero: 'El rival no tiene cartas en la mano',
+  }[poder];
+}
+
 function ponerClima(p, fila, rival) {
   for (const l of p.lados ? alcance(p, rival) : [0]) {
     const climas = climasDe(p, l);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { crearPartida, confirmarCambio, jugarCarta, pasar, puntos, puntosFila, opciones, usarLider, opcionesLider } from '../js/motor.js';
+import { crearPartida, confirmarCambio, jugarCarta, pasar, puntos, puntosFila, opciones, usarLider, opcionesLider, motivoLider } from '../js/motor.js';
 import { crearMazo } from '../js/cartas.js';
 
 const todas = [...crearMazo('mitos', 'm'), ...crearMazo('fiesta', 'f')];
@@ -189,4 +189,11 @@ test('el Vendaval pone clima en distancia y asedio a la vez', () => {
   const p = mesa('Vendaval');
   assert.ok(jugarCarta(p, 0, p.jugadores[0].mano[0].id));
   assert.deepEqual([...p.climas].sort(), ['A', 'D']);
+});
+
+test('Líder bloqueado: dice por qué', () => {
+  const p = conLider('La Bruja Mayor');
+  p.jugadores[0].dobles.C = true;
+  assert.equal(opcionesLider(p, 0).length, 0);
+  assert.equal(motivoLider(p, 0), 'Tu cuerpo a cuerpo ya está duplicado');
 });

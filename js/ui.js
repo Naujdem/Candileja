@@ -1,7 +1,7 @@
 // Pantalla. Contra la IA, dos jugadores en el mismo celular o cada uno en el suyo.
 import { FACCIONES, AYUDA, CLIMAS, LIDERES, lideresDe, catalogo } from './cartas.js';
 import { pantallaMazo, accionMazo, mazoGuardado, liderGuardado } from './mazo.js';
-import { FILAS, crearPartida, cambiarCarta, confirmarCambio, jugarCarta, pasar, puntos, puntosFila, fuerzaDe, transformado, opciones, elegirLider, elegirInicio, opcionesLider, usarLider, mesaDe, climasDe, ladoDe } from './motor.js';
+import { FILAS, crearPartida, cambiarCarta, confirmarCambio, jugarCarta, pasar, puntos, puntosFila, fuerzaDe, transformado, opciones, elegirLider, elegirInicio, opcionesLider, motivoLider, usarLider, mesaDe, climasDe, ladoDe } from './motor.js';
 import { jugarIAGrupo } from './ia-grupo.js';
 import { cambiarIA, jugarIA } from './ia.js';
 import { jugarDificil } from './ia-dificil.js';
@@ -111,7 +111,7 @@ function portada() {
       ${tarjeta('multijugador', 'Multijugador', 'Con otras personas', 'personas')}
       ${tarjeta('reglas', 'Cómo jugar', 'Aprende en una partida de práctica', 'vela')}
       <div class="pie"><button class="ajustes" data-a="mazo">${dibujoMenu('cartas')} Armar mazo</button><button class="ajustes" data-a="ajustes">${dibujoMenu('ajustes')} Ajustes</button></div>
-      <small>Versión 63</small>
+      <small>Versión 64</small>
     </div>`;
 }
 
@@ -807,7 +807,7 @@ function accionesLider() {
   if (jug.liderUsado) return `<span>${jug.anulado ? 'Anularon tu líder' : 'Ya usaste tu líder'}</span>`;
   if (p.turno !== viendo || jug.paso) return '<span>Espera tu turno</span>';
   const lista = opcionesLider(p, viendo);
-  if (!lista.length) return '<span>Ahora no se puede usar</span>';
+  if (!lista.length) return `<span>${motivoLider(p, viendo)}</span>`;
   const { poder } = LIDERES[jug.lider];
   if (poder === 'abuela') return `<div class="escoge" role="dialog" aria-label="¿Qué carta recupera La Abuela?"><h3>¿Qué carta recupera La Abuela?</h3>
     <div class="cementerio-fila">${lista.map((o, i) => carta(jug.descarte.find(c => c.id === o.carta), 'poder').replace(`data-v="${o.carta}"`, `data-v="${i}"`)).join('')}</div>
