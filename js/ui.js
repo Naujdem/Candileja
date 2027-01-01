@@ -23,7 +23,7 @@ import { crearMesa } from './grupo-red.js';
 import { aplicarAccion } from './red.js';
 import { enTorneo, salirTorneo, menuTorneoRed, accionTorneo, terminarDuelo, volverDuelo, torneoEnCurso, refrescarTorneo, reenlazado } from './torneo-red.js';
 import { CUPOS, crearTorneo, anotarDuelo, miCruce, nombreRonda } from './torneo.js';
-import { dueloDe, territorioDe, mazoCarrera, cartasGanadas, progreso, ganarDuelo, menuCarrera, mapaCarrera, album, estampa, cartasDeJefes, premioTexto, exportar, importar, dueloLeyenda, marcoDe, marcoPuesto, ponerMarco, TERRITORIO, FINAL } from './carrera.js';
+import { dueloDe, territorioDe, mazoCarrera, cartasGanadas, progreso, ganarDuelo, menuCarrera, mapaCarrera, album, estampa, cartasDeJefes, premiosDibujados, revelarPremios, exportar, importar, dueloLeyenda, marcoDe, marcoPuesto, ponerMarco, TERRITORIO, FINAL } from './carrera.js';
 import { iniciarVista, abrirAjustes, enPausa, mostrar } from './vista.js';
 
 const velas = n => `<span class="velas" role="img" aria-label="Vidas: ${n} de 2">${[0, 1].map(i => `<i class="${i < n ? '' : 'apagada'}"></i>`).join('')}</span>`;
@@ -948,7 +948,7 @@ function dibujarPartida() {
   }
   if (p.fase === 'fin') {
     app.innerHTML = `<div class="centro resultado final">${emblema(tonoDe(p.ganador))}<h1>${p.ganador === null ? 'Empate' : p.modo ? gana(p.ganador) : rival() !== null ? (p.ganador === rival() ? 'Gana ' + nombreRival() : '¡Ganaste!') : 'Gana ' + p.jugadores[p.ganador].nombre}</h1>
-      ${resumen()}${carrera ? `${p.ganador === 0 && carrera.i >= (progreso(carrera.leyenda ? 'leyenda' : 'carrera')[carrera.faccion] ?? 0) && (!carrera.leyenda || marcoDe(carrera.faccion, carrera.i)) ? `<p>Ganaste: ${carrera.leyenda ? 'marco de ' + TERRITORIO[marcoDe(carrera.faccion, carrera.i)] : premioTexto(carrera.faccion, carrera.i)}</p>` : ''}<button data-a="seguirCarrera">${p.ganador === 0 ? 'Ver el territorio' : 'Repetir duelo'}</button><button class="ajustes" data-a="inicio">Salir</button>` : enTorneo() ? `<button data-a="seguirTR">${p.ganador === null ? 'Empate: repetir duelo' : 'Ver el cuadro'}</button>` : torneo ? `<button data-a="seguirTorneo">${p.ganador === null ? 'Empate: repetir duelo' : 'Ver el cuadro'}</button>` : mesa ? `${mesa.invitado ? '' : '<button data-a="gEmpezar">Jugar otra vez</button>'}<button class="ajustes" data-a="inicio">Salir</button>` : sesion ? '<button data-a="revancha">Jugar otra vez</button><button class="ajustes" data-a="inicio">Salir</button>' : '<button data-a="inicio">Jugar otra vez</button>'}</div>`;
+      ${resumen()}${carrera ? `${p.ganador === 0 && carrera.i >= (progreso(carrera.leyenda ? 'leyenda' : 'carrera')[carrera.faccion] ?? 0) && (!carrera.leyenda || marcoDe(carrera.faccion, carrera.i)) ? carrera.leyenda ? `<p>Ganaste: marco de ${TERRITORIO[marcoDe(carrera.faccion, carrera.i)]}</p>` : revelarPremios(carrera.faccion, carrera.i) : ''}<button data-a="seguirCarrera">${p.ganador === 0 ? 'Ver el territorio' : 'Repetir duelo'}</button><button class="ajustes" data-a="inicio">Salir</button>` : enTorneo() ? `<button data-a="seguirTR">${p.ganador === null ? 'Empate: repetir duelo' : 'Ver el cuadro'}</button>` : torneo ? `<button data-a="seguirTorneo">${p.ganador === null ? 'Empate: repetir duelo' : 'Ver el cuadro'}</button>` : mesa ? `${mesa.invitado ? '' : '<button data-a="gEmpezar">Jugar otra vez</button>'}<button class="ajustes" data-a="inicio">Salir</button>` : sesion ? '<button data-a="revancha">Jugar otra vez</button><button class="ajustes" data-a="inicio">Salir</button>' : '<button data-a="inicio">Jugar otra vez</button>'}</div>`;
     return;
   }
   const yo = p.jugadores[viendo];
@@ -1024,6 +1024,9 @@ function despuesDeJugada(rondasAntes) {
     // Un momento después, para no tapar el sonido de la carta.
     sonar(gano === null ? 'empate' : p.fase === 'fin' ? (bien ? 'victoria' : 'derrota') : bien ? 'ganaRonda' : 'pierdeRonda', 0.35);
   }
+  // Un golpecito por cada premio de carrera, al ritmo en que se voltea.
+  if (p.fase === 'fin' && p.ganador === 0 && carrera && !carrera.leyenda && carrera.i >= (progreso()[carrera.faccion] ?? 0))
+    premiosDibujados(carrera.faccion, carrera.i).forEach((_, k) => sonar('pagina', 1.4 + k * .45));
   if (p.fase === 'fin') return pintar();
   const quien = cerro && r.ganador !== null ? (!p.modo && rival() !== null ? (r.ganador === rival() ? 'Ronda para ' + nombreRival() : 'Ganaste la ronda') : 'Ronda para ' + (p.modo ? nombreLado(r.ganador) : p.jugadores[r.ganador].nombre)) : 'Ronda empatada';
   const mensaje = cerro ? `<h1>${quien}</h1><p>${p.modo ? marcas(r.puntos) : `${r.puntos[0]} a ${r.puntos[1]}`}</p>${r.notas.map(n => `<p>${n}</p>`).join('')}` : '';
@@ -1137,12 +1140,15 @@ app.addEventListener('click', e => {
   if (a === 'seguirCarrera') {
     if (p.ganador !== 0) return dueloCarrera(carrera.faccion, carrera.i, carrera.leyenda);
     const { faccion, i, leyenda } = carrera, antes = logrados(), jefe = dueloDe(i).jefe;
+    // La vela solo se enciende la primera vez que cae cada jefe de territorio.
+    const vela = jefe && !leyenda && i < FINAL && i >= (progreso()[faccion] ?? 0);
     ganarDuelo(faccion, i, leyenda ? 'leyenda' : 'carrera');
     borrarPartida();
     if (jefe && p.jugadores[0].vidas === 2) anotarSinRasguno();
     const nuevos = logrados().filter(n => !antes.includes(n));
     const alMapa = () => {
       verMapa(faccion, leyenda);
+      if (vela) { efectos.velaRecuperada(TERRITORIO[territorioDe(faccion, i)]); sonar('vela'); }
       if (nuevos.length) app.querySelector('h2').insertAdjacentHTML('afterend', nuevos.map(n => `<p role="status">🏅 Logro: <b>${n}</b></p>`).join(''));
     };
     if (!jefe) return alMapa();

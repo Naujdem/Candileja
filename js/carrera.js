@@ -109,6 +109,11 @@ export const cartasDeJefes = faccion => ORDEN.flatMap(f => [4, 9, 14, 19]
   .filter(i => territorioDe(f, i) === faccion && (progreso()[f] ?? 0) > i).map(i => estampaDe(f, i)));
 export const premioTexto = (f, i) => [...premiosDe(f, i), ...(i === FINAL ? [] : ['estampita de ' + estampaDe(f, i)])].join(', ');
 
+// Premios de un duelo como cartas que se voltean; el nombre de la estampita va marcado.
+export const premiosDibujados = (f, i) => [...premiosDe(f, i).map(n => [n, 'Carta']), ...(i === FINAL ? [] : [[estampaDe(f, i), 'Estampita']])];
+export const revelarPremios = (f, i) => `<p class="premios-titulo">Ganaste</p><div class="premios">${premiosDibujados(f, i).map(([n, tipo], k) =>
+  `<figure style="--turno:${k}"><div><i aria-hidden="true">${dibujoMenu('vela')}</i><img src="${dibujo(n)}" alt=""></div><figcaption>${n}<small>${tipo}</small></figcaption></figure>`).join('')}</div>`;
+
 export function estampas() {
   const tengo = new Set();
   for (const f of ORDEN) {

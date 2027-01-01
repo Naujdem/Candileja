@@ -403,3 +403,13 @@ export function repartir(viendo, jugador) {
     descarte: new Set(jugador.descarte.map(c => c.id)),
   });
 }
+
+// Modo carrera: la vela del territorio se enciende en grande. No tapa los toques.
+export function velaRecuperada(territorio) {
+  const el = Object.assign(document.createElement('div'), { className: 'cartel-ronda inicio vela-ganada' });
+  el.setAttribute('role', 'status');
+  const chispas = Array.from({ length: 14 }, (_, k) => `<s style="--a:${k * 360 / 14}deg;--d:${70 + (k % 3) * 28}px"></s>`).join('');
+  el.innerHTML = `<i>${chispas}</i><h1>¡Vela recuperada!</h1><p>${territorio}</p>`;
+  document.body.append(el);
+  setTimeout(() => el.remove(), 3200);
+}

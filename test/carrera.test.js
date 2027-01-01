@@ -49,3 +49,12 @@ test('una ruta completa junta todas las cartas de la facción', () => {
 test('todas las estampitas de Mitos y Fiesta tienen texto', () => {
   assert.deepEqual(['mitos', 'fiesta'].flatMap(f => paginaAlbum(f)).map(c => c.nombre).filter(n => !TEXTOS[n]), []);
 });
+
+test('los premios dibujados son las cartas del duelo más la estampita', async () => {
+  const { premiosDibujados } = await import('../js/carrera.js');
+  for (const f of ORDEN) {
+    assert.deepEqual(premiosDibujados(f, 4).map(([n]) => n).slice(0, -1), premiosDe(f, 4));
+    assert.equal(premiosDibujados(f, 4).at(-1)[1], 'Estampita');
+    assert.equal(premiosDibujados(f, FINAL).length, premiosDe(f, FINAL).length);
+  }
+});

@@ -19,6 +19,7 @@ export const SONIDOS = {
   ronda: [[0, .18, 147, 'triangle', .4, 98], [.22, .18, 147, 'triangle', .4, 98], [.44, .3, 294, 'triangle', .25]],
   robar: [[0, .08, 1000, 'ruido', .3, 3000], [.07, .09, 587, 'triangle', .16, 784]],
   campeon: [[0, .12, 523, 'triangle', .3], [.13, .12, 659, 'triangle', .3], [.26, .12, 784, 'triangle', .3], [.39, .3, 1047, 'triangle', .3], [.72, .12, 784, 'triangle', .3], [.86, .8, 1047, 'triangle', .3], [.86, .8, 659, 'sine', .2], [.86, .8, 262, 'sine', .2]],
+  vela: [[0, .5, 400, 'ruido', .45, 3200], [.3, .25, 523, 'triangle', .25], [.45, .25, 659, 'triangle', .25], [.6, .25, 784, 'triangle', .25], [.75, .9, 1047, 'triangle', .25], [.75, .9, 523, 'sine', .18]],
   // Menús y avisos: cortos y suaves para que no cansen.
   toque: [[0, .05, 620, 'sine', .14, 520]],
   atras: [[0, .07, 440, 'sine', .14, 300]],

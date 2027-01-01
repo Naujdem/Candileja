@@ -515,6 +515,26 @@ p.codigo { padding: 8px 18px 8px 26px; font: bold 32px var(--titulo); letter-spa
 .cartel-ronda.inicio b { display: none; }
 @keyframes encender { from { transform: scale(0); opacity: 0; } }
 
+/* Carrera: la vela recuperada, con chispas */
+.cartel-ronda.vela-ganada { animation-duration: 3.1s; }
+.vela-ganada i::before { animation: encender 1s .35s cubic-bezier(.2, .9, .3, 1.6) backwards; }
+.vela-ganada s { position: absolute; left: 9px; top: -22px; width: 5px; height: 5px; border-radius: 50%; background: #ffd36b; box-shadow: 0 0 8px 2px #ff9a2f; opacity: 0; animation: chispazo 1.1s .8s ease-out; }
+@keyframes chispazo { from { opacity: 1; transform: rotate(var(--a)) translateY(0); } to { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--d) * -1)); } }
+
+/* Carrera: los premios salen boca abajo y se voltean uno por uno */
+.final > p.premios-titulo { padding: 0; background: none; border: 0; font: bold 16px var(--titulo); color: #ffd58f; }
+.premios { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: min(100%, 360px); }
+.premios figure { width: 92px; margin: 0; font-size: 12px; text-align: center; }
+.premios figure > div { display: grid; aspect-ratio: 1; transform-style: preserve-3d; animation: voltear .6s calc(1.1s + var(--turno) * .45s) ease-in-out both; }
+.premios img, .premios i { grid-area: 1 / 1; width: 100%; height: 100%; box-sizing: border-box; border: 2px solid var(--oro); border-radius: 10px; backface-visibility: hidden; }
+.premios img { object-fit: cover; box-shadow: 0 0 14px #ff9a2f73; }
+.premios i { display: grid; place-items: center; background: #2a1b10; transform: rotateY(180deg); }
+.premios i svg { width: 45%; height: 45%; }
+.premios figcaption { padding-top: 4px; animation: aparecer-premio .3s calc(1.5s + var(--turno) * .45s) both; }
+.premios small { display: block; color: #c9b494; }
+@keyframes voltear { from { transform: rotateY(180deg); } to { transform: rotateY(0); } }
+@keyframes aparecer-premio { from { opacity: 0; } }
+
 /* Letrero de "Tu turno": no tapa los toques */
 .cartel-turno { position: fixed; top: 40%; left: 50%; z-index: 24; translate: -50% -50%; padding: 12px 28px; white-space: nowrap; font: bold 28px var(--titulo); color: #ffd58f; background: #1b1410f2; border: 2px solid var(--oro); border-radius: 14px; box-shadow: 0 0 28px #ff9a2f99; pointer-events: none; animation: turno 1.3s forwards; }
 @keyframes turno { 0% { opacity: 0; scale: .6; } 15% { opacity: 1; scale: 1.08; } 25%, 80% { opacity: 1; scale: 1; } 100% { opacity: 0; } }
