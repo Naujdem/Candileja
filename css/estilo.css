@@ -702,3 +702,52 @@ body:has(.carta.volando) .tuto-globo { opacity: 0; }
 .horizontal .escoge { top: 50%; gap: 6px; }
 .horizontal .cementerio-fila .carta { flex-basis: 80px; min-height: 112px; }
 .mesa.vuelo.de-mano .carta span { display: flex; }
+
+/* ---------- Modo carrera ---------- */
+.lema { margin: -4px 0 0; font-size: 14px; color: #c9b494; }
+.facciones, .ruta, .plegable, .territorio { width: min(100%, 340px); box-sizing: border-box; }
+.facciones { display: flex; flex-direction: column; gap: 8px; }
+.menu button.faccion, .menu button.duelo { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; background: var(--panel); }
+.menu button.faccion { padding: 8px 12px; }
+.faccion .escudo { width: 44px; height: 48px; flex: 0 0 auto; }
+.faccion span { flex: 1; min-width: 0; }
+.faccion b, .duelo b, .territorio b { display: block; font-family: var(--titulo); }
+.faccion progress { display: block; width: 100%; height: 5px; margin-top: 5px; border: 0; border-radius: 3px; overflow: hidden; appearance: none; background: #1b1410; }
+.faccion progress::-webkit-progress-bar { background: #1b1410; }
+.faccion progress::-webkit-progress-value { background: var(--oro); }
+.faccion progress::-moz-progress-bar { background: var(--oro); }
+.atajos { display: flex; gap: 8px; width: min(100%, 340px); }
+.menu .atajos button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; font-size: 13px; }
+.atajos .trazo { width: 26px; height: 26px; color: var(--oro); }
+.marcos { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 340px; }
+.menu .marcos button { width: auto; min-height: 40px; font-size: 13px; }
+.plegable { border: 1px solid var(--borde); border-radius: 12px; padding: 0 10px; }
+.plegable summary { min-height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; color: #d8c3a4; }
+.plegable[open] { padding-bottom: 10px; }
+.plegable input { box-sizing: border-box; width: 100%; margin: 4px 0; padding: 10px; text-align: center; font: inherit; color: #f3e9d8; background: #1b1410; border: 1px solid var(--borde); border-radius: 10px; }
+.plegable > button { margin: 4px 0; }
+
+/* Mapa: velas, territorio y camino de duelos */
+.velas-mapa { display: flex; gap: 18px; padding-top: 18px; }
+.velas-mapa i { position: relative; width: 12px; height: 26px; border-radius: 3px; background: #5a4a3c; }
+.velas-mapa i.prendida { background: #f3e3c0; }
+.velas-mapa i.prendida::before { content: ''; position: absolute; left: 1px; top: -15px; width: 10px; height: 14px; border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%; background: #ffb02e; box-shadow: 0 0 14px 4px #ff8a2b99; }
+.territorio { display: flex; align-items: center; justify-content: center; gap: 12px; text-align: left; }
+.territorio .escudo { width: 48px; height: 53px; }
+.territorio b { font-size: 20px; color: #f7ddb0; }
+.territorio small { color: #c9b494; }
+.ruta { position: relative; display: flex; flex-direction: column; gap: 8px; }
+.ruta::before { content: ''; position: absolute; left: 28px; top: 24px; bottom: 24px; width: 2px; background: var(--borde); }
+.ruta:has(> :only-child)::before { display: none; }
+.menu button.duelo { position: relative; padding: 8px 12px; }
+.punto { position: relative; flex: 0 0 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--borde); background: #1b1410; font-style: normal; font-weight: bold; }
+.duelo span { flex: 1; min-width: 0; }
+.menu .duelo .premio { color: #ffd58f; }
+.duelo.ganado .punto { background: #6e3a1d; border-color: var(--oro); }
+.menu button.duelo.actual { border: 2px solid var(--oro); box-shadow: 0 0 16px #e9ad4f59; }
+.duelo.actual .punto { background: #f29a2e; border-color: #ffe2ac; color: #2a1b10; }
+.duelo em { font-style: normal; font-size: 13px; font-weight: bold; padding: 5px 10px; border-radius: 8px; background: linear-gradient(180deg, #ffcd75, #f29a2e); color: #2a1b10; }
+/* Duelos cerrados: se atenúa el contenido, no el fondo, para que el camino no se transparente. */
+.menu button.duelo:disabled { opacity: 1; }
+.duelo:disabled > * { opacity: .45; }
+.duelo:disabled .punto { opacity: 1; color: #8c7b66; }
