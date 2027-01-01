@@ -153,6 +153,26 @@ export const MAPAS = {
   naturaleza: { fondo: '#163d25', nodos: [[76, 116], [28, 96], [68, 68], [22, 43], [62, 17]] }, // río
   legado: { fondo: '#4a3810', nodos: [[20, 115], [78, 108], [62, 72], [22, 54], [64, 18]] }, // calles de la sabana
 };
+// Dibujos de fondo de cada territorio, lejos de los nodos.
+const en = (d, ...sitios) => sitios.map(([x, y, e = 1]) => `<g transform="translate(${x} ${y}) scale(${e})">${d}</g>`).join('');
+const vela = '<rect x="-1.5" y="0" width="3" height="8" rx="1" fill="#e8d9b5"/><path d="M0-6C3-2 2 0 0 0S-3-2 0-6Z" fill="#ffb02e"/><circle cy="-3" r="5" fill="#ff8a2b" opacity=".2"/>';
+const palma = '<path d="M0 0Q3-10 1-20" stroke="#c98a4b" stroke-width="2" fill="none"/><path d="M1-20Q-8-26-12-17Q-6-22 1-20Q-3-30-11-29Q-2-31 1-20Q8-31 13-26Q6-27 1-20Q10-22 12-14Q8-20 1-20" fill="#3fae6a"/>';
+const choza = '<path d="M-9 0V-8H9V0Z" fill="#a8643c"/><path d="M-12-7L0-18L12-7Z" fill="#d9a441"/><rect x="-2.5" y="-6" width="5" height="6" fill="#3a1712"/>';
+const arbol = '<rect x="-1" y="-6" width="2" height="6" fill="#8a5a36"/><circle cy="-11" r="6" fill="#3f8f4a"/><circle cx="-4" cy="-8" r="4" fill="#4fa85a"/><circle cx="4" cy="-8" r="4" fill="#357a40"/>';
+const casa = '<path d="M-8 0V-10H8V0Z" fill="#e8ddbc"/><path d="M-10-10L-6-15H6L10-10Z" fill="#a9472c"/><path d="M-5-7h3v4h-3zM2-7h3v4H2z" fill="#4a3810"/>';
+const banderas = y => `<path d="M0 ${y}Q50 ${y + 10} 100 ${y}" stroke="#f3e9d8" stroke-width=".5" fill="none"/>` + [8, 22, 36, 50, 64, 78, 92].map((x, k) => {
+  const alto = y + 20 * (x / 100) * (1 - x / 100);
+  return `<path d="M${x - 4} ${alto}h8l-4 8Z" fill="${['#ffd23f', '#2ec4b6', '#ff5d73', '#7ac943'][k % 4]}"/>`;
+}).join('');
+
+const DIBUJOS = {
+  mitos: '<path d="M80 12a10 10 0 1 0 8 15a8 8 0 0 1-8-15Z" fill="#d9ccff"/>' + en('<circle r=".8" fill="#fff"/>', [10, 10], [28, 24], [62, 38], [92, 55], [8, 52], [55, 88], [92, 120]) + en(vela, [10, 88], [90, 78], [52, 50, .8], [10, 30, .8]),
+  fiesta: banderas(3) + banderas(122 - 80) + en('<circle r="1.4" fill="#ffd23f"/><circle cx="7" cy="5" r="1" fill="#2ec4b6"/><circle cx="-4" cy="9" r="1" fill="#ff5d73"/>', [14, 100], [82, 66], [84, 112], [28, 20]) + en(palma, [90, 128], [9, 88, .8]),
+  resistencia: en('<path d="M-18 0L0-22L18 0Z" fill="#6d2a1f"/>', [76, 32], [92, 32, .7]) + en(choza, [60, 26, .8], [84, 108], [16, 58, .9], [90, 56, .7]) + en(palma, [62, 128], [9, 36, .8], [93, 100, .7]),
+  naturaleza: '<path d="M-5 104C40 88 10 66 52 52S80 22 105 14" stroke="#3a8fc4" stroke-width="7" fill="none" opacity=".55"/>' + en(arbol, [10, 122], [90, 95], [92, 76, .8], [10, 70], [12, 18, 1.2], [90, 36], [48, 122, .8]) + en(palma, [50, 30, .8]),
+  legado: en('<path d="M-16 0L-4-18L3-9L9-15L18 0Z" fill="#6b5520"/>', [20, 40], [86, 36, .8]) + en(casa, [46, 128], [90, 82], [12, 88], [40, 38, .8], [88, 20]) + en('<path d="M-7-5Q-3-7 0-4Q3-7 7-5V3Q3 1 0 4Q-3 1-7 3Z" fill="#fff3da"/>', [48, 92], [86, 58]),
+};
+
 // Curva que pasa por todos los nodos.
 const camino = ns => ns.slice(1).reduce((d, [x, y], k) => {
   const [a, b] = ns[k];
@@ -196,12 +216,12 @@ export function mapaCarrera(faccion, leyenda = false) {
     return `<div class="ruta"><button class="duelo actual" ${accion(i)}><i class="punto">${d.jefe ? '★' : i % 5 + 1}</i><span><b>${d.nombre}</b><small>${d.regla}</small><small class="premio">Premio: ${premio(i)}</small></span><em>Jugar</em></button></div>`;
   };
   const mapa = t => {
-    const final = t === 4, { fondo, nodos } = MAPAS[final ? faccion : territorioDe(faccion, t * 5)];
+    const final = t === 4, lugarMapa = final ? faccion : territorioDe(faccion, t * 5), { fondo, nodos } = MAPAS[lugarMapa];
     const puntos = final ? [[50, 65]] : nodos, primero = t * 5;
     // Tramo ya recorrido del camino, en color de candil.
     const hechos = puntos.slice(0, Math.max(0, Math.min(puntos.length, ganados - primero + 1)));
     const trazo = (ns, color, extra = '') => ns.length > 1 ? `<path d="${camino(ns)}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" ${extra}/>` : '';
-    return `<div class="mapa" style="background-color:${fondo}"><svg viewBox="0 0 100 130" aria-hidden="true">${trazo(puntos, '#f3e9d855', 'stroke-dasharray="1 5"')}${trazo(hechos, '#e9ad4f')}</svg>${puntos.map((p, k) => nodo(primero + k, p)).join('')}</div>`;
+    return `<div class="mapa" style="background-color:${fondo}"><svg viewBox="0 0 100 130" aria-hidden="true"><g opacity=".5">${DIBUJOS[lugarMapa]}</g>${trazo(puntos, '#f3e9d855', 'stroke-dasharray="1 5"')}${trazo(hechos, '#e9ad4f')}</svg>${puntos.map((p, k) => nodo(primero + k, p)).join('')}</div>`;
   };
   const tramo = t => mapa(t) + (ganados >= t * 5 && ganados < (t === 4 ? FINAL + 1 : t * 5 + 5) ? ficha(ganados) : '');
   const completa = ganados > FINAL, actual = Math.min(Math.floor(ganados / 5), 4);
