@@ -77,16 +77,18 @@ export function pantallaMazo() {
         <div class="encabezado">${flecha(-1, '‹')}${escudo(faccion)}<h2>${FACCIONES[faccion].nombre}</h2>${flecha(1, '›')}</div>
         <div class="resumen">
           <button class="jefe" data-a="lidermazo" data-c="lider:${lider}" aria-label="Líder: ${lider}. Toca para cambiarlo">
-            ${dibujo(lider) ? `<img src="${dibujo(lider)}" alt="">` : ''}<span>${lider}</span></button>
-          <dl>
-            <dt>Cartas</dt><dd>${t.total}</dd>
-            <dt>Unidades (mín. ${minUnidades(faccion)})</dt><dd>${t.unidades}</dd>
-            <dt>Especiales</dt><dd>${t.especiales}</dd>
-            <dt>Fuerza</dt><dd>${t.fuerza}</dd>
-            <dt>Héroes</dt><dd>${r.heroes}</dd>
-          </dl>
+            ${dibujo(lider) ? `<img src="${dibujo(lider)}" alt="">` : ''}<span>⇄ Cambiar</span></button>
+          <div class="info-lider">
+            <b class="nombre">${lider}</b>
+            <p class="nota ${aviso ? 'alerta' : ''}" role="status">${aviso || LIDERES[lider].ayuda}</p>
+            <dl>
+              <div><dd>${t.unidades}<small>/${minUnidades(faccion)}</small></dd><dt>Unidades</dt></div>
+              <div><dd>${t.especiales}</dd><dt>Especiales</dt></div>
+              <div><dd>${t.fuerza}</dd><dt>Fuerza</dt></div>
+              <div><dd>${r.heroes}</dd><dt>Héroes</dt></div>
+            </dl>
+          </div>
         </div>
-        <p class="nota" role="status">${aviso || LIDERES[lider].ayuda}</p>
         <div class="pestanas-mazo">${[['coleccion', 'Colección', fuera], ['mazo', 'Mazo', t.total]].map(([v, texto, n]) => `<button class="${v === pestana ? 'marcada' : ''}" data-a="pestana" data-v="${v}" aria-pressed="${v === pestana}">${texto} <b>${n}</b></button>`).join('')}</div>
         <div class="filtros">${Object.entries(FILTROS).map(([v, [texto, dib]]) => `<button class="${v === filtro ? 'marcada' : ''}" data-a="filtro" data-v="${v}" aria-pressed="${v === filtro}" aria-label="${texto}">${dib()}</button>`).join('')}</div>
       </div>
