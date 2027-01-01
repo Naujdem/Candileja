@@ -4,7 +4,7 @@ import { dibujo, escudo, dibujoMenu } from './arte.js';
 import { TEXTOS } from './textos.js';
 
 export const ORDEN = ['mitos', 'fiesta', 'resistencia', 'naturaleza', 'legado'];
-export const TERRITORIO = { mitos: 'Las noches del Tolima Grande', fiesta: 'La costa en carnaval', resistencia: 'Los palenques', naturaleza: 'Selva, llano y páramo', legado: 'La sabana letrada' };
+export const TERRITORIO = { mitos: 'Las noches del Huila', fiesta: 'La costa en carnaval', resistencia: 'Los palenques', naturaleza: 'Selva, llano y páramo', legado: 'La sabana letrada' };
 // i es el duelo de la ruta: 0 a 19 son los cuatro territorios y 20 la final (contra tu espejo).
 export const FINAL = 20;
 export const territorioDe = (f, i = 0) => ORDEN[(ORDEN.indexOf(f) + 1 + Math.floor(i / 5)) % ORDEN.length];

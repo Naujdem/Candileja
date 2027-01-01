@@ -4,7 +4,7 @@ import { ORDEN, FINAL, progreso, estampas, paginaAlbum } from './carrera.js';
 // Cada línea es [quién habla, qué dice]. Habla el líder del territorio; 'Tú' es el jugador.
 export const JEFES = {
   mitos: {
-    antes: [['El Diablo', 'Así que vienes por la vela. En las noches del Tolima Grande, las velas se apagan solas.'], ['Tú', 'Entonces la volveré a encender.'], ['El Diablo', 'Siéntate. Barajo yo… y no cuentes las cartas.']],
+    antes: [['El Diablo', 'Así que vienes por la vela. En las noches del Huila, las velas se apagan solas.'], ['Tú', 'Entonces la volveré a encender.'], ['El Diablo', 'Siéntate. Barajo yo… y no cuentes las cartas.']],
     despues: [['El Diablo', 'Me ganaste en buena ley, y eso que hice trampa.'], ['Tú', 'La vela.'], ['El Diablo', 'Llévatela. De noche me alumbro con otras cosas.']],
   },
   fiesta: {
