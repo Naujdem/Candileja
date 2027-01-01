@@ -773,3 +773,9 @@ body:has(.carta.volando) .tuto-globo { opacity: 0; }
 .pasos { counter-reset: paso; list-style: none; width: min(100%, 340px); margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; text-align: left; }
 .pasos li { counter-increment: paso; display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; font-size: 14px; }
 .pasos li::before { content: counter(paso); flex: 0 0 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--oro); color: #ffd58f; font-weight: bold; }
+
+/* Tarjetas de menú: mismo panel y letra que el modo carrera */
+.menu button.tarjeta:not(.principal) { background: var(--panel); }
+.menu button.tarjeta span { font-family: var(--titulo); font-weight: bold; }
+.menu button.tarjeta small { font-family: system-ui, sans-serif; font-weight: normal; }
+.menu hr { flex: 0 0 auto; width: min(100%, 320px); margin: 2px 0; }
