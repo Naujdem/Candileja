@@ -145,6 +145,20 @@ export function estampa(tab, nombre) {
   return `<div class="estampita"><img src="${dibujo(nombre)}" alt=""><h2>${nombre}</h2>${texto}<p class="en-juego">${c.efecto ? AYUDA[c.efecto] ?? 'Carta especial' : `Fuerza ${c.fuerza}${c.heroe ? ' · Héroe' : ''}${AYUDA[c.habilidad] ? '<br>' + AYUDA[c.habilidad] : ''}`}</p></div>`;
 }
 
+// Mapa de nodos: cada territorio tiene su camino (x, y en un lienzo de 100×130, de abajo hacia arriba) y su fondo.
+export const MAPAS = {
+  mitos: { fondo: '#241a3f', nodos: [[22, 115], [72, 99], [30, 72], [76, 47], [46, 17]] }, // zigzag en la noche
+  fiesta: { fondo: '#6d1a40', nodos: [[50, 116], [80, 91], [50, 69], [20, 45], [52, 17]] }, // comparsa en curva
+  resistencia: { fondo: '#4a1a14', nodos: [[18, 114], [45, 90], [81, 78], [62, 48], [28, 19]] }, // trocha hacia el palenque
+  naturaleza: { fondo: '#163d25', nodos: [[76, 116], [28, 96], [68, 68], [22, 43], [62, 17]] }, // río
+  legado: { fondo: '#4a3810', nodos: [[20, 115], [78, 108], [62, 72], [22, 54], [64, 18]] }, // calles de la sabana
+};
+// Curva que pasa por todos los nodos.
+const camino = ns => ns.slice(1).reduce((d, [x, y], k) => {
+  const [a, b] = ns[k];
+  return `${d} C${a} ${(b + y) / 2} ${x} ${(b + y) / 2} ${x} ${y}`;
+}, `M${ns[0].join(' ')}`);
+
 const velas = n => `<span class="velas-mapa" role="img" aria-label="${n} de 4 velas">${[0, 1, 2, 3].map(k => `<i class="${k < n ? 'prendida' : ''}"></i>`).join('')}</span>`;
 
 const faccionCarrera = f => {
@@ -167,17 +181,30 @@ export const menuCarrera = () => `<p class="lema">Elige una facción y recupera 
 export function mapaCarrera(faccion, leyenda = false) {
   const ganados = progreso(leyenda ? 'leyenda' : 'carrera')[faccion] ?? 0;
   const premio = i => !leyenda ? premioTexto(faccion, i) : marcoDe(faccion, i) ? 'marco de ' + TERRITORIO[marcoDe(faccion, i)] : 'solo el reto';
-  const fila = i => {
+  const datos = i => {
     const d = (leyenda ? dueloLeyenda : dueloDe)(i), ganado = i < ganados;
-    const estado = ganado ? 'ganado' : i === ganados ? 'actual' : 'cerrado';
-    return `<button class="duelo ${estado}" data-a="carreraDuelo" data-v="${faccion}:${i}${leyenda ? ':L' : ''}" ${i > ganados ? 'disabled' : ''}>
-      <i class="punto">${ganado ? '✓' : d.jefe ? '★' : i % 5 + 1}</i><span><b>${d.nombre}</b><small>${d.regla}</small><small class="premio">${ganado ? 'Ganado' : 'Premio'}: ${premio(i)}</small></span>${estado === 'actual' ? '<em>Jugar</em>' : ''}</button>`;
+    return { d, ganado, estado: ganado ? 'ganado' : i === ganados ? 'actual' : 'cerrado' };
   };
+  const accion = i => `data-a="carreraDuelo" data-v="${faccion}:${i}${leyenda ? ':L' : ''}" ${i > ganados ? 'disabled' : ''}`;
+  const nodo = (i, [x, y]) => {
+    const { d, ganado, estado } = datos(i);
+    return `<button class="nodo ${estado}${d.jefe ? ' jefe-nodo' : ''}" style="left:${x}%;top:${y / 1.3}%" aria-label="${d.nombre}, ${estado}" ${accion(i)}>${ganado ? '✓' : d.jefe ? '★' : i % 5 + 1}<small>${d.nombre}</small></button>`;
+  };
+  // Ficha del duelo que toca: regla y premio a la vista antes de jugar.
+  const ficha = i => {
+    const { d } = datos(i);
+    return `<div class="ruta"><button class="duelo actual" ${accion(i)}><i class="punto">${d.jefe ? '★' : i % 5 + 1}</i><span><b>${d.nombre}</b><small>${d.regla}</small><small class="premio">Premio: ${premio(i)}</small></span><em>Jugar</em></button></div>`;
+  };
+  const mapa = t => {
+    const final = t === 4, { fondo, nodos } = MAPAS[final ? faccion : territorioDe(faccion, t * 5)];
+    const puntos = final ? [[50, 65]] : nodos, primero = t * 5;
+    // Tramo ya recorrido del camino, en color de candil.
+    const hechos = puntos.slice(0, Math.max(0, Math.min(puntos.length, ganados - primero + 1)));
+    const trazo = (ns, color, extra = '') => ns.length > 1 ? `<path d="${camino(ns)}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" ${extra}/>` : '';
+    return `<div class="mapa" style="background-color:${fondo}"><svg viewBox="0 0 100 130" aria-hidden="true">${trazo(puntos, '#f3e9d855', 'stroke-dasharray="1 5"')}${trazo(hechos, '#e9ad4f')}</svg>${puntos.map((p, k) => nodo(primero + k, p)).join('')}</div>`;
+  };
+  const tramo = t => mapa(t) + (ganados >= t * 5 && ganados < (t === 4 ? FINAL + 1 : t * 5 + 5) ? ficha(ganados) : '');
   const completa = ganados > FINAL, actual = Math.min(Math.floor(ganados / 5), 4);
-  const tramo = t => {
-    if (t === 4) return `<div class="ruta">${fila(FINAL)}</div>`;
-    return `<div class="ruta">${[0, 1, 2, 3, 4].map(d => fila(t * 5 + d)).join('')}</div>`;
-  };
   const lugar = t => t === 4 ? 'La final' : TERRITORIO[territorioDe(faccion, t * 5)];
   const rival = t => t === 4 ? 'Contra tu reflejo' : 'Contra ' + FACCIONES[territorioDe(faccion, t * 5)].nombre;
   const cabeza = t => `<header class="territorio">${escudo(t === 4 ? faccion : territorioDe(faccion, t * 5))}<span><b>${lugar(t)}</b><small>${rival(t)}</small></span></header>`;
