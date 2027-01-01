@@ -43,10 +43,9 @@ Todas las cartas, habilidades y reglas de detalle están en [CARTAS.md](CARTAS.m
     - [x] 1. Quitar y devolver cartas, mínimo de 23 unidades (31 en Fiesta), guardado en el celular y usado al jugar.
     - [x] 2. Filtros por fila y tipo, resumen del mazo y mejor vista en horizontal.
 - [ ] 7. **Online**, en este orden:
-  - [ ] Partida entre dos celulares con QR por zona WiFi, sin gastar datos (hecha; falta probarla en celulares).
-  - [ ] Online a distancia con código (Supabase): hecho; falta probarlo en celulares.
+  - [x] Partida entre dos celulares con QR por zona WiFi, sin gastar datos (hecha; probada en dos celulares).
+  - [x] Online a distancia con código (Supabase): hecho; probado en dos celulares.
   - [ ] Lista de amigos: hecha; falta probarla en celulares.
-  - [ ] APK para conectarse sin QR: por definir, en varias etapas.
 
 ## Forma de trabajo
 
