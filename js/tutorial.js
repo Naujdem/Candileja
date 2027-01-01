@@ -32,7 +32,7 @@ export function partidaTutorial() {
 export const GUION = [
   { en: 'sig', t: '¡Bienvenido a Candileja!', x: 'Vas a jugar una partida corta de práctica. Gana quien se lleve <b>2 rondas</b>, sumando más fuerza en la mesa.' },
   { en: 'sig', t: 'Tus cartas', x: 'El <b>número</b> es la fuerza. Las <b>doradas</b> son héroes. Las <b>verdosas</b> (✦) son especiales.', foco: ['.rejilla'] },
-  { en: 'cambiar', carta: 'El Hombre Caimán', t: 'Cambia una carta', x: 'Antes de empezar puedes cambiar 2 cartas. Toca la carta <b>El Hombre Caimán</b> para cambiarla.', foco: ['carta'] },
+  { en: 'cambiar', carta: 'El Hombre Caimán', t: 'Cambia una carta', x: 'En una partida puedes cambiar hasta 2 cartas antes de empezar; en esta práctica, una. Toca la carta <b>El Hombre Caimán</b> para cambiarla.', foco: ['carta'] },
   { en: 'confirmar', t: '¡Te salió el Veranillo!', x: 'Toca <b>Listo</b> para empezar.', foco: ['[data-a="confirmar"]'] },
   { en: 'sig', t: 'Tres filas', x: 'Cada lado tiene: <b>cuerpo a cuerpo</b> (la más cercana al centro), <b>distancia</b> y <b>asedio</b>. Abajo estás tú.', foco: ['.tablero'] },
   { en: 'sig', t: 'Mazo y cementerio', x: 'Junto a tu mano hay dos pilas. La del escudo es tu <b>mazo</b>: de ahí robas cartas. La del borde punteado es tu <b>cementerio</b>: ahí caen las cartas que salen de la mesa. El número dice cuántas hay.', foco: ['.pilas'] },

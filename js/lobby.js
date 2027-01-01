@@ -4,7 +4,7 @@ import { perfil, amigos } from './amigos.js';
 
 const TEMA = 'realtime:candileja-lobby';
 const vistos = new Map();
-let ws, ref = 0, invitacion = null, avisos;
+let ws, ref = 0, invitacion = null, avisos, reloj;
 
 export const conectado = id => Date.now() - (vistos.get(id) ?? 0) < 12000;
 const mandar = (topic, event, payload) => ws?.readyState === 1 && ws.send(JSON.stringify({ topic, event, payload, ref: String(++ref), join_ref: '1' }));
@@ -39,7 +39,8 @@ export function iniciarLobby(opciones) {
   avisos = opciones;
   abrir();
   let vuelta = 0;
-  setInterval(() => {
+  clearInterval(reloj);
+  reloj = setInterval(() => {
     abrir();
     latir();
     if (++vuelta % 4 === 0) mandar('phoenix', 'heartbeat', {});
