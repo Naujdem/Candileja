@@ -1,6 +1,6 @@
 // Modo carrera (ver CARRERA.md): mazos recortados, duelos y guardado.
 import { FACCIONES, AYUDA, catalogo } from './cartas.js';
-import { dibujo, escudo } from './arte.js';
+import { dibujo, escudo, dibujoMenu } from './arte.js';
 import { TEXTOS } from './textos.js';
 
 export const ORDEN = ['mitos', 'fiesta', 'resistencia', 'naturaleza', 'legado'];
@@ -146,15 +146,23 @@ export function estampa(tab, nombre) {
   return `${ESTILO}<img class="grande" src="${dibujo(nombre)}" alt=""><h2>${nombre}</h2>${texto}<p>${c.efecto ? AYUDA[c.efecto] ?? 'Carta especial' : `Fuerza ${c.fuerza}${c.heroe ? ' · Héroe' : ''}${AYUDA[c.habilidad] ? '<br>' + AYUDA[c.habilidad] : ''}`}</p>`;
 }
 
-const boton = (a, v, titulo, detalle, cerrado = false) =>
-  `<button class="tarjeta" data-a="${a}" data-v="${v}" ${cerrado ? 'disabled style="opacity:.45"' : ''}><span>${titulo}<small>${detalle}</small></span></button>`;
+const velas = n => `<span class="velas-mapa" role="img" aria-label="${n} de 4 velas">${[0, 1, 2, 3].map(k => `<i class="${k < n ? 'prendida' : ''}"></i>`).join('')}</span>`;
 
-export const menuCarrera = () => '<button data-a="album" data-v="mitos">📖 Álbum de estampitas</button><button data-a="logros">🏅 Logros</button><button data-a="intro">❓ ¿De qué trata?</button><h2>Elige tu facción</h2>' + ORDEN.map(f =>
-  boton('carreraVer', f, FACCIONES[f].nombre, `${progreso()[f] ?? 0} de 21 duelos`)).join('') +
-  (marcos().size ? '<h2>Marco de tus cartas</h2>' + ['', ...marcos()].map(f => `<button data-a="marco" data-v="${f}">${marcoPuesto() === f ? '✓ ' : ''}${f ? TERRITORIO[f] : 'Sin marco'}</button>`).join('') : '') +
-  `<h2>Guardar mi progreso</h2><p>Copia este código para pasar tu carrera a otro celular.</p>
+const faccionCarrera = f => {
+  const n = progreso()[f] ?? 0;
+  return `<button class="faccion" data-a="carreraVer" data-v="${f}">${escudo(f)}<span><b>${FACCIONES[f].nombre}</b><small>${n > FINAL ? 'Ruta completa' : `${n} de 21 duelos`}</small><progress max="21" value="${n}"></progress></span></button>`;
+};
+
+const atajo = (a, v, dib, texto) => `<button data-a="${a}" data-v="${v}">${dibujoMenu(dib)}${texto}</button>`;
+
+export const menuCarrera = () => `<p class="lema">Elige una facción y recupera las velas</p>
+  <div class="facciones">${ORDEN.map(faccionCarrera).join('')}</div>
+  <div class="atajos">${atajo('album', 'mitos', 'cartas', 'Álbum')}${atajo('logros', '', 'copa', 'Logros')}${atajo('intro', '', 'vela', 'Historia')}</div>` +
+  (marcos().size ? '<h3>Marco de tus cartas</h3><div class="marcos">' + ['', ...marcos()].map(f => `<button class="${marcoPuesto() === f ? 'marcada' : ''}" data-a="marco" data-v="${f}">${f ? TERRITORIO[f] : 'Sin marco'}</button>`).join('') + '</div>' : '') +
+  `<details class="plegable"><summary>Guardar o traer mi progreso</summary>
+  <p>Copia este código para pasar tu carrera a otro celular.</p>
   <input readonly value="${exportar()}" aria-label="Tu código"><button data-a="copiarProgreso">Copiar código</button>
-  <input id="progreso" placeholder="Pega aquí un código" aria-label="Código para importar" autocapitalize="characters" autocomplete="off"><button data-a="importarProgreso">Importar</button>
+  <input id="progreso" placeholder="Pega aquí un código" aria-label="Código para importar" autocapitalize="characters" autocomplete="off"><button data-a="importarProgreso">Importar</button></details>
   <p id="avisoProgreso" role="status"></p>`;
 
 export function mapaCarrera(faccion, leyenda = false) {
@@ -162,14 +170,23 @@ export function mapaCarrera(faccion, leyenda = false) {
   const premio = i => !leyenda ? premioTexto(faccion, i) : marcoDe(faccion, i) ? 'marco de ' + TERRITORIO[marcoDe(faccion, i)] : 'solo el reto';
   const fila = i => {
     const d = (leyenda ? dueloLeyenda : dueloDe)(i), ganado = i < ganados;
-    return boton('carreraDuelo', `${faccion}:${i}${leyenda ? ':L' : ''}`, `${ganado ? '🕯️ ' : ''}${i === FINAL ? '' : (i % 5 + 1) + '. '}${d.nombre}`,
-      `${d.regla}<br>${ganado ? 'Ganado' : 'Premio'}: ${premio(i)}`, i > ganados);
+    const estado = ganado ? 'ganado' : i === ganados ? 'actual' : 'cerrado';
+    return `<button class="duelo ${estado}" data-a="carreraDuelo" data-v="${faccion}:${i}${leyenda ? ':L' : ''}" ${i > ganados ? 'disabled' : ''}>
+      <i class="punto">${ganado ? '✓' : d.jefe ? '★' : i % 5 + 1}</i><span><b>${d.nombre}</b><small>${d.regla}</small><small class="premio">${ganado ? 'Ganado' : 'Premio'}: ${premio(i)}</small></span>${estado === 'actual' ? '<em>Jugar</em>' : ''}</button>`;
   };
-  const actual = Math.min(Math.floor(ganados / 5), 4);
-  // El territorio en curso va arriba; los ya ganados quedan debajo para repetirlos.
-  const cambio = !leyendaAbierta(faccion) ? '' : leyenda ? boton('carreraVer', faccion, 'Volver a la ruta normal', '') : boton('carreraVer', faccion + ':L', '🔥 Modo Leyenda', 'Mazos completos, IA Difícil y marcos de premio');
-  return cambio + (ganados > FINAL ? '<p>¡Ruta completa! El país vuelve a tener luz.</p>' : `<p>Velas recuperadas: ${actual} de 4</p>`) +
-    Array.from({ length: actual + 1 }, (_, k) => actual - k).map(t => t === 4 ? '<h2>La final</h2>' + fila(FINAL)
-      : `<h2>${TERRITORIO[territorioDe(faccion, t * 5)]}</h2><p>Contra ${FACCIONES[territorioDe(faccion, t * 5)].nombre}</p>` +
-        [0, 1, 2, 3, 4].map(d => fila(t * 5 + d)).join('')).join('');
+  const completa = ganados > FINAL, actual = Math.min(Math.floor(ganados / 5), 4);
+  const tramo = t => {
+    if (t === 4) return `<div class="ruta">${fila(FINAL)}</div>`;
+    return `<div class="ruta">${[0, 1, 2, 3, 4].map(d => fila(t * 5 + d)).join('')}</div>`;
+  };
+  const lugar = t => t === 4 ? 'La final' : TERRITORIO[territorioDe(faccion, t * 5)];
+  const rival = t => t === 4 ? 'Contra tu reflejo' : 'Contra ' + FACCIONES[territorioDe(faccion, t * 5)].nombre;
+  const cabeza = t => `<header class="territorio">${escudo(t === 4 ? faccion : territorioDe(faccion, t * 5))}<span><b>${lugar(t)}</b><small>${rival(t)}</small></span></header>`;
+  const cambio = !leyendaAbierta(faccion) ? '' : leyenda
+    ? `<button class="leyenda" data-a="carreraVer" data-v="${faccion}">Volver a la ruta normal</button>`
+    : `<button class="leyenda" data-a="carreraVer" data-v="${faccion}:L">Modo Leyenda<small>Mazos completos, IA Difícil y marcos de premio</small></button>`;
+  // Solo el territorio en curso va abierto; los ya ganados quedan plegados para repetirlos.
+  const anteriores = Array.from({ length: actual }, (_, k) => actual - 1 - k)
+    .map(t => `<details class="plegable"><summary>✓ ${lugar(t)}</summary>${tramo(t)}</details>`).join('');
+  return `${velas(Math.min(Math.floor(ganados / 5), 4))}${completa ? '<p>¡Ruta completa! El país vuelve a tener luz.</p>' : ''}${cambio}${cabeza(actual)}${tramo(actual)}${anteriores}`;
 }
