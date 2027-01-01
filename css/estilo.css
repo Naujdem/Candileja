@@ -751,3 +751,25 @@ body:has(.carta.volando) .tuto-globo { opacity: 0; }
 .menu button.duelo:disabled { opacity: 1; }
 .duelo:disabled > * { opacity: .45; }
 .duelo:disabled .punto { opacity: 1; color: #8c7b66; }
+
+/* Álbum, estampita, logros e historia */
+.cuenta { margin: -6px 0 0; width: min(100%, 340px); }
+.avance { display: block; width: 100%; height: 6px; margin-top: 6px; border: 0; border-radius: 3px; overflow: hidden; appearance: none; background: #1b1410; }
+.avance::-webkit-progress-bar { background: #1b1410; }
+.avance::-webkit-progress-value { background: var(--oro); }
+.avance::-moz-progress-bar { background: var(--oro); }
+.estampita { width: min(100%, 340px); box-sizing: border-box; padding: 16px; background: var(--panel); border: 2px solid var(--oro); border-radius: 18px; box-shadow: 0 0 30px #ff8a2b33; }
+.estampita img { width: 100%; max-width: 260px; max-height: 42vh; object-fit: contain; border-radius: 12px; }
+.estampita h2 { margin: 10px 0 0; }
+.etiqueta { display: inline-block; padding: 3px 10px; border: 1px solid var(--oro); border-radius: 20px; color: #ffd58f; }
+.estampita .en-juego { margin-bottom: 0; padding: 10px; background: #1b1410; border-radius: 10px; font-size: 14px; }
+.estampita h3 { margin-bottom: 8px; }
+.logro { width: min(100%, 340px); box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 10px 12px; text-align: left; border: 1px solid var(--borde); border-radius: 14px; }
+.logro i { flex: 0 0 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: #1b1410; font-style: normal; font-size: 22px; }
+.logro b { display: block; font-family: var(--titulo); }
+.logro small { display: block; font-size: 12px; opacity: .8; }
+.logro.ganado { background: var(--panel); border-color: var(--oro); }
+.logro:not(.ganado) > * { opacity: .5; }
+.pasos { counter-reset: paso; list-style: none; width: min(100%, 340px); margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.pasos li { counter-increment: paso; display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; font-size: 14px; }
+.pasos li::before { content: counter(paso); flex: 0 0 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--oro); color: #ffd58f; font-weight: bold; }
