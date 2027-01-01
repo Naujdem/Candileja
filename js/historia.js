@@ -46,6 +46,6 @@ export const logrados = () => LOGROS.filter(([, , cumple]) => cumple()).map(([no
 
 export function pantallaLogros() {
   const tengo = logrados();
-  return `<p>${tengo.length} de ${LOGROS.length}</p>` + LOGROS.map(([nombre, como]) =>
-    `<div class="tarjeta logro" ${tengo.includes(nombre) ? '' : 'style="opacity:.45"'}><span>${tengo.includes(nombre) ? '🏅' : '🔒'} ${nombre}<small>${como}</small></span></div>`).join('');
+  return `<p class="cuenta">${tengo.length} de ${LOGROS.length}<progress class="avance" max="${LOGROS.length}" value="${tengo.length}"></progress></p>` + LOGROS.map(([nombre, como]) =>
+    `<div class="logro ${tengo.includes(nombre) ? 'ganado' : ''}"><i>${tengo.includes(nombre) ? '🏅' : '🔒'}</i><span><b>${nombre}</b><small>${como}</small></span></div>`).join('');
 }

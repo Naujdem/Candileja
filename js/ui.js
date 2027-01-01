@@ -171,8 +171,8 @@ const introVista = () => { try { return !!localStorage.getItem('introCarrera'); 
 function intro() {
   try { localStorage.setItem('introCarrera', '1'); } catch {}
   pantalla('Las velas apagadas', `<p>El país se quedó a oscuras y cada territorio guarda una vela.</p>
-    <ul style="text-align:left;max-width:320px;line-height:1.5"><li>Elige una facción y recorre los otros cuatro territorios.</li><li>En cada uno hay 5 duelos, y el último es contra el jefe.</li><li>Empiezas con un mazo recortado y ganas cartas y estampitas.</li><li>Si pierdes, repites sin castigo.</li><li>Al final te enfrentas a tu reflejo.</li></ul>
-    <button data-a="seguirIntro">Continuar</button>`, 'solo');
+    <ol class="pasos"><li>Elige una facción y recorre los otros cuatro territorios.</li><li>En cada uno hay 5 duelos, y el último es contra el jefe.</li><li>Empiezas con un mazo recortado y ganas cartas y estampitas.</li><li>Si pierdes, repites sin castigo.</li><li>Al final te enfrentas a tu reflejo.</li></ol>
+    <button class="principal" data-a="seguirIntro">Continuar</button>`, 'solo');
 }
 const ofrecerTutorial = f => pantalla('Antes de salir',
   '<p>¿Quieres practicar antes del primer duelo?</p>' +

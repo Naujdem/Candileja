@@ -127,13 +127,12 @@ export const paginaAlbum = tab => catalogo(tab === 'comunes' ? 'mitos' : tab)
 const PAPEL = { mitos: '#d9d3ea', fiesta: '#f6dcc0', resistencia: '#eccdc4', naturaleza: '#d3e5c6', legado: '#e8ddbc', comunes: '#e9e2d0' };
 const ESTILO = `<style>.tabs{display:flex;justify-content:center;gap:6px}.tabs button{width:52px;height:56px;padding:4px;min-width:0}.tabs svg,.tabs img{width:100%;height:100%}.tabs .marcada{outline:3px solid #e9ad4f}
 .hoja{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;padding:12px;border-radius:12px;color:#2b2118;width:min(100%,520px);box-sizing:border-box}
-.hoja button{all:unset;cursor:pointer;background:#fffaf0;padding:4px;border-radius:6px;font-size:11px;text-align:center;box-shadow:0 1px 3px #0005}.hoja img{width:100%;display:block;border-radius:4px}.hoja .falta img{filter:grayscale(1) brightness(.3);opacity:.5}
-.grande{width:min(70vw,260px);border-radius:12px}</style>`;
+.hoja button{all:unset;cursor:pointer;background:#fffaf0;padding:4px;border-radius:6px;font-size:11px;text-align:center;box-shadow:0 1px 3px #0005}.hoja img{width:100%;display:block;border-radius:4px}.hoja .falta img{filter:grayscale(1) brightness(.3);opacity:.5}</style>`;
 
 export function album(tab) {
   const tengo = estampas(), cartas = paginaAlbum(tab);
   const tabs = [...ORDEN, 'comunes'].map(f => `<button data-a="album" data-v="${f}" class="${f === tab ? 'marcada' : ''}" aria-label="${FACCIONES[f]?.nombre ?? 'Comunes'}">${f === 'comunes' ? `<img src="${dibujo('La Papayera')}" alt="">` : escudo(f)}</button>`).join('');
-  return `${ESTILO}<div class="tabs">${tabs}</div><h2>${FACCIONES[tab]?.nombre ?? 'Comunes'}</h2><p>${cartas.filter(c => tengo.has(c.nombre)).length} de ${cartas.length}</p>
+  return `${ESTILO}<div class="tabs">${tabs}</div><h2>${FACCIONES[tab]?.nombre ?? 'Comunes'}</h2><p class="cuenta">${cartas.filter(c => tengo.has(c.nombre)).length} de ${cartas.length}<progress class="avance" max="${cartas.length}" value="${cartas.filter(c => tengo.has(c.nombre)).length}"></progress></p>
     <div class="hoja" style="background:${PAPEL[tab]}">${cartas.map(c => tengo.has(c.nombre)
     ? `<button data-a="estampa" data-v="${tab}|${c.nombre}"><img src="${dibujo(c.nombre)}" alt="">${c.nombre}</button>`
     : `<button class="falta" disabled><img src="${dibujo(c.nombre)}" alt="">???</button>`).join('')}</div>`;
@@ -142,8 +141,8 @@ export function album(tab) {
 export function estampa(tab, nombre) {
   const c = paginaAlbum(tab).find(x => x.nombre === nombre);
   const [etiqueta, que, porQue] = TEXTOS[nombre] ?? [];
-  const texto = que ? `<p><small>${etiqueta}</small></p><p>${que}</p><p><b>Por qué importa:</b> ${porQue}</p><h3>En el juego</h3>` : '';
-  return `${ESTILO}<img class="grande" src="${dibujo(nombre)}" alt=""><h2>${nombre}</h2>${texto}<p>${c.efecto ? AYUDA[c.efecto] ?? 'Carta especial' : `Fuerza ${c.fuerza}${c.heroe ? ' · Héroe' : ''}${AYUDA[c.habilidad] ? '<br>' + AYUDA[c.habilidad] : ''}`}</p>`;
+  const texto = que ? `<p><small class="etiqueta">${etiqueta}</small></p><p>${que}</p><p><b>Por qué importa:</b> ${porQue}</p><h3>En el juego</h3>` : '';
+  return `<div class="estampita"><img src="${dibujo(nombre)}" alt=""><h2>${nombre}</h2>${texto}<p class="en-juego">${c.efecto ? AYUDA[c.efecto] ?? 'Carta especial' : `Fuerza ${c.fuerza}${c.heroe ? ' · Héroe' : ''}${AYUDA[c.habilidad] ? '<br>' + AYUDA[c.habilidad] : ''}`}</p></div>`;
 }
 
 const velas = n => `<span class="velas-mapa" role="img" aria-label="${n} de 4 velas">${[0, 1, 2, 3].map(k => `<i class="${k < n ? 'prendida' : ''}"></i>`).join('')}</span>`;
