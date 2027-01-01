@@ -10,6 +10,7 @@ import { sonar } from './sonido.js';
 import * as efectos from './efectos.js';
 import { REGLAS } from './reglas.js';
 import * as tutorial from './tutorial.js';
+import { guardarPartida, borrarPartida, partidaGuardada } from './guardado.js';
 import { JEFES, logrados, pantallaLogros, anotarSinRasguno } from './historia.js';
 import { conectar, cerrar, entregar } from './conexion.js';
 import { crearMesaWifi } from './grupo-wifi.js';
@@ -105,11 +106,12 @@ function portada() {
     <div class="centro menu">
       <img src="${dibujo('La Candileja')}" alt="">
       <h1>Candileja</h1>
+      ${partidaGuardada() ? tarjeta('continuar', 'Continuar partida', 'Quedó a medias en este celular', 'vela', 'principal') : ''}
       ${tarjeta('rapida', 'Un solo jugador', 'Partida rápida y modos de juego', 'persona', 'principal')}
       ${tarjeta('multijugador', 'Multijugador', 'Con otras personas', 'personas')}
       ${tarjeta('reglas', 'Cómo jugar', 'Aprende en una partida de práctica', 'vela')}
       <div class="pie"><button class="ajustes" data-a="mazo">${dibujoMenu('cartas')} Armar mazo</button><button class="ajustes" data-a="ajustes">${dibujoMenu('ajustes')} Ajustes</button></div>
-      <small>Versión 57</small>
+      <small>Versión 58</small>
     </div>`;
 }
 
@@ -201,6 +203,7 @@ function dueloCarrera(f, i, leyenda = false) {
   aviso = resultado = elegida = null;
   ultima = '';
   p = crearPartida(facciones, Math.random, leyenda ? [{}, {}] : [mazoCarrera(f, 0, [...cartasGanadas(f), ...cartasDeJefes(f)]), d.jefe ? {} : mazoCarrera(facciones[1], d.extra)]);
+  p.guardar = true;
   elegirLider(p, 0, liderGuardado(f));
   if (!d.lider) p.jugadores[IA].liderUsado = true;
   if (d.sinLider) p.jugadores[0].liderUsado = true;
@@ -257,6 +260,7 @@ function nuevaGrupo() {
   const puestos = modoGrupo === 'equipos' && gente === 2 && juntos ? [0, 2] : Array.from({ length: gente }, (_, i) => i);
   const facciones = Array.from({ length: total }, (_, i) => bandos[puestos.indexOf(i)] ?? todas[Math.floor(Math.random() * todas.length)]);
   p = crearPartida(facciones, Math.random, facciones.map((f, i) => (puestos.includes(i) ? mazoGuardado(f) : {})), modoGrupo);
+  p.guardar = true;
   for (const i of puestos) elegirLider(p, i, liderGuardado(facciones[i]));
   let ia = 0;
   p.jugadores.forEach((x, i) => {
@@ -507,6 +511,7 @@ function nueva(v, duelistas) {
   // La IA juega con el mazo completo; las personas, con el que armaron.
   const mazos = facciones.map((f, i) => (contraIA && i === IA ? {} : mazoGuardado(f)));
   p = crearPartida(facciones, Math.random, mazos);
+  p.guardar = !duelistas;
   facciones.forEach((f, i) => { if (!(contraIA && i === IA)) elegirLider(p, i, liderGuardado(f)); });
   duelistas?.forEach((x, i) => { p.jugadores[i].nombre = x.nombre; });
   if (!contraIA) return relevo(0);
@@ -897,7 +902,31 @@ function pintar() {
   tutorial.pintar({ p, resultado });
 }
 
+// Solo las partidas de este celular (no torneo, red ni tutorial).
+function guardarEnCurso() {
+  if (!p?.guardar || tutorial.activo()) return;
+  // Un duelo de carrera ganado se conserva hasta que el premio quede anotado.
+  if (p.fase === 'fin' && !(carrera && p.ganador === 0)) return borrarPartida();
+  guardarPartida(p, { viendo, contraIA, carrera, nivel });
+}
+
+function continuarPartida() {
+  const g = partidaGuardada();
+  if (!g) return inicio();
+  clearTimeout(reloj);
+  ({ p, viendo, contraIA, carrera, nivel } = g);
+  torneo = aviso = resultado = elegida = porEscoger = mira = null;
+  ultima = '';
+  // Con dos o más personas, primero se avisa a quién le toca el celular.
+  if (!contraIA && personasEnJuego() > 1) {
+    const j = p.fase === 'fin' ? null : p.fase === 'cambio' ? p.jugadores.findIndex(x => !x.ia && !x.listo) : p.modo ? siguientePersona() : p.turno;
+    if (j !== null && j >= 0) return relevo(j);
+  }
+  pintar();
+}
+
 function dibujarPartida() {
+  guardarEnCurso();
   efectos.guardar();
   soltarArrastre(); // si la pantalla cambia, se cancela lo que se esté arrastrando
   if (enlazando) return;
@@ -1044,6 +1073,7 @@ app.addEventListener('click', e => {
     return;
   }
   if (a === 'inicio') return inicio();
+  if (a === 'continuar') return continuarPartida();
   if (a === 'amigos') return verAmigos();
   if (a === 'borrar') {
     if (porBorrar === v) borrar(v);
@@ -1108,6 +1138,7 @@ app.addEventListener('click', e => {
     if (p.ganador !== 0) return dueloCarrera(carrera.faccion, carrera.i, carrera.leyenda);
     const { faccion, i, leyenda } = carrera, antes = logrados(), jefe = dueloDe(i).jefe;
     ganarDuelo(faccion, i, leyenda ? 'leyenda' : 'carrera');
+    borrarPartida();
     if (jefe && p.jugadores[0].vidas === 2) anotarSinRasguno();
     const nuevos = logrados().filter(n => !antes.includes(n));
     const alMapa = () => {
