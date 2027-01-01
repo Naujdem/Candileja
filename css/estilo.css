@@ -779,3 +779,23 @@ body:has(.carta.volando) .tuto-globo { opacity: 0; }
 .menu button.tarjeta span { font-family: var(--titulo); font-weight: bold; }
 .menu button.tarjeta small { font-family: system-ui, sans-serif; font-weight: normal; }
 .menu hr { flex: 0 0 auto; width: min(100%, 320px); margin: 2px 0; }
+
+/* Armar mazo: encabezado bajo para que quepan más cartas */
+.armar .encabezado .flecha { height: 36px; }
+.armar div.resumen { align-items: center; }
+.armar .jefe { flex: 0 0 64px; }
+.armar .jefe span { font-size: 10px; color: #ffd58f; }
+.armar .info-lider { flex: 1; min-width: 0; text-align: left; }
+.armar .info-lider .nombre { display: block; font: bold 14px var(--titulo); color: #f7ddb0; }
+.armar .info-lider .nota { margin: 1px 0 5px; min-height: 2.4em; line-height: 1.2; font-size: 11px; }
+.armar .info-lider .nota.alerta { color: #ff9a7a; font-weight: bold; }
+.armar .info-lider dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin: 0; text-align: center; }
+.armar .info-lider dl div { background: #1b1410; border-radius: 7px; padding: 2px 0; }
+.armar .info-lider dd { text-align: center; font-size: 15px; }
+.armar .info-lider dd small { font-size: 10px; color: #b9a58c; }
+.armar .info-lider dt { font-size: 9px; }
+.armar .pestanas-mazo button { padding: 5px; }
+.armar .filtros button { min-height: 34px; }
+.armar .pie { gap: 8px; }
+.armar .pie button { flex: 1; max-width: 170px; min-height: 44px; }
+.horizontal .armar .info-lider dl { grid-template-columns: repeat(2, 1fr); }
