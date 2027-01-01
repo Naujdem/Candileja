@@ -132,17 +132,18 @@ function menuOnline() {
         ${tarjeta('red', 'Cerca', 'Zona WiFi', 'wifi')}
         ${tarjeta('internet', 'Distancia', 'Con código', 'globo')}
       </div>
-      <h3>En grupo</h3>
+      <h3>En grupo · 3 o 4</h3>
       <div class="grupo">
-        ${tarjeta('gWifi', 'Cerca', '3 o 4, zona WiFi', 'wifi')}
-        ${tarjeta('gMenu', 'Distancia', '3 o 4, con código', 'diana')}
+        ${tarjeta('gWifi', 'Cerca', 'Zona WiFi', 'wifi')}
+        ${tarjeta('gMenu', 'Distancia', 'Con código', 'globo')}
       </div>
-      <h3>Torneo y amigos</h3>
+      <h3>Torneo · 4 u 8</h3>
       <div class="grupo">
-        ${tarjeta('trWifi', 'Torneo cerca', '4 u 8, zona WiFi', 'wifi')}
-        ${tarjeta('trMenu', 'Torneo', '4 u 8 con código', 'copa')}
-        ${tarjeta('amigos', 'Amigos', 'Invitar a jugar', 'personas')}
+        ${tarjeta('trWifi', 'Cerca', 'Zona WiFi', 'wifi')}
+        ${tarjeta('trMenu', 'Distancia', 'Con código', 'globo')}
       </div>
+      <hr>
+      ${tarjeta('amigos', 'Amigos', 'Invitar a jugar', 'personas')}
       <button class="volver" data-a="multijugador">← Volver</button>
     </div>`;
 }
