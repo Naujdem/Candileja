@@ -9,7 +9,7 @@ El país se quedó a oscuras y cada territorio guarda una vela. El jugador sale 
 ## Ruta
 
 1. Elige una facción.
-2. Juega el tutorial en su territorio (primera partida).
+2. La primera vez puede jugar el tutorial (opcional).
 3. Recorre los otros cuatro territorios en círculo, siguiendo el orden de la tabla.
 4. Juega la final contra un espejo de su facción, con el mazo completo.
 
@@ -21,7 +21,7 @@ El país se quedó a oscuras y cada territorio guarda una vela. El jugador sale 
 | Naturaleza | Selva, llano y páramo |
 | Legado | La sabana letrada |
 
-Después de Legado sigue Mitos. Cada ruta tiene 22 partidas y hay una ruta por facción.
+Después de Legado sigue Mitos. Cada ruta tiene 21 duelos (más el tutorial, que es opcional) y hay una ruta por facción.
 
 ## Duelos y premios
 

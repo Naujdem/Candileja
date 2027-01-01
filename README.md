@@ -26,7 +26,7 @@ Todas las cartas, habilidades y reglas de detalle están en [CARTAS.md](CARTAS.m
 - **Un solo jugador:** partida rápida contra la IA (con selector de nivel), torneo y partidas en grupo.
 - **En el mismo celular:** dos jugadores, torneo de 2 a 8 personas y partidas en grupo.
 - **En grupo (3 o 4):** todos contra todos, todos contra uno y duelo en equipo.
-- **Entre celulares:** por zona WiFi sin datos o a distancia con código, con torneo a distancia y lista de amigos.
+- **Entre celulares:** por zona WiFi sin datos o a distancia con código, con torneo cercano (zona WiFi) y a distancia, y lista de amigos.
 
 ## Ruta
 
