@@ -23,7 +23,7 @@ import { crearMesa } from './grupo-red.js';
 import { aplicarAccion } from './red.js';
 import { enTorneo, salirTorneo, menuTorneoRed, accionTorneo, terminarDuelo, volverDuelo, torneoEnCurso, refrescarTorneo, reenlazado } from './torneo-red.js';
 import { CUPOS, crearTorneo, anotarDuelo, miCruce, nombreRonda } from './torneo.js';
-import { dueloDe, territorioDe, mazoCarrera, cartasGanadas, progreso, ganarDuelo, menuCarrera, mapaCarrera, album, estampa, cartasDeJefes, premiosDibujados, revelarPremios, exportar, importar, dueloLeyenda, marcoDe, marcoPuesto, ponerMarco, TERRITORIO, FINAL } from './carrera.js';
+import { dueloDe, territorioDe, mazoCarrera, cartasGanadas, progreso, ganarDuelo, menuCarrera, mapaCarrera, album, estampa, cartasDeJefes, premiosDibujados, revelarPremios, escenaFinal, exportar, importar, dueloLeyenda, marcoDe, marcoPuesto, ponerMarco, TERRITORIO, FINAL } from './carrera.js';
 import { iniciarVista, abrirAjustes, enPausa, mostrar } from './vista.js';
 
 const velas = n => `<span class="velas" role="img" aria-label="Vidas: ${n} de 2">${[0, 1].map(i => `<i class="${i < n ? '' : 'apagada'}"></i>`).join('')}</span>`;
@@ -192,6 +192,13 @@ function pintarCharla() {
   const retrato = jefe === 'Tu reflejo' ? lideresDe(faccion)[0] : jefe;
   pantalla(quien, `<img src="${dibujo(retrato)}" alt="" style="width:min(50vw,200px);height:auto;border-radius:12px"><p>«${texto}»</p>
     <button data-a="charlaSig">${k < lineas.length - 1 ? 'Siguiente' : 'Continuar'}</button><button class="ajustes" data-a="charlaFin">Saltar</button>`);
+}
+// El país se ilumina territorio por territorio; 'Continuar' lleva a 'seguir'.
+function finDeRuta(faccion, seguir) {
+  charla = { seguir };
+  pantalla('Las velas encendidas', escenaFinal(faccion) + '<button class="principal" data-a="charlaFin">Continuar</button>');
+  [0, 1, 2, 3, 4].forEach(k => sonar('llega', .6 + k * .7));
+  sonar('campeon', 4.2);
 }
 const verMapa = (f, leyenda) => { carrera = p = null; clearTimeout(reloj); pantalla(leyenda ? 'Modo Leyenda' : 'Modo carrera', mapaCarrera(f, leyenda), 'carrera'); };
 document.body.dataset.marco = marcoPuesto();
@@ -1140,12 +1147,14 @@ app.addEventListener('click', e => {
   if (a === 'seguirCarrera') {
     if (p.ganador !== 0) return dueloCarrera(carrera.faccion, carrera.i, carrera.leyenda);
     const { faccion, i, leyenda } = carrera, antes = logrados(), jefe = dueloDe(i).jefe;
-    // La vela solo se enciende la primera vez que cae cada jefe de territorio.
-    const vela = jefe && !leyenda && i < FINAL && i >= (progreso()[faccion] ?? 0);
+    // La vela y el final de ruta solo salen la primera vez que cae cada jefe.
+    const primera = i >= (progreso()[faccion] ?? 0);
+    const vela = jefe && !leyenda && i < FINAL && primera;
     ganarDuelo(faccion, i, leyenda ? 'leyenda' : 'carrera');
     borrarPartida();
     if (jefe && p.jugadores[0].vidas === 2) anotarSinRasguno();
     const nuevos = logrados().filter(n => !antes.includes(n));
+    const completa = !leyenda && i === FINAL && primera;
     const alMapa = () => {
       verMapa(faccion, leyenda);
       if (vela) { efectos.velaRecuperada(TERRITORIO[territorioDe(faccion, i)]); sonar('vela'); }
@@ -1153,7 +1162,7 @@ app.addEventListener('click', e => {
     };
     if (!jefe) return alMapa();
     carrera = p = null;
-    return conversar(faccion, i, 'despues', alMapa);
+    return conversar(faccion, i, 'despues', completa ? () => finDeRuta(faccion, alMapa) : alMapa);
   }
   if (a === 'rapidaIA') return elegirBando('ia');
   if (a === 'modos') { personas = 1; return menuModos(); }

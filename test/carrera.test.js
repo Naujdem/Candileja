@@ -58,3 +58,12 @@ test('los premios dibujados son las cartas del duelo más la estampita', async (
     assert.equal(premiosDibujados(f, FINAL).length, premiosDe(f, FINAL).length);
   }
 });
+
+test('el final de ruta recorre los cinco territorios y termina en el propio', async () => {
+  const { territoriosDelFinal } = await import('../js/carrera.js');
+  for (const f of ORDEN) {
+    const t = territoriosDelFinal(f);
+    assert.equal(new Set(t).size, 5);
+    assert.equal(t.at(-1), f);
+  }
+});

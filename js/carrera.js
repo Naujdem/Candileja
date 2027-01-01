@@ -178,6 +178,12 @@ const DIBUJOS = {
   legado: en('<path d="M-16 0L-4-18L3-9L9-15L18 0Z" fill="#6b5520"/>', [20, 40], [86, 36, .8]) + en(casa, [46, 128], [90, 82], [12, 88], [40, 38, .8], [88, 20]) + en('<path d="M-7-5Q-3-7 0-4Q3-7 7-5V3Q3 1 0 4Q-3 1-7 3Z" fill="#fff3da"/>', [48, 92], [86, 58]),
 };
 
+// Final de ruta: los cinco territorios se encienden en el orden recorrido; el propio va de último.
+export const territoriosDelFinal = f => [0, 5, 10, 15].map(i => territorioDe(f, i)).concat(f);
+export const escenaFinal = f => `<div class="pais">${territoriosDelFinal(f).map((t, k) =>
+  `<div style="--turno:${k};background-color:${MAPAS[t].fondo}">${escudo(t)}<b>${TERRITORIO[t]}</b><span class="velas-mapa"><i class="prendida"></i></span></div>`).join('')}</div>
+  <p class="pais-luz" role="status">¡El país vuelve a tener luz!</p>`;
+
 // Curva que pasa por todos los nodos.
 const camino = ns => ns.slice(1).reduce((d, [x, y], k) => {
   const [a, b] = ns[k];

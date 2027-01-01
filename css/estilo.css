@@ -535,6 +535,16 @@ p.codigo { padding: 8px 18px 8px 26px; font: bold 32px var(--titulo); letter-spa
 @keyframes voltear { from { transform: rotateY(180deg); } to { transform: rotateY(0); } }
 @keyframes aparecer-premio { from { opacity: 0; } }
 
+/* Carrera: final de ruta, el país se enciende */
+.pais { display: flex; flex-direction: column; gap: 8px; width: min(100%, 340px); }
+.pais > div { display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 10px; text-align: left; border: 1px solid var(--oro); border-radius: 12px; box-shadow: 0 0 14px #ff9a2f59; animation: iluminar .8s calc(.6s + var(--turno) * .7s) ease-out backwards; }
+.pais .escudo { width: 34px; height: 38px; }
+.pais b { flex: 1; color: #f7ddb0; }
+.pais .velas-mapa { padding-top: 12px; }
+.pais .velas-mapa i::before { animation: encender .6s calc(.7s + var(--turno) * .7s) cubic-bezier(.2, .9, .3, 1.6) backwards; }
+@keyframes iluminar { from { filter: grayscale(1) brightness(.3); box-shadow: none; border-color: var(--borde); } }
+.menu p.pais-luz { font: bold 20px var(--titulo); color: #ffd58f; animation: aparecer-premio .8s 4.2s both; }
+
 /* Letrero de "Tu turno": no tapa los toques */
 .cartel-turno { position: fixed; top: 40%; left: 50%; z-index: 24; translate: -50% -50%; padding: 12px 28px; white-space: nowrap; font: bold 28px var(--titulo); color: #ffd58f; background: #1b1410f2; border: 2px solid var(--oro); border-radius: 14px; box-shadow: 0 0 28px #ff9a2f99; pointer-events: none; animation: turno 1.3s forwards; }
 @keyframes turno { 0% { opacity: 0; scale: .6; } 15% { opacity: 1; scale: 1.08; } 25%, 80% { opacity: 1; scale: 1; } 100% { opacity: 0; } }
