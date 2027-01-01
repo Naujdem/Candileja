@@ -49,6 +49,8 @@ export function iniciarLobby(opciones) {
   reloj = setInterval(() => {
     abrir();
     latir();
+    // Quien deja de avisar pasa a desconectado en la pantalla.
+    for (const id of vistos.keys()) if (!conectado(id)) { vistos.delete(id); avisos.alCambiar(); }
     if (++vuelta % 4 === 0) mandar('phoenix', 'heartbeat', {});
   }, 5000);
 }

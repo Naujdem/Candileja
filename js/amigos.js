@@ -36,13 +36,28 @@ export function borrar(id) {
 
 const seguro = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 
+// Redondel con la inicial; el color sale del nombre para distinguir a cada amigo.
+const COLORES = ['#a94a24', '#5b3f8f', '#1f6f5c', '#8a2d52', '#2f5d8a', '#7a5a14'];
+const avatar = nombre => `<i class="avatar" aria-hidden="true" style="background:${COLORES[[...nombre].reduce((s, c) => s + c.codePointAt(0), 0) % COLORES.length]}">${seguro([...nombre][0].toUpperCase())}</i>`;
+const dato = (n, texto, clase) => `<span class="${clase}"><b>${n}</b>${texto}</span>`;
+
+function tarjetaAmigo(id, a, enLinea, porBorrar) {
+  const total = a.ganadas + a.perdidas + a.empates;
+  return `<article class="amigo${enLinea ? ' en-linea' : ''}">
+    <header>${avatar(a.nombre)}<div><h3>${seguro(a.nombre)}</h3><small>${enLinea ? 'En línea' : 'Desconectado'} · ${total} ${total === 1 ? 'partida' : 'partidas'}</small></div></header>
+    <div class="marcas">${dato(a.ganadas, 'Ganadas', 'gana')}${dato(a.perdidas, 'Perdidas', 'pierde')}${dato(a.empates, 'Empates', 'empata')}</div>
+    <div class="acciones"><button class="invitar" data-a="invitar" data-v="${id}">Invitar a jugar</button><button class="borrar" data-a="borrar" data-v="${id}">${porBorrar === id ? '¿Seguro?' : 'Borrar'}</button></div>
+  </article>`;
+}
+
 export function pantallaAmigos(conectado, porBorrar) {
-  const filas = Object.entries(amigos()).map(([id, a]) => `
-    <h2>${conectado(id) ? '🟢' : '⚪'} ${seguro(a.nombre)}</h2>
-    <p>Partidas: ${a.ganadas + a.perdidas + a.empates} · Ganadas: ${a.ganadas} · Perdidas: ${a.perdidas} · Empates: ${a.empates}</p>
-    <div class="nivel"><button data-a="invitar" data-v="${id}">Invitar</button><button data-a="borrar" data-v="${id}">${porBorrar === id ? '¿Seguro? Borrar' : 'Borrar'}</button></div>`);
-  return `<div class="centro"><h1>Amigos</h1>
-    <label for="nombre">Tu nombre</label><input id="nombre" maxlength="16" value="${seguro(perfil().nombre)}">
-    ${filas.join('') || '<p>Juega una partida en dos celulares y tu amigo aparecerá aquí.</p>'}
-    <button class="ajustes" data-a="inicio">Volver al inicio</button></div>`;
+  const yo = perfil().nombre;
+  // Primero los conectados.
+  const lista = Object.entries(amigos()).sort(([a], [b]) => conectado(b) - conectado(a));
+  return `<div class="centro amigos"><h2>Amigos</h2>
+    <label class="mi-perfil" for="nombre">${avatar(yo)}<span>Tu nombre<input id="nombre" maxlength="16" value="${seguro(yo)}" autocomplete="off"></span></label>
+    ${lista.map(([id, a]) => tarjetaAmigo(id, a, conectado(id), porBorrar)).join('')
+      || '<p class="vacio">Juega una partida en dos celulares y tu amigo aparecerá aquí.</p>'}
+    ${lista.length ? '<small class="pista">Para invitar, tu amigo debe tener el juego abierto.</small>' : ''}
+    <button class="volver" data-a="salirAmigos">← Volver</button></div>`;
 }

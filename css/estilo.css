@@ -371,6 +371,37 @@ button:active:not(:disabled) { transform: scale(.97); box-shadow: none; filter: 
 .pestanas button.turno { border-color: var(--oro); box-shadow: 0 0 10px var(--oro); }
 .lider { border: 2px solid #ffb347; }
 
+/* Amigos */
+.amigos { gap: 12px; }
+.amigos > :not(.volver) { width: min(100%, 340px); box-sizing: border-box; }
+.avatar { flex: 0 0 44px; width: 44px; height: 44px; display: grid; place-items: center; border: 2px solid var(--oro); border-radius: 50%; font: normal bold 20px var(--titulo); color: #fff3da; }
+.mi-perfil, .amigo { background: var(--panel); border: 1px solid var(--borde); border-radius: 16px; padding: 12px; text-align: left; }
+.mi-perfil { display: flex; align-items: center; gap: 12px; }
+.mi-perfil span { flex: 1; min-width: 0; font-size: 12px; color: #c9b494; }
+.mi-perfil input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 8px 10px; font: inherit; font-size: 16px; color: #f3e9d8; background: #1b1410; border: 1px solid var(--borde); border-radius: 10px; }
+.amigo { display: flex; flex-direction: column; gap: 10px; }
+.amigo header { display: flex; align-items: center; gap: 12px; }
+.amigo header div { min-width: 0; }
+.amigo h3 { margin: 0; font: bold 19px var(--titulo); color: #f7ddb0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.amigo header small { color: #c9b494; }
+.amigo header .avatar { position: relative; }
+.amigo header .avatar::after { content: ''; position: absolute; right: -2px; bottom: -2px; width: 11px; height: 11px; border: 2px solid #261b15; border-radius: 50%; background: #7d7168; }
+.amigo.en-linea { border-color: #7ac94380; }
+.amigo.en-linea header small { color: #a6e27c; }
+.amigo.en-linea .avatar::after { background: #7ac943; box-shadow: 0 0 8px #7ac943; }
+.marcas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; font-size: 11px; color: #c9b494; }
+.marcas span { padding: 6px 2px; background: #1b1410; border-radius: 10px; }
+.marcas b { display: block; font: bold 20px var(--titulo); }
+.marcas .gana b { color: #a6e27c; }
+.marcas .pierde b { color: #ff8f7a; }
+.marcas .empata b { color: #ffd58f; }
+.amigo .acciones { display: flex; gap: 8px; }
+.amigo button { min-height: 46px; font-size: 15px; }
+.amigo .invitar { flex: 1; background: linear-gradient(180deg, #ffcd75, #f29a2e); border-color: #ffe2ac; color: #2a1b10; font-weight: bold; }
+.amigo .borrar { padding: 0 14px; background: none; box-shadow: none; border-color: var(--borde); color: #d8a594; }
+.amigos .vacio { padding: 20px 14px; border: 2px dashed var(--borde); border-radius: 16px; color: #d8c3a4; }
+.amigos .pista { color: #c9b494; }
+
 /* Volver: pequeño, arriba a la izquierda */
 .centro { position: relative; }
 .centro:has(.volver) { padding-top: calc(56px + env(safe-area-inset-top, 0px)); }

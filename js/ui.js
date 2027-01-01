@@ -111,7 +111,7 @@ function portada() {
       ${tarjeta('multijugador', 'Multijugador', 'Con otras personas', 'personas')}
       ${tarjeta('reglas', 'Cómo jugar', 'Aprende en una partida de práctica', 'vela')}
       <div class="pie"><button class="ajustes" data-a="mazo">${dibujoMenu('cartas')} Armar mazo</button><button class="ajustes" data-a="ajustes">${dibujoMenu('ajustes')} Ajustes</button></div>
-      <small>Versión 62</small>
+      <small>Versión 63</small>
     </div>`;
 }
 
@@ -1085,6 +1085,7 @@ app.addEventListener('click', e => {
   if (a === 'inicio') return inicio();
   if (a === 'continuar') return continuarPartida();
   if (a === 'amigos') return verAmigos();
+  if (a === 'salirAmigos') { enAmigos = false; porBorrar = null; return menuOnline(); }
   if (a === 'borrar') {
     if (porBorrar === v) borrar(v);
     porBorrar = porBorrar === v ? null : v;
