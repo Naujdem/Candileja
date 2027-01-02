@@ -184,14 +184,14 @@ export function opciones(p, j, c) {
 export function opcionesLider(p, j) {
   const jug = p.jugadores[j], l = ladoDe(p, j), mesa = mesaDe(p, l);
   if (jug.liderUsado) return [];
-  const { poder } = LIDERES[jug.lider];
+  const { poder, tope = Infinity } = LIDERES[jug.lider];
   const uno = p.modo === 'uno';
   if (poder === 'diablo') return jug.mazo.filter(c => CLIMAS[c.efecto]).flatMap(c => {
     const falta = rival => alcance(p, rival).some(x => [...CLIMAS[c.efecto]].some(f => !climasDe(p, x).includes(f)));
     if (uno) return aQuien(p, j).filter(falta).map(rival => ({ carta: c.id, rival }));
     return falta() ? [{ carta: c.id }] : [];
   });
-  if (poder === 'abuela') return jug.descarte.filter(c => !esHeroe(c) && c.habilidad !== 'Espía').map(c => ({ carta: c.id }));
+  if (poder === 'abuela') return jug.descarte.filter(c => !esHeroe(c) && c.habilidad !== 'Espía' && c.fuerza <= tope).map(c => ({ carta: c.id }));
   if (poder === 'carnaval') return mesa.dobles.D ? [] : [{}];
   if (poder === 'gaitana') {
     const sirve = x => puntosFila(p, x, 'C') >= 10 && mesaDe(p, x).filas.C.some(comun);

@@ -91,7 +91,7 @@ Object.assign(LIDERES, {
   'Pedro Romero': { faccion: 'resistencia', poder: 'romero', ayuda: 'Duplica tu fila de cuerpo a cuerpo en esta ronda.' },
 });
 Object.assign(LIDERES, {
-  'La Guardabosques': { faccion: 'naturaleza', poder: 'abuela', ayuda: 'Recupera a la mano una carta de tu cementerio (no héroes ni espías).' },
+  'La Guardabosques': { faccion: 'naturaleza', poder: 'abuela', tope: 5, ayuda: 'Recupera a la mano una carta de fuerza 5 o menos de tu cementerio (no héroes ni espías).' },
   'La Gran Ceiba': { faccion: 'naturaleza', poder: 'ceiba', ayuda: 'Duplica tu fila de asedio en esta ronda.' },
 });
 Object.assign(LIDERES, {

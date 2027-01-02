@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { crearPartida, confirmarCambio, jugarCarta, pasar, puntos, puntosFila, opciones, usarLider, opcionesLider, motivoLider } from '../js/motor.js';
 import { crearMazo } from '../js/cartas.js';
 
-const todas = [...crearMazo('mitos', 'm'), ...crearMazo('fiesta', 'f')];
+const todas = [...crearMazo('mitos', 'm'), ...crearMazo('fiesta', 'f'), ...crearMazo('naturaleza', 'n')];
 let n = 0;
 const carta = nombre => ({ ...todas.find(c => c.nombre === nombre), id: `t${n++}` });
 const poner = (p, j, fila, ...nombres) => p.jugadores[j].filas[fila].push(...nombres.map(carta));
@@ -196,4 +196,11 @@ test('Líder bloqueado: dice por qué', () => {
   p.jugadores[0].dobles.C = true;
   assert.equal(opcionesLider(p, 0).length, 0);
   assert.equal(motivoLider(p, 0), 'Tu cuerpo a cuerpo ya está duplicado');
+});
+
+test('la Guardabosques solo recupera cartas de fuerza 5 o menos', () => {
+  const p = mesa();
+  p.jugadores[0].lider = 'La Guardabosques';
+  p.jugadores[0].descarte = ['El Caimán Llanero', 'Oso de Anteojos'].map(carta);
+  assert.deepEqual(opcionesLider(p, 0), [{ carta: p.jugadores[0].descarte[1].id }]);
 });

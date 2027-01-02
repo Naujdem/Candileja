@@ -809,7 +809,7 @@ function accionesLider() {
   const lista = opcionesLider(p, viendo);
   if (!lista.length) return `<span>${motivoLider(p, viendo)}</span>`;
   const { poder } = LIDERES[jug.lider];
-  if (poder === 'abuela') return `<div class="escoge" role="dialog" aria-label="¿Qué carta recupera La Abuela?"><h3>¿Qué carta recupera La Abuela?</h3>
+  if (poder === 'abuela') return `<div class="escoge" role="dialog" aria-label="¿Qué carta recupera ${jug.lider}?"><h3>¿Qué carta recupera ${jug.lider}?</h3>
     <div class="cementerio-fila">${lista.map((o, i) => carta(jug.descarte.find(c => c.id === o.carta), 'poder').replace(`data-v="${o.carta}"`, `data-v="${i}"`)).join('')}</div>
     <button class="ajustes" data-a="elegir" data-v="lider">Cancelar</button></div>`;
   const texto = o => {

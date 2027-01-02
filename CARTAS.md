@@ -257,7 +257,7 @@ No están en el mazo base: se agregan en **Armar mazo**.
 | La Cacica Gaitana | Resistencia | Si el cuerpo a cuerpo rival suma 10 o más, destruye su unidad más fuerte |
 | Pedro Romero | Resistencia | Duplica tu fila C |
 | Antonia Santos | Resistencia | Anula el líder rival, si aún no lo ha usado |
-| La Guardabosques | Naturaleza | Recupera a la mano una carta de tu descarte |
+| La Guardabosques | Naturaleza | Recupera a la mano una carta de fuerza 5 o menos de tu descarte |
 | La Gran Ceiba | Naturaleza | Duplica tu fila A |
 | El Baquiano | Naturaleza | Duplica tu fila C |
 | El Cronista | Legado | Quita todos los climas |
