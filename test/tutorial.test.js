@@ -24,5 +24,5 @@ test('el guion del tutorial se puede jugar completo y lo gana el jugador', () =>
   }
   assert.equal(p.fase, 'fin');
   assert.equal(p.ganador, 0);
-  assert.deepEqual(p.historial.map(r => r.puntos), [[22, 19], [23, 0]]);
+  assert.deepEqual(p.historial.map(r => r.puntos), [[22, 21], [23, 0]]);
 });

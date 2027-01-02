@@ -54,7 +54,7 @@ export const GUION = [
   { en: 'cementerio', t: 'Tu cementerio', x: 'Lo que salió de la mesa quedó aquí. Toca tu <b>cementerio</b>, la pila del borde punteado, para verlo. Luego toca <b>Cerrar</b>.', foco: ['.pila.cementerio'] },
   { en: 'jugar', carta: 'La Madre de Agua', fila: 'D', t: 'Médico', x: 'La carta <b>La Madre de Agua</b> es un <b>médico</b>: revive una unidad (no héroe) de tu cementerio. Tócala y arrástrala a tu fila de distancia, y volverá la otra Bruja.', foco: ['carta', 'mia D'] },
   { en: 'rival', carta: 'El Trapiche', fila: 'A' },
-  { en: 'jugar', carta: 'Candelazo', t: 'Candelazo', x: 'La carta <b>Candelazo</b> quema la unidad <b>más fuerte de la mesa</b>, sea de quien sea: ahora es El Trapiche (8). Tócala y arrástrala a cualquier fila.', foco: ['carta', 'suya A'] },
+  { en: 'jugar', carta: 'Candelazo', t: 'Candelazo', x: 'La carta <b>Candelazo</b> quema la unidad <b>más fuerte de la mesa</b>, sea de quien sea: ahora es El Trapiche (10). Tócala y arrástrala a cualquier fila.', foco: ['carta', 'suya A'] },
   { en: 'rival', pasa: true },
   { en: 'jugar', carta: 'La Muelona', fila: 'C', t: 'Otra unidad', x: 'Con la espía robaste la carta <b>La Muelona</b>. Tócala y arrástrala a tu fila de cuerpo a cuerpo.', foco: ['carta', 'mia C'] },
   { en: 'lider', t: 'Tu líder', x: 'Tu líder, <b>La Bruja Mayor</b>, se usa <b>una vez por partida</b>. Toca su retrato, al lado de tu nombre, y luego el botón <b>Duplicar Cuerpo</b>.', foco: ['button.lider[data-a]', '.botones [data-a="poder"]'] },

@@ -74,19 +74,19 @@ Ventaja **Remate de fiesta:** al ganar una ronda robas 1 carta.
 | El Congo Grande | 1 | 8 | C | Héroe, Moral |
 | El Castillo de Pólvora | 1 | 10 | A | Héroe |
 | El Cacique | 1 | 6 | D | Dinastía |
-| Hijo del Cacique | 4 | 4 | D | |
-| Sancocho | 1 | 5 | A | Médico |
+| Hijo del Cacique | 4 | 2 | D | |
+| Sancocho | 1 | 7 | A | Médico |
 | La Tambora | 1 | 3 | D | Moral |
 | Arepas | 3 | 3 | C | Vínculo |
 | Hormigas Culonas | 3 | 2 | C | Reunión |
 | El Tintero | 1 | 1 | C | Espía |
 | La Chismosa | 1 | 4 | D | Espía |
 | El Colado | 1 | 2 | C | Espía |
-| La Marimonda | 1 | 4 | C/D | Médico |
+| La Marimonda | 1 | 5 | C/D | Médico |
 | El Gaitero | 1 | 6 | D | Moral |
-| El Campeón de Tejo | 1 | 8 | A | |
-| El Trapiche | 1 | 8 | A | |
-| Ají Bravo | 1 | 3 | C | Quema |
+| El Campeón de Tejo | 1 | 10 | A | |
+| El Trapiche | 1 | 10 | A | |
+| Ají Bravo | 1 | 4 | C | Quema |
 | Acordeón, Caja Vallenata, Guacharaca | 1 c/u | 4 | D | Reunión (grupo vallenato) |
 | Marimba de Chonta, Cununos | 1 c/u | 4 | D | Reunión (grupo Pacífico) |
 | Las Gaitas | 1 | 2 | D | Moral |

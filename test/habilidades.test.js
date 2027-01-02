@@ -71,7 +71,7 @@ test('reunión y dinastía traen de la mano y del mazo', () => {
   q.jugadores[0].mazo = ['Hijo del Cacique', 'Hijo del Cacique', 'Hijo del Cacique'].map(carta);
   jugar(q, { fila: 'D' });
   assert.equal(q.jugadores[0].filas.D.length, 5);
-  assert.equal(puntos(q, 0), 22);
+  assert.equal(puntos(q, 0), 14);
 });
 
 test('quema: solo con 10 o más enfrente y sin tocar héroes', () => {
@@ -81,7 +81,7 @@ test('quema: solo con 10 o más enfrente y sin tocar héroes', () => {
   assert.deepEqual(nombres(p.jugadores[1].filas.A), ['El Castillo de Pólvora', 'Sancocho']);
 
   const q = mesa('La Candileja');
-  poner(q, 1, 'A', 'El Trapiche');
+  poner(q, 1, 'A', 'La Lechona');
   jugar(q, { fila: 'A' });
   assert.equal(q.jugadores[1].filas.A.length, 1);
 });

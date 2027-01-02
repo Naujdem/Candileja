@@ -16,11 +16,11 @@ const MITOS = [
 
 const FIESTA = [
   ['Reina del Bambuco', 1, 10, 'D', 'Héroe'], ['El Congo Grande', 1, 8, 'C', 'Héroe+Moral'], ['El Castillo de Pólvora', 1, 10, 'A', 'Héroe'],
-  ['El Cacique', 1, 6, 'D', 'Dinastía'], ['Hijo del Cacique', 4, 4, 'D'], ['Sancocho', 1, 5, 'A', 'Médico'],
+  ['El Cacique', 1, 6, 'D', 'Dinastía'], ['Hijo del Cacique', 4, 2, 'D'], ['Sancocho', 1, 7, 'A', 'Médico'],
   ['La Tambora', 1, 3, 'D', 'Moral'], ['Arepas', 3, 3, 'C', 'Vínculo'], ['Hormigas Culonas', 3, 2, 'C', 'Reunión'],
   ['El Tintero', 1, 1, 'C', 'Espía'], ['La Chismosa', 1, 4, 'D', 'Espía'], ['El Colado', 1, 2, 'C', 'Espía'],
-  ['La Marimonda', 1, 4, 'CD', 'Médico'], ['El Gaitero', 1, 6, 'D', 'Moral'], ['El Campeón de Tejo', 1, 8, 'A'], ['El Trapiche', 1, 8, 'A'],
-  ['Ají Bravo', 1, 3, 'C', 'Quema'],
+  ['La Marimonda', 1, 5, 'CD', 'Médico'], ['El Gaitero', 1, 6, 'D', 'Moral'], ['El Campeón de Tejo', 1, 10, 'A'], ['El Trapiche', 1, 10, 'A'],
+  ['Ají Bravo', 1, 4, 'C', 'Quema'],
   ['Acordeón', 1, 4, 'D', 'Reunión'], ['Caja Vallenata', 1, 4, 'D', 'Reunión'], ['Guacharaca', 1, 4, 'D', 'Reunión'],
   ['Marimba de Chonta', 1, 4, 'D', 'Reunión'], ['Cununos', 1, 4, 'D', 'Reunión'],
   ['Las Gaitas', 1, 2, 'D', 'Moral'], ['Achiras', 2, 2, 'C', 'Vínculo'],
