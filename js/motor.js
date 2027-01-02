@@ -247,7 +247,10 @@ export function aplicarLider(p, j, jugada) {
   if (poder === 'gaitana') for (const l of atacados(p, j, jugada.rival)) {
     if (!p.lados || puntosFila(p, l, 'C') >= 10) quemar(p, enMesa(p, l).filter(x => x.fila === 'C'));
   }
-  if (poder === 'ceiba') mesa.dobles.A = true;
+  if (poder === 'ceiba') {
+    mesa.dobles.A = true;
+    jug.mano.push(...jug.mazo.splice(0, LIDERES[jug.lider].roba ?? 0));
+  }
   if (poder === 'romero') mesa.dobles.C = true;
   if (poder === 'despejar') {
     if (p.lados) for (const x of p.lados) x.climas = [];
@@ -260,6 +263,12 @@ export function aplicarLider(p, j, jugada) {
   }
   if (poder === 'culebrero') {
     p.visto = barajar([...p.jugadores[jugada.rival ?? 1 - j].mano], p.azar).slice(0, 3);
+    // La unidad sin habilidad más floja vuelve al fondo del mazo y entra la siguiente.
+    const floja = jug.mano.filter(c => !c.efecto && !c.habilidad).sort((a, b) => a.fuerza - b.fuerza)[0];
+    if (floja && jug.mazo.length) {
+      jug.mano.splice(jug.mano.indexOf(floja), 1, jug.mazo.shift());
+      jug.mazo.push(floja);
+    }
   }
 }
 

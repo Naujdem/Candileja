@@ -84,7 +84,7 @@ export const LIDERES = {
   'El Diablo': { faccion: 'mitos', poder: 'diablo', ayuda: 'Juega un clima desde tu mazo.' },
   'La Abuela Cuentera': { faccion: 'mitos', poder: 'abuela', ayuda: 'Recupera a la mano una carta de tu cementerio (no héroes ni espías).' },
   'La Reina del Carnaval': { faccion: 'fiesta', poder: 'carnaval', ayuda: 'Duplica tu fila de distancia en esta ronda.' },
-  'El Culebrero': { faccion: 'fiesta', poder: 'culebrero', ayuda: 'Mira 3 cartas al azar de la mano rival.' },
+  'El Culebrero': { faccion: 'fiesta', poder: 'culebrero', ayuda: 'Mira 3 cartas al azar de la mano rival y cambias tu unidad sin habilidad más floja por otra del mazo.' },
 };
 Object.assign(LIDERES, {
   'La Cacica Gaitana': { faccion: 'resistencia', poder: 'gaitana', ayuda: 'Si el cuerpo a cuerpo rival suma 10 o más, destruye su unidad más fuerte.' },
@@ -99,7 +99,7 @@ Object.assign(LIDERES, {
   'La Maestra': { faccion: 'legado', poder: 'carnaval', ayuda: 'Duplica tu fila de distancia en esta ronda.' },
 });
 LIDERES['La Bruja Mayor'] = { faccion: 'mitos', poder: 'romero', ayuda: 'Duplica tu fila de cuerpo a cuerpo en esta ronda.' };
-LIDERES['El Polvorero'] = { faccion: 'fiesta', poder: 'ceiba', ayuda: 'Duplica tu fila de asedio en esta ronda.' };
+LIDERES['El Polvorero'] = { faccion: 'fiesta', poder: 'ceiba', roba: 1, ayuda: 'Duplica tu fila de asedio en esta ronda y robas 1 carta.' };
 LIDERES['Antonia Santos'] = { faccion: 'resistencia', poder: 'anular', ayuda: 'Anula el líder rival, si aún no lo ha usado.' };
 LIDERES['El Baquiano'] = { faccion: 'naturaleza', poder: 'romero', ayuda: 'Duplica tu fila de cuerpo a cuerpo en esta ronda.' };
 LIDERES['El Ingeniero'] = { faccion: 'legado', poder: 'ceiba', ayuda: 'Duplica tu fila de asedio en esta ronda.' };

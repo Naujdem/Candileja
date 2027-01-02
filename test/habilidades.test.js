@@ -204,3 +204,19 @@ test('la Guardabosques solo recupera cartas de fuerza 5 o menos', () => {
   p.jugadores[0].descarte = ['El Caimán Llanero', 'Oso de Anteojos'].map(carta);
   assert.deepEqual(opcionesLider(p, 0), [{ carta: p.jugadores[0].descarte[1].id }]);
 });
+
+test('El Polvorero roba 1 y El Culebrero cambia la unidad más floja', () => {
+  const p = mesa();
+  p.jugadores[0].lider = 'El Polvorero';
+  p.jugadores[0].mazo = [carta('El Trapiche')];
+  assert.ok(usarLider(p, 0));
+  assert.deepEqual(p.jugadores[0].mano.map(c => c.nombre), ['La Tunda', 'El Trapiche']);
+
+  const q = mesa('La Muelona', 'El Riviel');
+  q.jugadores[0].lider = 'El Culebrero';
+  q.jugadores[0].mazo = [carta('El Trapiche')];
+  q.jugadores[1].mano = [carta('Arepas')];
+  assert.ok(usarLider(q, 0));
+  assert.deepEqual(q.jugadores[0].mano.map(c => c.nombre), ['El Trapiche', 'El Riviel', 'La Tunda']);
+  assert.deepEqual(q.jugadores[0].mazo.map(c => c.nombre), ['La Muelona']);
+});

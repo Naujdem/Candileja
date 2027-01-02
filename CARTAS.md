@@ -252,8 +252,8 @@ No están en el mazo base: se agregan en **Armar mazo**.
 | La Abuela Cuentera | Mitos | Recupera a la mano una carta de tu descarte |
 | La Bruja Mayor | Mitos | Duplica tu fila C |
 | La Reina del Carnaval | Fiesta | Duplica tu fila D |
-| El Culebrero | Fiesta | Mira 3 cartas al azar de la mano rival |
-| El Polvorero | Fiesta | Duplica tu fila A |
+| El Culebrero | Fiesta | Mira 3 cartas al azar de la mano rival y cambia tu unidad sin habilidad más floja por otra del mazo |
+| El Polvorero | Fiesta | Duplica tu fila A y robas 1 carta |
 | La Cacica Gaitana | Resistencia | Si el cuerpo a cuerpo rival suma 10 o más, destruye su unidad más fuerte |
 | Pedro Romero | Resistencia | Duplica tu fila C |
 | Antonia Santos | Resistencia | Anula el líder rival, si aún no lo ha usado |
